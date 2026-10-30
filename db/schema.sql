@@ -1,4 +1,4 @@
-﻿-- Schema extracted from databaseMVP1.sql for PostgreSQL with PostGIS
+-- Schema extracted from databaseMVP1.sql for PostgreSQL with PostGIS
 
 CREATE EXTENSION IF NOT EXISTS postgis;
 
