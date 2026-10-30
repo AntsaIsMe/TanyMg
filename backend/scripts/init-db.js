@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Database initialization script for PostgreSQL with PostGIS.
  */
 import pg from "pg";
@@ -6,23 +6,25 @@ import fs from "fs";
 import path from "path";
 import bcrypt from "bcrypt";
 import { fileURLToPath } from "url";
+import dotenv from "dotenv";
 
 const { Client } = pg;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const backendRoot = path.resolve(__dirname, "..");
+dotenv.config({ path: path.join(backendRoot, ".env") });
 const dbRoot = path.resolve(backendRoot, "..", "db");
 
-const config = {
+const getConfig = () => ({
   host: process.env.DB_HOST || "localhost",
   user: process.env.DB_USER || "postgres",
-  password: process.env.DB_PASSWORD || "",
+  password: process.env.DB_PASSWORD || undefined,
   port: process.env.DB_PORT ? Number(process.env.DB_PORT) : 5432
-};
+});
 
 const dbName = process.env.DB_NAME || "tany_mg";
 
 async function createDatabaseIfMissing() {
-  const client = new Client({ ...config, database: "postgres" });
+  const client = new Client({ ...getConfig(), database: "postgres" });
   try {
     await client.connect();
     const res = await client.query("SELECT 1 FROM pg_database WHERE datname = $1", [dbName]);
@@ -35,7 +37,7 @@ async function createDatabaseIfMissing() {
 }
 
 async function initSchemaAndData() {
-  const client = new Client({ ...config, database: dbName });
+  const client = new Client({ ...getConfig(), database: dbName });
   try {
     await client.connect();
     await client.query("BEGIN");
@@ -131,6 +133,7 @@ async function initSchemaAndData() {
     );
 
     await client.query("COMMIT");
+    console.log("done");
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
