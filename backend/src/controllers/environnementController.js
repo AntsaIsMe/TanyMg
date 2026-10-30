@@ -19,7 +19,8 @@ export const create = async (req, res) => {
     );
     return res.status(201).json({ message: "environnement created successfully", data: result.rows[0] });
   } catch (error) {
-    return res.status(500).json({ error: error.message });
+    console.error(error);
+    return res.status(500).json({ error: "internal server error" });
   }
 };
 
@@ -36,7 +37,8 @@ export const getOne = async (req, res) => {
     }
     return res.status(200).json({ message: "environnement fetched successfully", data: result.rows[0] });
   } catch (error) {
-    return res.status(500).json({ error: error.message });
+    console.error(error);
+    return res.status(500).json({ error: "internal server error" });
   }
 };
 
@@ -51,7 +53,8 @@ export const getAll = async (req, res) => {
     const result = await pool.query(query, []);
     return res.status(200).json({ message: "environnements fetched successfully", data: result.rows });
   } catch (error) {
-    return res.status(500).json({ error: error.message });
+    console.error(error);
+    return res.status(500).json({ error: "internal server error" });
   }
 };
 
@@ -70,7 +73,8 @@ export const update = async (req, res) => {
     }
     return res.status(200).json({ message: "environnement updated successfully", data: result.rows[0] });
   } catch (error) {
-    return res.status(500).json({ error: error.message });
+    console.error(error);
+    return res.status(500).json({ error: "internal server error" });
   }
 };
 
@@ -83,6 +87,7 @@ export const remove = async (req, res) => {
     }
     return res.status(200).json({ message: "environnement deleted successfully", data: result.rows[0] });
   } catch (error) {
-    return res.status(500).json({ error: error.message });
+    console.error(error);
+    return res.status(500).json({ error: "internal server error" });
   }
 };
