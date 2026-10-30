@@ -19,7 +19,7 @@ app.use(express.json()); // Permet de lire le format JSON dans req.body
 
 // --- Routes de Test ---
 app.get('/', (req, res) => {
-  res.json({ message: "Votre backend Node.js + MySQL est sécurisé et opérationnel !" });
+  res.json({ message: "Votre backend Node.js + PostgreSQL/PostGIS est sécurisé et opérationnel !" });
 });
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -38,5 +38,5 @@ if (fs.existsSync(routesDir)) {
 
 // Démarrage du serveur
 app.listen(PORT, () => {
-  console.log(`Serveur démarré sur http://${process.env.DB_HOST}:${PORT}`);
+  console.log(`Serveur démarré sur http://localhost:${PORT}`);
 });
