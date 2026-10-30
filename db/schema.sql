@@ -72,7 +72,7 @@ FOR EACH ROW EXECUTE FUNCTION parcelle_avant_ecriture();
 -- ENVIRONNEMENT
 CREATE TABLE environnement (
     numero_environnement     SERIAL PRIMARY KEY,
-    nom_environnement        VARCHAR(150) NOT NULL,
+    nom_environnement        VARCHAR(150) NOT NULL UNIQUE,
     categorie_environnement  categorie_environnement_enum NOT NULL,
     type_environnement       type_environnement_enum NOT NULL,
     niveau_environnement     niveau_environnement_enum

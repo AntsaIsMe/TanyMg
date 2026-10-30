@@ -52,17 +52,29 @@ async function initSchemaAndData() {
       ["Vendeur Test", "vendeur.test@tany.mg", passwordHash, "vendeur"]
     );
 
-    const compteRes = await client.query("SELECT numero_compte FROM compte WHERE email_compte = $1", ["vendeur.test@tany.mg"]);
+    let compteRes = await client.query("SELECT numero_compte FROM compte WHERE email_compte = $1", ["vendeur.test@tany.mg"]);
+    if (compteRes.rowCount === 0) {
+      compteRes = await client.query("SELECT numero_compte FROM compte ORDER BY numero_compte ASC LIMIT 1");
+    }
+    if (compteRes.rowCount === 0) {
+      throw new Error("no compte available for test data");
+    }
     const numeroCompte = compteRes.rows[0].numero_compte;
 
     await client.query(
       `INSERT INTO environnement (nom_environnement, categorie_environnement, type_environnement, niveau_environnement)
        VALUES ($1, $2, $3, $4)
-       ON CONFLICT DO NOTHING`,
+       ON CONFLICT (nom_environnement) DO NOTHING`,
       ["Route principale", "reseau", "route", "faible"]
     );
 
-    const envRes = await client.query("SELECT numero_environnement FROM environnement WHERE nom_environnement = $1", ["Route principale"]);
+    let envRes = await client.query("SELECT numero_environnement FROM environnement WHERE nom_environnement = $1", ["Route principale"]);
+    if (envRes.rowCount === 0) {
+      envRes = await client.query("SELECT numero_environnement FROM environnement ORDER BY numero_environnement ASC LIMIT 1");
+    }
+    if (envRes.rowCount === 0) {
+      throw new Error("no environnement available for test data");
+    }
     const numeroEnvironnement = envRes.rows[0].numero_environnement;
 
     const geoJson = {
