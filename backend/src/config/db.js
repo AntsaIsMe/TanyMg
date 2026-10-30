@@ -1,28 +1,26 @@
-import mysql from 'mysql2/promise';
-import dotenv from 'dotenv';
+import dotenv from "dotenv";
+import pg from "pg";
 
 dotenv.config();
 
-// Création du pool de connexion en utilisant les variables d'environnement
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || 'localhost',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'test_db',
-  port: process.env.DB_PORT || 3306,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
+const pool = new pg.Pool({
+  host: process.env.DB_HOST || "localhost",
+  user: process.env.DB_USER || "postgres",
+  password: process.env.DB_PASSWORD || "",
+  database: process.env.DB_NAME || "tany_mg",
+  port: Number(process.env.DB_PORT) || 5432,
+  ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: false } : false,
+  connectionTimeoutMillis: 5000,
+  max: 10,
 });
 
-// Tester la connexion au démarrage du serveur
 async function testConnection() {
   try {
-    const connection = await pool.getConnection();
-    console.log('Connexion à la base de données réussie !');
-    connection.release(); 
+    const client = await pool.connect();
+    console.log("Connexion à la base de données réussie !");
+    client.release();
   } catch (error) {
-    console.error('Impossible de se connecter à la base de données :', error.message);
+    console.error("Impossible de se connecter à la base de données :", error.message);
   }
 }
 
