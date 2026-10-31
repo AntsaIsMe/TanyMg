@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 
 /**
  * Hook to handle geocoding requests using the Nominatim API.
@@ -7,10 +7,12 @@ import { useState } from 'react';
  * @returns {Function} returns.search - Async function to search for coordinates.
  * @returns {Function} returns.getSuggestions - Async function to fetch multiple suggestions.
  * @returns {boolean} returns.loading - Loading state of the request.
+ * @returns {boolean} returns.suggestionsLoading - Loading state specifically for suggestions.
  * @returns {string|null} returns.error - Error message if request fails.
  */
 export const useGeocoding = () => {
   const [loading, setLoading] = useState(false);
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
   const [error, setError] = useState(null);
 
   /**
@@ -19,12 +21,11 @@ export const useGeocoding = () => {
    * @param {string} query - The location name or address to search for.
    * @returns {Promise<number[]|null>} Promise resolving to [lat, lon] or null if not found.
    */
-  const search = async (query) => {
+  const search = useCallback(async (query) => {
     if (!query) return null;
 
     setLoading(true);
     setError(null);
-
     try {
       const response = await fetch(
         `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`,
@@ -52,7 +53,7 @@ export const useGeocoding = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   /**
    * Fetches multiple location suggestions constrained to Antananarivo.
@@ -60,14 +61,14 @@ export const useGeocoding = () => {
    * @param {string} query - The partial location name to search for.
    * @returns {Promise<Array<{display_name: string, coords: number[]}>|null>} Promise resolving to a list of suggestions.
    */
-  const getSuggestions = async (query) => {
+  const getSuggestions = useCallback(async (query) => {
     if (!query) return [];
 
-    setLoading(true);
+    setSuggestionsLoading(true);
     setError(null);
     try {
-      // Constraint: append 'Antananarivo' to limit results to the city
-      const constrainedQuery = `${query} Antananarivo`;
+      const needsCityConstraint = !query.toLowerCase().includes('antananarivo');
+      const constrainedQuery = needsCityConstraint ? `${query} Antananarivo` : query;
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 7000);
@@ -96,9 +97,9 @@ export const useGeocoding = () => {
       }
       return [];
     } finally {
-      setLoading(false);
+      setSuggestionsLoading(false);
     }
-  };
+  }, []);
 
-  return { search, getSuggestions, loading, error };
+  return { search, getSuggestions, loading, suggestionsLoading, error };
 };
