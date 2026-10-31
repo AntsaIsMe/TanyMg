@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useGeocoding } from '../../hooks/useGeocoding';
+import SearchSuggestions from './SearchSuggestions';
 
 /**
  * SearchBox component provides a user interface to search for locations
@@ -10,7 +11,25 @@ import { useGeocoding } from '../../hooks/useGeocoding';
  */
 const SearchBox = ({ onLocationFound }) => {
   const [query, setQuery] = useState('');
-  const { search, loading, error } = useGeocoding();
+  const [suggestions, setSuggestions] = useState([]);
+  const { search, getSuggestions, loading, error } = useGeocoding();
+
+  /**
+   * Effect to handle debounced suggestions fetching.
+   * triggers a fetch when query changes and has at least 3 characters.
+   */
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      if (query.length >= 3) {
+        const results = await getSuggestions(query);
+        setSuggestions(results);
+      } else {
+        setSuggestions([]);
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [query, getSuggestions]);
 
   /**
    * Handles the form submission to search for the current query.
@@ -22,7 +41,19 @@ const SearchBox = ({ onLocationFound }) => {
     const coords = await search(query);
     if (coords) {
       onLocationFound(coords);
+      setSuggestions([]);
     }
+  };
+
+  /**
+   * Handles selection of a suggestion from the dropdown.
+   * @param {number[]} coords - [lat, lon] of the selected location.
+   * @param {string} name - Display name of the selected location.
+   */
+  const handleSelectSuggestion = (coords, name) => {
+    onLocationFound(coords);
+    setQuery(name);
+    setSuggestions([]);
   };
 
   return (
@@ -47,6 +78,14 @@ const SearchBox = ({ onLocationFound }) => {
           {loading ? '...' : 'Rechercher'}
         </button>
       </form>
+
+      {suggestions.length > 0 && (
+        <SearchSuggestions
+          suggestions={suggestions}
+          onSelect={handleSelectSuggestion}
+        />
+      )}
+
       {error && (
         <div className="mt-2 p-2 text-xs text-red-600 bg-red-50 border border-red-200 rounded-md shadow-sm">
           {error}
