@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 
 /**
- * Hook to handle geocoding requests using the Nominatim API.
+ * Hook to handle geocoding requests via the project backend.
  *
  * @returns {Object} An object containing the search functions and state.
  * @returns {Function} returns.search - Async function to search for coordinates.
@@ -15,12 +15,7 @@ export const useGeocoding = () => {
   const [suggestionsLoading, setSuggestionsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  /**
-   * Proxy URL to bypass CORS issues when developing locally.
-   * In production, this should be replaced by a real backend proxy.
-   */
-  const PROXY_URL = 'https://corsproxy.io/?';
-  const NOMINATIM_BASE = 'https://nominatim.openstreetmap.org/search';
+  const API_BASE = '/api/geocode';
 
   /**
    * Searches for a location and returns its coordinates.
@@ -34,18 +29,12 @@ export const useGeocoding = () => {
     setLoading(true);
     setError(null);
     try {
-      const url = `${NOMINATIM_BASE}?format=json&q=${encodeURIComponent(query)}&limit=1`;
-      const response = await fetch(`${PROXY_URL}${encodeURIComponent(url)}`, {
-        headers: {
-          'User-Agent': 'tany-mg-frontend',
-        },
-      });
+      const response = await fetch(`${API_BASE}/search?q=${encodeURIComponent(query)}`);
 
       if (!response.ok) throw new Error('Le service de géocodage est indisponible');
 
       const data = await response.json();
-
-      if (data.length === 0) {
+      if (!data || data.length === 0) {
         setError('Aucun lieu trouvé');
         return null;
       }
@@ -61,7 +50,7 @@ export const useGeocoding = () => {
   }, []);
 
   /**
-   * Fetches multiple location suggestions constrained to Antananarivo.
+   * Fetches multiple location suggestions via the backend.
    *
    * @param {string} query - The partial location name to search for.
    * @returns {Promise<Array<{display_name: string, coords: number[]}>|null>} Promise resolving to a list of suggestions.
@@ -72,20 +61,7 @@ export const useGeocoding = () => {
     setSuggestionsLoading(true);
     setError(null);
     try {
-      const needsCityConstraint = !query.toLowerCase().includes('antananarivo');
-      const constrainedQuery = needsCityConstraint ? `${query} Antananarivo` : query;
-
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 7000);
-
-      const url = `${NOMINATIM_BASE}?format=json&q=${encodeURIComponent(constrainedQuery)}&limit=5`;
-      const response = await fetch(`${PROXY_URL}${encodeURIComponent(url)}`, {
-        headers: {
-          'User-Agent': 'tany-mg-frontend',
-        },
-        signal: controller.signal,
-      });
-      clearTimeout(timeoutId);
+      const response = await fetch(`${API_BASE}/suggestions?q=${encodeURIComponent(query)}`);
 
       if (!response.ok) return [];
 
@@ -94,10 +70,7 @@ export const useGeocoding = () => {
         display_name: item.display_name,
         coords: [parseFloat(item.lat), parseFloat(item.lon)]
       }));
-    } catch (err) {
-      if (err.name === 'AbortError') {
-        setError('Hors connexion ou délai dépassé');
-      }
+    } catch {
       return [];
     } finally {
       setSuggestionsLoading(false);
