@@ -1,6 +1,12 @@
 import { useEffect } from 'react';
 import { useMap } from 'react-leaflet';
 
+/**
+ * MapController is a headless component that programmatically controls the map view.
+ *
+ * @param {Object} props - Component props
+ * @param {number[]|null} props.targetLocation - Coordinates [lat, lon] to move the map to.
+ */
 const MapController = ({ targetLocation }) => {
   const map = useMap();
 

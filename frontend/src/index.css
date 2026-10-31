@@ -1,1 +1,6 @@
 @import "tailwindcss";
+@theme{
+    --color-bg: #ffffff;
+    --color-primary: #179D75;
+    --color-secondary: #f2fdf5;
+}

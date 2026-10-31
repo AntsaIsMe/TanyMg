@@ -4,6 +4,11 @@ import { useMapState } from '../../hooks/useMapState';
 import SearchBox from './SearchBox';
 import MapController from './MapController';
 
+/**
+ * OSMMap component integrates the OpenStreetMap view with search functionality.
+ *
+ * @returns {JSX.Element} The map container and its overlays.
+ */
 const OSMMap = () => {
   const { center, zoom } = useMapState();
   const [targetLocation, setTargetLocation] = useState(null);
