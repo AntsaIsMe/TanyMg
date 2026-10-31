@@ -16,6 +16,13 @@ export const useGeocoding = () => {
   const [error, setError] = useState(null);
 
   /**
+   * Proxy URL to bypass CORS issues when developing locally.
+   * In production, this should be replaced by a real backend proxy.
+   */
+  const PROXY_URL = 'https://corsproxy.io/?';
+  const NOMINATIM_BASE = 'https://nominatim.openstreetmap.org/search';
+
+  /**
    * Searches for a location and returns its coordinates.
    *
    * @param {string} query - The location name or address to search for.
@@ -27,14 +34,12 @@ export const useGeocoding = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`,
-        {
-          headers: {
-            'User-Agent': 'tany-mg-frontend',
-          },
-        }
-      );
+      const url = `${NOMINATIM_BASE}?format=json&q=${encodeURIComponent(query)}&limit=1`;
+      const response = await fetch(`${PROXY_URL}${encodeURIComponent(url)}`, {
+        headers: {
+          'User-Agent': 'tany-mg-frontend',
+        },
+      });
 
       if (!response.ok) throw new Error('Le service de géocodage est indisponible');
 
@@ -73,15 +78,13 @@ export const useGeocoding = () => {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 7000);
 
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(constrainedQuery)}&limit=5`,
-        {
-          headers: {
-            'User-Agent': 'tany-mg-frontend',
-          },
-          signal: controller.signal,
-        }
-      );
+      const url = `${NOMINATIM_BASE}?format=json&q=${encodeURIComponent(constrainedQuery)}&limit=5`;
+      const response = await fetch(`${PROXY_URL}${encodeURIComponent(url)}`, {
+        headers: {
+          'User-Agent': 'tany-mg-frontend',
+        },
+        signal: controller.signal,
+      });
       clearTimeout(timeoutId);
 
       if (!response.ok) return [];
