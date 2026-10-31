@@ -64,17 +64,24 @@ export const useGeocoding = () => {
     if (!query) return [];
 
     setLoading(true);
+    setError(null);
     try {
       // Constraint: append 'Antananarivo' to limit results to the city
       const constrainedQuery = `${query} Antananarivo`;
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 7000);
+
       const response = await fetch(
         `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(constrainedQuery)}&limit=5`,
         {
           headers: {
             'User-Agent': 'tany-mg-frontend',
           },
+          signal: controller.signal,
         }
       );
+      clearTimeout(timeoutId);
 
       if (!response.ok) return [];
 
@@ -83,7 +90,10 @@ export const useGeocoding = () => {
         display_name: item.display_name,
         coords: [parseFloat(item.lat), parseFloat(item.lon)]
       }));
-    } catch {
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        setError('Hors connexion ou délai dépassé');
+      }
       return [];
     } finally {
       setLoading(false);
