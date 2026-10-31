@@ -3,8 +3,9 @@ import { useState } from 'react';
 /**
  * Hook to handle geocoding requests using the Nominatim API.
  *
- * @returns {Object} An object containing the search function and state.
+ * @returns {Object} An object containing the search functions and state.
  * @returns {Function} returns.search - Async function to search for coordinates.
+ * @returns {Function} returns.getSuggestions - Async function to fetch multiple suggestions.
  * @returns {boolean} returns.loading - Loading state of the request.
  * @returns {string|null} returns.error - Error message if request fails.
  */
@@ -53,5 +54,38 @@ export const useGeocoding = () => {
     }
   };
 
-  return { search, loading, error };
+  /**
+   * Fetches multiple location suggestions constrained to Antananarivo.
+   *
+   * @param {string} query - The partial location name to search for.
+   * @returns {Promise<Array<{display_name: string, coords: number[]}>|null>} Promise resolving to a list of suggestions.
+   */
+  const getSuggestions = async (query) => {
+    if (!query) return [];
+
+    try {
+      // Constraint: append 'Antananarivo' to limit results to the city
+      const constrainedQuery = `${query} Antananarivo`;
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(constrainedQuery)}&limit=5`,
+        {
+          headers: {
+            'User-Agent': 'tany-mg-frontend',
+          },
+        }
+      );
+
+      if (!response.ok) return [];
+
+      const data = await response.json();
+      return data.map(item => ({
+        display_name: item.display_name,
+        coords: [parseFloat(item.lat), parseFloat(item.lon)]
+      }));
+    } catch {
+      return [];
+    }
+  };
+
+  return { search, getSuggestions, loading, error };
 };
