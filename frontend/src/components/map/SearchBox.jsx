@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useGeocoding } from '../../hooks/useGeocoding';
 import SearchSuggestions from './SearchSuggestions';
+import SearchSkeleton from './SearchSkeleton';
 
 /**
  * SearchBox component provides a user interface to search for locations
@@ -19,13 +20,14 @@ const SearchBox = ({ onLocationFound }) => {
    * triggers a fetch when query changes and has at least 3 characters.
    */
   useEffect(() => {
+    if (query.length < 3) {
+      setSuggestions([]);
+      return;
+    }
+
     const timer = setTimeout(async () => {
-      if (query.length >= 3) {
-        const results = await getSuggestions(query);
-        setSuggestions(results);
-      } else {
-        setSuggestions([]);
-      }
+      const results = await getSuggestions(query);
+      setSuggestions(results);
     }, 300);
 
     return () => clearTimeout(timer);
@@ -79,7 +81,11 @@ const SearchBox = ({ onLocationFound }) => {
         </button>
       </form>
 
-      {suggestions.length > 0 && (
+      {query.length >= 3 && loading && (
+        <SearchSkeleton />
+      )}
+
+      {query.length >= 3 && !loading && suggestions.length > 0 && (
         <SearchSuggestions
           suggestions={suggestions}
           onSelect={handleSelectSuggestion}

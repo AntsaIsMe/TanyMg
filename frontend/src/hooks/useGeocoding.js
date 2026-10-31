@@ -63,6 +63,7 @@ export const useGeocoding = () => {
   const getSuggestions = async (query) => {
     if (!query) return [];
 
+    setLoading(true);
     try {
       // Constraint: append 'Antananarivo' to limit results to the city
       const constrainedQuery = `${query} Antananarivo`;
@@ -84,6 +85,8 @@ export const useGeocoding = () => {
       }));
     } catch {
       return [];
+    } finally {
+      setLoading(false);
     }
   };
 
