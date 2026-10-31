@@ -1,20 +1,28 @@
+import { useState } from 'react';
 import { MapContainer, TileLayer } from 'react-leaflet';
 import { useMapState } from '../../hooks/useMapState';
+import SearchBox from './SearchBox';
+import MapController from './MapController';
 
 const OSMMap = () => {
   const { center, zoom } = useMapState();
+  const [targetLocation, setTargetLocation] = useState(null);
 
   return (
-    <MapContainer
-      center={center}
-      zoom={zoom}
-      className="h-full w-full"
-    >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
-    </MapContainer>
+    <div className="relative h-full w-full">
+      <SearchBox onLocationFound={setTargetLocation} />
+      <MapContainer
+        center={center}
+        zoom={zoom}
+        className="h-full w-full"
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        <MapController targetLocation={targetLocation} />
+      </MapContainer>
+    </div>
   );
 };
 
