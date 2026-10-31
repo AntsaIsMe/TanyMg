@@ -13,7 +13,7 @@ import SearchSkeleton from './SearchSkeleton';
 const SearchBox = ({ onLocationFound }) => {
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
-  const { search, getSuggestions, loading, error } = useGeocoding();
+  const { search, getSuggestions, loading, suggestionsLoading, error } = useGeocoding();
 
   /**
    * Effect to handle debounced suggestions fetching.
@@ -81,11 +81,11 @@ const SearchBox = ({ onLocationFound }) => {
         </button>
       </form>
 
-      {query.length >= 3 && loading && (
+      {query.length >= 3 && suggestionsLoading && (
         <SearchSkeleton />
       )}
 
-      {query.length >= 3 && !loading && suggestions.length > 0 && (
+      {query.length >= 3 && !suggestionsLoading && suggestions.length > 0 && (
         <SearchSuggestions
           suggestions={suggestions}
           onSelect={handleSelectSuggestion}
