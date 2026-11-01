@@ -1,0 +1,37 @@
+# AGENTS.md
+
+## Structure
+- Monorepo: `frontend/` (React + Vite), `backend/` (Node/Express ES modules), `db/` (schema), `mock/`, `README.md`.
+- Backend routes auto-loaded: `backend/src/index.js` scans `backend/src/routes/*Routes.js` and mounts at `/api/<lowercase name without Routes>`.
+- Frontend entry: `frontend/src/main.jsx`, app in `frontend/src/App.jsx`. Vite config uses `@tailwindcss/vite` and `@vitejs/plugin-react`.
+
+## Backend
+- Entry: `backend/src/index.js` (ESM). Loads `.env`, CORS, morgan, JSON, auto-mounts routes, listens on `PORT` (defaults to 3000).
+- DB: `backend/src/config/db.js` uses a `pg` (node-postgres) `Pool` against PostgreSQL/PostGIS. Env: see `backend/.env` (`PORT`, `DB_HOST`, `DB_PORT` default 5432, `DB_USER`, `DB_PASSWORD`, `DB_NAME=tany_mg`, `DB_SSL=true` to enable TLS, `ROUTE=`). Queries use `$1`-style placeholders with `pool.query`/`pool.connect`.
+- DB init/seed: `backend/scripts/init-db.js` creates the database if missing, applies `db/schema.sql`, then seeds a test account (password `test1234`, hashed with `bcrypt`), one environnement, one parcelle and one fournir row. It is destructive for existing data.
+- Routes/controllers: `backend/src/routes/*Routes.js` map to `backend/src/controllers/*Controller.js` (REST: GET/POST/PUT/DELETE). Parcelle controller expects/returns GeoJSON (uses `ST_AsGeoJSON`, `ST_GeomFromGeoJSON`, SRID 4326), supports `orderBy`/`orderDir` on allowed columns, auto-sets `superficie_calculee_parcelle` via trigger in schema.
+- Uploads dir: `backend/uploads/` exists.
+
+## Frontend
+- Scripts: `npm run dev` (vite), `npm run build` (vite build), `npm run lint` (eslint .), `npm run preview` (vite preview). Package: `frontend/package.json`.
+- Lint: `frontend/eslint.config.js` uses JS recommended, react-hooks, react-refresh (browser globals). No TypeScript configured.
+- Styling: Tailwind v4 via `@tailwindcss/vite`.
+
+## DB
+- `db/schema.sql`: Postgres + PostGIS. Enums for roles/status/legal/survey/env; `parcelle` has geometry(MultiPolygon,4326), GIST index, trigger to compute area in EPSG:29702 and update timestamp; `statut` pre-seeded (disponible/reserve/vendu); `environnement`, `fournir` join table.
+
+## Gotchas
+- Backend and schema both target PostgreSQL + PostGIS; keep new queries in `$n` placeholder syntax, not MySQL `?`.
+- Backend route auto-discovery only loads files ending with `Routes.js`.
+- Parcelle geometry must be MultiPolygon (GeoJSON) when creating/updating.
+- `backend/package.json` declares `bcrypt` for the DB init script; do not remove it when pruning dependencies.
+
+#Rules and skills
+- Never use git rebase or anything else that can delete files not followed
+- When you will commit, use the `git-commit` skill (`.opencode/skills/git-commit/SKILL.md`).
+
+## Routes + controllers → nodibranch
+- Always scaffold new routes/controllers with nodibranch, never by hand: `cd backend && npx nb -r <nom> --only:readAll` (see `.opencode/skills/nodibranch/SKILL.md`).
+- Generate first, then adapt the stubs (database queries, validation, Swagger) in the same commit. Nodibranch never overwrites an existing `*Routes.js`.
+- Update `backend/src/docs/<nom>.docs.js` and the `swagger.js` tags in the same commit as the endpoint.
+
