@@ -1,0 +1,38 @@
+# Dépendances : réinstallées proprement dans l'étape "deps"
+node_modules
+**/node_modules
+
+# Secrets et config locale : ne doivent JAMAIS entrer dans l'image
+# (Build Once, Run Anywhere : tout vient de process.env au run)
+.env
+.env.*
+!.env.example
+
+# Artefacts locaux / runtime
+uploads
+logs
+*.log
+npm-debug.log*
+coverage
+.npm
+.cache
+dist
+build
+
+# VCS et outillage éditeur
+.git
+.gitignore
+.gitattributes
+.vscode
+.idea
+.claude
+.opencode
+.remember
+
+# Documentation et méta inutiles au runtime
+README.md
+*.md
+
+# Le Dockerfile et son ignore ne doivent pas polluer le contexte
+Dockerfile
+.dockerignore
