@@ -99,6 +99,13 @@ Sur les listes de `parcelle`, `environnement` et `statut`, deux paramètres de t
 `?orderBy=<colonne>&orderDir=asc|desc`. Une colonne non autorisée est ignorée silencieusement.
 Il n'y a **pas de pagination**.
 
+### Coloration des parcelles sur la carte
+
+La carte colore chaque parcelle avec `statut.couleur_statut`. Les données de
+`/api/parcelle` et `/api/statut` sont jointes côté client via `code_statut`.
+L'architecture, les couleurs de repli et les commandes de vérification sont
+documentées dans [`docs/parcelle-coloration.md`](docs/parcelle-coloration.md).
+
 ## Tester les routes
 
 Quatre moyens, détaillés dans [`docs/curl.md`](docs/curl.md) :
