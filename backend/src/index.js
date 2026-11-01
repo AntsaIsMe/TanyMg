@@ -5,12 +5,16 @@ import morgan from 'morgan';
 import fs from 'fs'
 import { fileURLToPath } from 'url';
 import path from 'path';
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './docs/swagger.js';
 
 // Chargement des variables d'environnement
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+// Adresse affichée dans les logs et utilisée par Swagger UI (repli sur localhost).
+const HOST = process.env.DB_HOST || 'localhost';
 
 // --- Middlewares de Sécurité et Utilitaires ---
 app.use(cors());   
@@ -36,7 +40,23 @@ if (fs.existsSync(routesDir)) {
   })
 }
 
+// --- Documentation OpenAPI (Swagger UI) ---
+app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+  customSiteTitle: 'TanyMG API',
+  swaggerOptions: {
+    tryItOutEnabled: true,
+    displayRequestDuration: true,
+    filter: true,
+    persistAuthorization: true,
+    docExpansion: 'list',
+    defaultModelsExpandDepth: 1
+  }
+}));
+
 // Démarrage du serveur
 app.listen(PORT, () => {
-  console.log(`Serveur démarré sur http://localhost:${PORT}`);
+  console.log(`Serveur démarré sur http://${HOST}:${PORT}`);
+  console.log(`Documentation API (Swagger UI) : http://${HOST}:${PORT}/api-docs`);
+  console.log(`Spécification OpenAPI brute  : http://${HOST}:${PORT}/api-docs.json`);
 });

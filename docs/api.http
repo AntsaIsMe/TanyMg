@@ -1,0 +1,256 @@
+# TanyMG API — scénario de test complet
+#
+# Extension requise : "REST Client" (humao.rest-client) dans VS Code,
+# ou le client HTTP intégré à JetBrains (fichier .http).
+# Cliquez sur "Send Request" au-dessus de chaque bloc.
+#
+# Prérequis : serveur lancé (npm run dev) et base initialisée (node scripts/init-db.js).
+# Les blocs sont prévus dans l'ordre : chaque section crée puis supprime ses propres données.
+
+@baseUrl = http://localhost:3000
+@compte = 1
+
+###
+# 1. Santé du serveur
+# Attend : 200 { "message": "Votre backend Node.js + PostgreSQL/PostGIS est sécurisé et opérationnel !" }
+GET {{baseUrl}}/
+
+###
+# 2. Spec OpenAPI brute (utile pour vérifier que la doc est à jour)
+GET {{baseUrl}}/api-docs.json
+
+###
+# 3. Parcelles — liste complète
+GET {{baseUrl}}/api/parcelle
+
+###
+# 3 bis. Parcelles — tri (colonnes autorisées : numero_parcelle, prix_parcelle, code_statut, created_at_parcelle)
+GET {{baseUrl}}/api/parcelle?orderBy=prix_parcelle&orderDir=desc
+
+###
+# 3 ter. Parcelle inexistante — attend 404 { "error": "parcelle not found" }
+GET {{baseUrl}}/api/parcelle/DOES-NOT-EXIST
+
+###
+# 4. Parcelle — création (le numéro doit être unique)
+# @name createParcelle
+POST {{baseUrl}}/api/parcelle
+Content-Type: application/json
+
+{
+  "numero_parcelle": "PARC-HTTP-{{$timestamp}}",
+  "geom_parcelle": {
+    "type": "MultiPolygon",
+    "coordinates": [
+      [
+        [
+          [156.819053051956644, -46.798503926446053],
+          [156.818426517139102, -46.798284451350135],
+          [156.818099515685077, -46.797521191583741],
+          [156.819235488426358, -46.797592509282531],
+          [156.819790523028189, -46.798173082800361],
+          [156.819053051956644, -46.798503926446053]
+        ]
+      ]
+    ]
+  },
+  "superficie_declaree_parcelle": 1500,
+  "prix_parcelle": 25000000,
+  "statut_juridique_parcelle": "titre",
+  "reference_titre_parcelle": "TIT-HTTP",
+  "methode_leve_parcelle": "gnss",
+  "precision_cm_parcelle": 5,
+  "date_leve_parcelle": "2026-01-01",
+  "litige_parcelle": false,
+  "score_securite_parcelle": 85,
+  "code_statut": "disponible",
+  "numero_compte": {{compte}}
+}
+
+###
+# 4 bis. Parcelle — géométrie invalide (Polygon au lieu de MultiPolygon)
+# Attend : 400 { "error": "geometry type must be MultiPolygon" }
+POST {{baseUrl}}/api/parcelle
+Content-Type: application/json
+
+{
+  "numero_parcelle": "PARC-BAD-{{$timestamp}}",
+  "geom_parcelle": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [156.819053051956644, -46.798503926446053],
+        [156.818426517139102, -46.798284451350135],
+        [156.818099515685077, -46.797521191583741],
+        [156.819053051956644, -46.798503926446053]
+      ]
+    ]
+  },
+  "statut_juridique_parcelle": "titre",
+  "methode_leve_parcelle": "gnss",
+  "code_statut": "disponible",
+  "numero_compte": {{compte}}
+}
+
+###
+# 5. Parcelle créée — lecture
+# {{createParcelle.response.body.$.data.numero_parcelle}} est injecté depuis la réponse du bloc 4.
+GET {{baseUrl}}/api/parcelle/{{createParcelle.response.body.$.data.numero_parcelle}}
+
+###
+# 6. Parcelle — mise à jour partielle
+PUT {{baseUrl}}/api/parcelle/{{createParcelle.response.body.$.data.numero_parcelle}}
+Content-Type: application/json
+
+{
+  "prix_parcelle": 27500000,
+  "code_statut": "reserve",
+  "litige_parcelle": true
+}
+
+###
+# 6 bis. Parcelle — corps vide (attend 400 { "error": "no fields to update" })
+PUT {{baseUrl}}/api/parcelle/{{createParcelle.response.body.$.data.numero_parcelle}}
+Content-Type: application/json
+
+{}
+
+###
+# 7. Environnement — création (nom unique)
+# @name createEnvironnement
+POST {{baseUrl}}/api/environnement
+Content-Type: application/json
+
+{
+  "nom_environnement": "Environnement HTTP {{$timestamp}}",
+  "categorie_environnement": "risque",
+  "type_environnement": "inondation",
+  "niveau_environnement": "eleve"
+}
+
+###
+# 7 bis. Environnement — champs manquants (attend 400)
+POST {{baseUrl}}/api/environnement
+Content-Type: application/json
+
+{
+  "nom_environnement": "Incomplet {{$timestamp}}"
+}
+
+###
+# 8. Environnement — liste triée
+GET {{baseUrl}}/api/environnement?orderBy=nom_environnement&orderDir=asc
+
+###
+# 8 bis. Environnement — lecture
+GET {{baseUrl}}/api/environnement/{{createEnvironnement.response.body.$.data.numero_environnement}}
+
+###
+# 8 ter. Environnement — mise à jour
+PUT {{baseUrl}}/api/environnement/{{createEnvironnement.response.body.$.data.numero_environnement}}
+Content-Type: application/json
+
+{
+  "niveau_environnement": "moyen"
+}
+
+###
+# 9. Statut — création (code unique, 20 caractères max)
+# @name createStatut
+POST {{baseUrl}}/api/statut
+Content-Type: application/json
+
+{
+  "code_statut": "st{{$timestamp}}",
+  "libelle_statut": "Statut HTTP",
+  "couleur_statut": "#1e88e5"
+}
+
+###
+# 9 bis. Statut — lecture
+GET {{baseUrl}}/api/statut/{{createStatut.response.body.$.data.code_statut}}
+
+###
+# 9 ter. Statut — mise à jour (code_statut non modifiable)
+PUT {{baseUrl}}/api/statut/{{createStatut.response.body.$.data.code_statut}}
+Content-Type: application/json
+
+{
+  "libelle_statut": "Statut HTTP modifié",
+  "couleur_statut": "#27ae60"
+}
+
+###
+# 10. Fournir — relation parcelle ↔ environnement
+POST {{baseUrl}}/api/fournir
+Content-Type: application/json
+
+{
+  "numero_parcelle": "{{createParcelle.response.body.$.data.numero_parcelle}}",
+  "numero_environnement": {{createEnvironnement.response.body.$.data.numero_environnement}},
+  "distance_fournir": 15.5
+}
+
+###
+# 10 bis. Fournir — liste
+GET {{baseUrl}}/api/fournir
+
+###
+# 10 ter. Fournir — lecture
+GET {{baseUrl}}/api/fournir/{{createParcelle.response.body.$.data.numero_parcelle}}/{{createEnvironnement.response.body.$.data.numero_environnement}}
+
+###
+# 10 quater. Fournir — mise à jour de la distance
+PUT {{baseUrl}}/api/fournir/{{createParcelle.response.body.$.data.numero_parcelle}}/{{createEnvironnement.response.body.$.data.numero_environnement}}
+Content-Type: application/json
+
+{
+  "distance_fournir": 20
+}
+
+###
+# 10 quinquies. Fournir — distance absente (attend 400 { "error": "distance_fournir is required" })
+PUT {{baseUrl}}/api/fournir/{{createParcelle.response.body.$.data.numero_parcelle}}/{{createEnvironnement.response.body.$.data.numero_environnement}}
+Content-Type: application/json
+
+{}
+
+###
+# 11. Nettoyage — ordre imposé par les clés étrangères
+DELETE {{baseUrl}}/api/fournir/{{createParcelle.response.body.$.data.numero_parcelle}}/{{createEnvironnement.response.body.$.data.numero_environnement}}
+
+###
+DELETE {{baseUrl}}/api/parcelle/{{createParcelle.response.body.$.data.numero_parcelle}}
+
+###
+DELETE {{baseUrl}}/api/environnement/{{createEnvironnement.response.body.$.data.numero_environnement}}
+
+###
+DELETE {{baseUrl}}/api/statut/{{createStatut.response.body.$.data.code_statut}}
+
+###
+# 12. Utilisateur — STUB : aucune donnée n'est persistée, les réponses sont codées en dur.
+GET {{baseUrl}}/api/user
+
+###
+POST {{baseUrl}}/api/user
+Content-Type: application/json
+
+{
+  "nom_compte": "Stub",
+  "email_compte": "stub@tany.mg",
+  "password_compte": "test1234",
+  "role_compte": "vendeur"
+}
+
+###
+GET {{baseUrl}}/api/user/1
+
+###
+PUT {{baseUrl}}/api/user/1
+Content-Type: application/json
+
+{ "nom_compte": "Toujours stub" }
+
+###
+DELETE {{baseUrl}}/api/user/1
