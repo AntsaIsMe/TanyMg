@@ -11,7 +11,7 @@ import {
   UpstreamError,
   searchNominatim,
 } from "../services/nominatimClient.js";
-import { AdminAreaError } from "../services/adminAreaResolver.js";
+import { AdminAreaError, filterPointsInsideArea, resolveCommune, resolveRegion } from "../services/adminAreaResolver.js";
 
 const DEFAULT_LIMIT = 5;
 const MAX_LIMIT = 20;
@@ -55,6 +55,11 @@ function toPlace(item) {
   };
 }
 
+// Nominatim expects "lon_min,lat_max,lon_max,lat_min".
+function toViewbox(area) {
+  return [area.bbox.minLon, area.bbox.maxLat, area.bbox.maxLon, area.bbox.minLat].join(",");
+}
+
 /**
  * Maps the errors thrown by the services to the HTTP contract.
  */
@@ -89,10 +94,30 @@ export const search = async (req, res) => {
   const limit = parseLimit(req.query.limit);
   if (limit.error) return res.status(400).json({ error: limit.error });
 
+  const regionParam = parseQuery(req.query.region, "region");
+  if (regionParam.error) return res.status(400).json({ error: regionParam.error });
+  const communeParam = parseQuery(req.query.commune, "commune");
+  if (communeParam.error) return res.status(400).json({ error: communeParam.error });
+
   try {
+    const region = regionParam.value ? await resolveRegion(regionParam.value) : null;
+    const commune = communeParam.value
+      ? await resolveCommune(communeParam.value, { regionCode: region?.code })
+      : null;
+    const area = commune || region;
+
     const upstreamLimit = Math.min(limit.limit * 2, MAX_UPSTREAM_LIMIT);
-    const results = await searchNominatim({ q: query.value, limit: upstreamLimit });
-    const data = results.slice(0, limit.limit).map(toPlace);
+    const results = await searchNominatim({
+      q: query.value,
+      limit: upstreamLimit,
+      viewbox: area ? toViewbox(area) : undefined,
+      bounded: Boolean(area),
+    });
+
+    const places = results.map(toPlace);
+    const filtered = area ? await filterPointsInsideArea(area, places) : places;
+    const data = filtered.slice(0, limit.limit);
+
     return res.status(200).json({
       message: "geocode results fetched successfully",
       data,

@@ -23,6 +23,13 @@
  *       - attribution `© OpenStreetMap contributors` obligatoire dans la réponse.
  *
  *       **Pas d'autocomplétion** : utilisez `/api/geocode/suggestions` pendant la saisie.
+ *
+ *       Filtres administratifs : `region` et `commune` acceptent un **code** (`MG11`,
+ *       `MG11122001`) ou un **nom**. Un nom n'est accepté que s'il désigne une seule zone
+ *       (insensible à la casse et aux accents) ; sinon la réponse est une erreur `400`
+ *       listant les `candidates`. Quand une zone est fournie, sa bbox est envoyée à
+ *       Nominatim (`viewbox` + `bounded=1`), les résultats sont sur-échantillonnés (2×`limit`)
+ *       puis filtrés par un test PostGIS exact (`ST_Contains`) avant d'être tronqués à `limit`.
  *     operationId: searchPlaces
  *     parameters:
  *       - in: query
@@ -42,6 +49,22 @@
  *           minimum: 1
  *           maximum: 20
  *           default: 5
+ *       - in: query
+ *         name: region
+ *         required: false
+ *         description: Code de région (`MG11`) ou nom unique (`Analamanga`).
+ *         schema:
+ *           type: string
+ *           example: MG11
+ *       - in: query
+ *         name: commune
+ *         required: false
+ *         description: |
+ *           Code de commune (`MG11122001`) ou nom unique (`5e Arrondissement`). Doit
+ *           appartenir à `region` quand les deux paramètres sont fournis.
+ *         schema:
+ *           type: string
+ *           example: MG11122001
  *     responses:
  *       '200':
  *         description: Résultats géocodés, avec l'attribution OpenStreetMap.
@@ -64,11 +87,24 @@
  *               attribution: © OpenStreetMap contributors
  *       '400':
  *         description: |
- *           Paramètre `q` manquant ou invalide, `limit` non entier positif.
+ *           Paramètre `q` manquant ou invalide, `limit` non entier positif, ou nom de
+ *           région/commune inconnu ou ambigu. Dans ce dernier cas, `candidates` liste les
+ *           codes possibles à réutiliser dans la requête.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/GeocodeError'
+ *             examples:
+ *               nomAmbigu:
+ *                 summary: Nom de commune ambigu
+ *                 value:
+ *                   error: « Fiadanana » désigne plusieurs communes, précisez un code.
+ *                   param: commune
+ *                   candidates:
+ *                     - code: MG11103290
+ *                       name: Fiadanana
+ *                     - code: MG11104130
+ *                       name: Fiadanana
  *       '429':
  *         description: Trop de requêtes en attente ; réessayez après `Retry-After` secondes.
  *         headers:

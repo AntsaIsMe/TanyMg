@@ -59,6 +59,18 @@ const LABELS = {
   fokontany: { one: "fokontany", many: "fokontany", article: "Aucun" },
 };
 
+const GEOM_COLUMN = {
+  region: "geom_region",
+  commune: "geom_commune",
+  fokontany: "geom_fokontany",
+};
+
+const CODE_COLUMN = {
+  region: "code_region",
+  commune: "code_commune",
+  fokontany: "code_fokontany",
+};
+
 function configFor(level) {
   const config = LEVEL_CONFIG[level];
   if (!config) {
@@ -199,3 +211,35 @@ export const resolveCommune = (value, options) =>
 
 export const resolveFokontany = (value, options) =>
   resolveAdminArea("fokontany", value, options);
+
+/**
+ * Keeps only the points strictly inside an area, using an exact PostGIS test.
+ *
+ * The Nominatim `viewbox`/`bounded` parameters are a pre-filter based on the
+ * area's bounding box: a margin of error remains, so the authoritative test is
+ * `ST_Contains` on the real geometry. Point order is preserved.
+ *
+ * @param {{level: string, code: string}} area
+ * @param {Array<{lat: number|null, lon: number|null}>} points
+ * @returns {Promise<Array<object>>}
+ */
+export async function filterPointsInsideArea(area, points, { client = pool } = {}) {
+  const located = points.filter(
+    (point) => Number.isFinite(point.lat) && Number.isFinite(point.lon)
+  );
+  if (!area || located.length === 0) return [];
+
+  const geomColumn = GEOM_COLUMN[area.level];
+  const codeColumn = CODE_COLUMN[area.level];
+  const result = await client.query(
+    `SELECT p.idx
+       FROM unnest($1::int[], $2::float8[], $3::float8[]) AS p(idx, lon, lat)
+       JOIN ${area.level} a
+         ON ST_Contains(a.${geomColumn}, ST_SetSRID(ST_Point(p.lon, p.lat), 4326))
+      WHERE a.${codeColumn} = $4
+      ORDER BY p.idx`,
+    [located.map((_, index) => index), located.map((point) => point.lon), located.map((point) => point.lat), area.code]
+  );
+
+  return result.rows.map((row) => located[row.idx]);
+}
