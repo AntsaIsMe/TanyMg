@@ -1,0 +1,372 @@
+#!/usr/bin/env node
+/**
+ * Smoke test des endpoints TanyMG.
+ *
+ * Prérequis :
+ *   - PostgreSQL/PostGIS démarré et initialisé : `node scripts/init-db.js`
+ *   - serveur lancé : `npm run dev`
+ *
+ * Usage :
+ *   npm run smoke
+ *   SMOKE_BASE_URL=http://localhost:3000 SMOKE_NUMERO_COMPTE=1 npm run smoke
+ *
+ * Le script vérifie la spec OpenAPI, parcourt tous les endpoints en lecture puis
+ * exécute un cycle complet créer → lire → modifier → supprimer sur les ressources
+ * temporaires (préfixe SMK), avec nettoyage garanti en cas d'échec.
+ */
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const BASE_URL = (process.env.SMOKE_BASE_URL || `http://localhost:${process.env.PORT || 3000}`).replace(/\/$/, "");
+const NUMERO_COMPTE = Number(process.env.SMOKE_NUMERO_COMPTE || 1);
+const SUFFIX = Date.now().toString(36).slice(-5).toUpperCase();
+
+const IDs = {
+  statut: `smk${SUFFIX.toLowerCase()}`,
+  environnementNom: `Smoke ${SUFFIX}`,
+  parcelle: `SMK-${SUFFIX}`,
+};
+
+const GEOM = {
+  type: "MultiPolygon",
+  coordinates: [
+    [
+      [
+        [156.819053051956644, -46.798503926446053],
+        [156.818426517139102, -46.798284451350135],
+        [156.818099515685077, -46.797521191583741],
+        [156.819235488426358, -46.797592509282531],
+        [156.819790523028189, -46.798173082800361],
+        [156.819053051956644, -46.798503926446053],
+      ],
+    ],
+  ],
+};
+
+const created = { statut: null, environnement: null, parcelle: null, fournir: false };
+const results = [];
+
+async function call(method, route, body) {
+  const res = await fetch(`${BASE_URL}${route}`, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  let data = text;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    /* réponse non JSON : on garde le texte brut */
+  }
+  return { status: res.status, body: data };
+}
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+function expectStatus(res, expected, route) {
+  assert(
+    res.status === expected,
+    `${route} → ${res.status} reçu, ${expected} attendu : ${JSON.stringify(res.body).slice(0, 180)}`
+  );
+}
+
+function record(name, ok, detail) {
+  results.push({ name, ok });
+  console.log(`${ok ? "✅" : "❌"} ${name}${detail ? ` — ${detail}` : ""}`);
+}
+
+async function check(name, fn) {
+  try {
+    const detail = await fn();
+    record(name, true, detail);
+    return true;
+  } catch (error) {
+    record(name, false, error.message);
+    return false;
+  }
+}
+
+async function waitForServer(attempts = 40) {
+  for (let i = 1; i <= attempts; i += 1) {
+    try {
+      const res = await call("GET", "/");
+      if (res.status === 200) return true;
+    } catch {
+      /* serveur pas encore prêt */
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  return false;
+}
+
+function resolveRef(spec, ref) {
+  let current = spec;
+  for (const key of ref.replace(/^#\//, "").split("/")) {
+    current = current?.[key];
+  }
+  return current;
+}
+
+function validateSpec(spec) {
+  assert(spec.openapi, "champ `openapi` absent");
+  const paths = Object.keys(spec.paths || {});
+  assert(paths.length > 0, "aucun chemin documenté");
+
+  const ids = new Set();
+  let operations = 0;
+  for (const [route, item] of Object.entries(spec.paths)) {
+    for (const [method, op] of Object.entries(item)) {
+      operations += 1;
+      assert(op.operationId, `${method.toUpperCase()} ${route} sans operationId`);
+      assert(!ids.has(op.operationId), `operationId dupliqué : ${op.operationId}`);
+      ids.add(op.operationId);
+      assert(op.responses && Object.keys(op.responses).length > 0, `${method.toUpperCase()} ${route} sans réponse`);
+    }
+  }
+
+  const refs = new Set([...JSON.stringify(spec).matchAll(/"\$ref":"([^"]+)"/g)].map((m) => m[1]));
+  for (const ref of refs) {
+    assert(resolveRef(spec, ref), `$ref non résolu : ${ref}`);
+  }
+
+  for (const route of ["/api/parcelle", "/api/environnement", "/api/statut", "/api/fournir", "/api/user"]) {
+    assert(spec.paths[route], `route ${route} absente de la spec`);
+  }
+
+  return `${paths.length} chemins, ${operations} opérations, ${refs.size} $ref résolus`;
+}
+
+async function cleanup() {
+  if (created.fournir) {
+    await call("DELETE", `/api/fournir/${IDs.parcelle}/${created.environnement}`).catch(() => {});
+  }
+  if (created.parcelle) {
+    await call("DELETE", `/api/parcelle/${IDs.parcelle}`).catch(() => {});
+  }
+  if (created.environnement) {
+    await call("DELETE", `/api/environnement/${created.environnement}`).catch(() => {});
+  }
+  if (created.statut) {
+    await call("DELETE", `/api/statut/${IDs.statut}`).catch(() => {});
+  }
+}
+
+async function main() {
+  console.log(`\nSmoke test TanyMG → ${BASE_URL}\n`);
+
+  const ready = await waitForServer();
+  record("Serveur joignable (GET /)", ready, ready ? undefined : `aucune réponse sur ${BASE_URL}, lancez « npm run dev »`);
+  if (!ready) {
+    console.log("\nAbandon : le serveur ne répond pas.\n");
+    process.exit(1);
+  }
+
+  await check("Spec OpenAPI valide (GET /api-docs.json)", async () => {
+    const res = await call("GET", "/api-docs.json");
+    expectStatus(res, 200, "/api-docs.json");
+    return validateSpec(res.body);
+  });
+
+  const listings = [
+    ["/api/parcelle", "Parcelle"],
+    ["/api/environnement", "Environnement"],
+    ["/api/statut", "Statut"],
+    ["/api/fournir", "Fournir"],
+    ["/api/user", "Utilisateur"],
+  ];
+
+  for (const [route, label] of listings) {
+    await check(`GET ${route} (liste ${label})`, async () => {
+      const res = await call("GET", route);
+      expectStatus(res, 200, route);
+      assert(res.body && "message" in res.body && "data" in res.body, "enveloppe { message, data } attendue");
+      return Array.isArray(res.body.data) ? `${res.body.data.length} élément(s)` : "stub";
+    });
+  }
+
+  await check("GET /api/parcelle?orderBy=prix_parcelle&orderDir=desc", async () => {
+    const res = await call("GET", "/api/parcelle?orderBy=prix_parcelle&orderDir=desc");
+    expectStatus(res, 200, "/api/parcelle?orderBy=prix_parcelle&orderDir=desc");
+    return "tri accepté";
+  });
+
+  const statutOk = await check("POST /api/statut", async () => {
+    const res = await call("POST", "/api/statut", {
+      code_statut: IDs.statut,
+      libelle_statut: `Smoke ${SUFFIX}`,
+      couleur_statut: "#1e88e5",
+    });
+    expectStatus(res, 201, "/api/statut");
+    created.statut = IDs.statut;
+    return IDs.statut;
+  });
+
+  const envOk = await check("POST /api/environnement", async () => {
+    const res = await call("POST", "/api/environnement", {
+      nom_environnement: IDs.environnementNom,
+      categorie_environnement: "reseau",
+      type_environnement: "route",
+      niveau_environnement: "faible",
+    });
+    expectStatus(res, 201, "/api/environnement");
+    created.environnement = res.body.data.numero_environnement;
+    return `numero_environnement=${created.environnement}`;
+  });
+
+  await check("GET /api/environnement/{id}", async () => {
+    assert(envOk, "création de l'environnement requise");
+    const res = await call("GET", `/api/environnement/${created.environnement}`);
+    expectStatus(res, 200, `/api/environnement/${created.environnement}`);
+    return res.body.data.nom_environnement;
+  });
+
+  const parcelleOk = await check("POST /api/parcelle", async () => {
+    assert(statutOk, "création du statut requise");
+    const res = await call("POST", "/api/parcelle", {
+      numero_parcelle: IDs.parcelle,
+      geom_parcelle: GEOM,
+      superficie_declaree_parcelle: 1500,
+      prix_parcelle: 1000,
+      statut_juridique_parcelle: "titre",
+      methode_leve_parcelle: "gnss",
+      code_statut: IDs.statut,
+      numero_compte: NUMERO_COMPTE,
+    });
+    expectStatus(res, 201, "/api/parcelle");
+    created.parcelle = IDs.parcelle;
+    return `superficie calculée = ${res.body.data.superficie_calculee_parcelle}`;
+  });
+
+  if (!parcelleOk && created.statut) {
+    console.log(
+      `\nAstuce : si le POST /api/parcelle a échoué en 500, le compte ${NUMERO_COMPTE} n'existe probablement pas.` +
+        `\n        Lancez « node scripts/init-db.js » ou passez SMOKE_NUMERO_COMPTE=<id existant>.\n`
+    );
+  }
+
+  await check("GET /api/parcelle/{id} (géométrie relue)", async () => {
+    assert(parcelleOk, "création de la parcelle requise");
+    const res = await call("GET", `/api/parcelle/${IDs.parcelle}`);
+    expectStatus(res, 200, `/api/parcelle/${IDs.parcelle}`);
+    assert(res.body.data.geom_parcelle?.type === "MultiPolygon", "geom_parcelle doit être un MultiPolygon");
+    return "MultiPolygon";
+  });
+
+  await check("POST /api/parcelle refuse une géométrie Polygon (400)", async () => {
+    const res = await call("POST", "/api/parcelle", {
+      numero_parcelle: `${IDs.parcelle}-BAD`,
+      geom_parcelle: { type: "Polygon", coordinates: GEOM.coordinates[0] },
+      statut_juridique_parcelle: "titre",
+      methode_leve_parcelle: "gnss",
+      code_statut: IDs.statut,
+      numero_compte: NUMERO_COMPTE,
+    });
+    expectStatus(res, 400, "/api/parcelle (Polygon)");
+    assert(/MultiPolygon/.test(res.body.error), "message d'erreur MultiPolygon attendu");
+    return res.body.error;
+  });
+
+  await check("PUT /api/parcelle/{id}", async () => {
+    assert(parcelleOk, "création de la parcelle requise");
+    const res = await call("PUT", `/api/parcelle/${IDs.parcelle}`, { prix_parcelle: 2000 });
+    expectStatus(res, 200, `/api/parcelle/${IDs.parcelle}`);
+    assert(Number(res.body.data.prix_parcelle) === 2000, "prix_parcelle non mis à jour");
+    return "prix_parcelle=2000";
+  });
+
+  await check("POST /api/fournir", async () => {
+    assert(parcelleOk && envOk, "parcelle et environnement requis");
+    const res = await call("POST", "/api/fournir", {
+      numero_parcelle: IDs.parcelle,
+      numero_environnement: created.environnement,
+      distance_fournir: 15.5,
+    });
+    expectStatus(res, 201, "/api/fournir");
+    created.fournir = true;
+    return "relation créée";
+  });
+
+  await check("GET /api/fournir/{parcelle}/{environnement}", async () => {
+    assert(created.fournir, "création de la relation requise");
+    const res = await call("GET", `/api/fournir/${IDs.parcelle}/${created.environnement}`);
+    expectStatus(res, 200, `/api/fournir/${IDs.parcelle}/${created.environnement}`);
+    return `distance=${res.body.data.distance_fournir}`;
+  });
+
+  await check("PUT /api/fournir/{parcelle}/{environnement}", async () => {
+    assert(created.fournir, "création de la relation requise");
+    const res = await call("PUT", `/api/fournir/${IDs.parcelle}/${created.environnement}`, { distance_fournir: 20 });
+    expectStatus(res, 200, `/api/fournir/${IDs.parcelle}/${created.environnement}`);
+    assert(Number(res.body.data.distance_fournir) === 20, "distance_fournir non mise à jour");
+    return "distance_fournir=20";
+  });
+
+  await check("PUT /api/fournir sans distance (400)", async () => {
+    assert(created.fournir, "création de la relation requise");
+    const res = await call("PUT", `/api/fournir/${IDs.parcelle}/${created.environnement}`, {});
+    expectStatus(res, 400, "/api/fournir (corps vide)");
+    return res.body.error;
+  });
+
+  await check("GET /api/parcelle/{id} inexistante (404)", async () => {
+    const res = await call("GET", "/api/parcelle/UNKNOWN-SMOKE");
+    expectStatus(res, 404, "/api/parcelle/UNKNOWN-SMOKE");
+    return res.body.error;
+  });
+
+  await check("DELETE /api/fournir/{parcelle}/{environnement}", async () => {
+    assert(created.fournir, "relation absente");
+    const res = await call("DELETE", `/api/fournir/${IDs.parcelle}/${created.environnement}`);
+    expectStatus(res, 200, "/api/fournir");
+    created.fournir = false;
+    return "relation supprimée";
+  });
+
+  await check("DELETE /api/parcelle/{id}", async () => {
+    assert(parcelleOk, "parcelle absente");
+    const res = await call("DELETE", `/api/parcelle/${IDs.parcelle}`);
+    expectStatus(res, 200, "/api/parcelle");
+    created.parcelle = null;
+    return "parcelle supprimée";
+  });
+
+  await check("DELETE /api/environnement/{id}", async () => {
+    assert(envOk, "environnement absent");
+    const res = await call("DELETE", `/api/environnement/${created.environnement}`);
+    expectStatus(res, 200, "/api/environnement");
+    created.environnement = null;
+    return "environnement supprimé";
+  });
+
+  await check("DELETE /api/statut/{id}", async () => {
+    assert(statutOk, "statut absent");
+    const res = await call("DELETE", `/api/statut/${IDs.statut}`);
+    expectStatus(res, 200, "/api/statut");
+    created.statut = null;
+    return "statut supprimé";
+  });
+
+  await check("GET /api/parcelle/{id} après suppression (404)", async () => {
+    const res = await call("GET", `/api/parcelle/${IDs.parcelle}`);
+    expectStatus(res, 404, "/api/parcelle (après DELETE)");
+    return res.body.error;
+  });
+}
+
+try {
+  await main();
+} catch (error) {
+  record("Exécution interrompue", false, error.message);
+} finally {
+  await cleanup();
+  const failed = results.filter((r) => !r.ok);
+  console.log(`\n${results.length - failed.length}/${results.length} vérifications réussies`);
+  if (failed.length) {
+    console.log(`Échecs :\n${failed.map((f) => `  - ${f.name}`).join("\n")}`);
+  }
+  process.exit(failed.length ? 1 : 0);
+}
