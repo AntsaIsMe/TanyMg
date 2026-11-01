@@ -1,5 +1,3 @@
-import React from 'react';
-
 /**
  * SearchSkeleton component renders a loading state for search suggestions.
  * It shows a list of skeleton items with a shimmering animation using the theme's secondary color.

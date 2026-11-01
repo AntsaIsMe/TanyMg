@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useGeocoding } from '../../hooks/useGeocoding';
 import SearchSuggestions from './SearchSuggestions';
 import SearchSkeleton from './SearchSkeleton';
@@ -20,10 +20,7 @@ const SearchBox = ({ onLocationFound }) => {
    * triggers a fetch when query changes and has at least 3 characters.
    */
   useEffect(() => {
-    if (query.length < 3) {
-      setSuggestions([]);
-      return;
-    }
+    if (query.length < 3) return undefined;
 
     const timer = setTimeout(async () => {
       const results = await getSuggestions(query);
@@ -32,6 +29,19 @@ const SearchBox = ({ onLocationFound }) => {
 
     return () => clearTimeout(timer);
   }, [query, getSuggestions]);
+
+  /**
+   * Clears stale suggestions as soon as the query becomes too short.
+   * @param {Event} event - The input change event
+   */
+  const handleQueryChange = (event) => {
+    const value = event.target.value;
+    setQuery(value);
+
+    if (value.length < 3) {
+      setSuggestions([]);
+    }
+  };
 
   /**
    * Handles the form submission to search for the current query.
@@ -68,7 +78,7 @@ const SearchBox = ({ onLocationFound }) => {
         <input
           type="text"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={handleQueryChange}
           placeholder="Rechercher un lieu..."
           className="flex-1 px-3 py-2 text-sm outline-none text-gray-700"
         />
