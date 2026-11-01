@@ -13,6 +13,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
 const PORT = process.env.PORT || 3000;
+// Même hôte que celui affiché au démarrage : DB_HOST, avec repli sur localhost.
+const HOST = process.env.DB_HOST || "localhost";
 
 const definition = {
   openapi: "3.0.3",
@@ -32,8 +34,8 @@ const definition = {
   },
   servers: [
     {
-      url: `http://localhost:${PORT}`,
-      description: "Serveur local (npm run dev)",
+      url: `http://${HOST}:${PORT}`,
+      description: "Serveur courant (DB_HOST + PORT)",
     },
   ],
   tags: [

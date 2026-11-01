@@ -8,7 +8,10 @@
  *
  * Usage :
  *   npm run smoke
- *   SMOKE_BASE_URL=http://localhost:3000 SMOKE_NUMERO_COMPTE=1 npm run smoke
+ *   SMOKE_BASE_URL=http://192.168.1.10:3000 SMOKE_NUMERO_COMPTE=1 npm run smoke
+ *
+ * Par défaut, la cible est `http://$DB_HOST:$PORT` (DB_HOST venant de backend/.env,
+ * repli sur localhost) : le script vise donc le même hôte que celui affiché au démarrage.
  *
  * Le script vérifie la spec OpenAPI, parcourt tous les endpoints en lecture puis
  * exécute un cycle complet créer → lire → modifier → supprimer sur les ressources
@@ -18,7 +21,8 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const BASE_URL = (process.env.SMOKE_BASE_URL || `http://localhost:${process.env.PORT || 3000}`).replace(/\/$/, "");
+const HOST = process.env.DB_HOST || "localhost";
+const BASE_URL = (process.env.SMOKE_BASE_URL || `http://${HOST}:${process.env.PORT || 3000}`).replace(/\/$/, "");
 const NUMERO_COMPTE = Number(process.env.SMOKE_NUMERO_COMPTE || 1);
 const SUFFIX = Date.now().toString(36).slice(-5).toUpperCase();
 

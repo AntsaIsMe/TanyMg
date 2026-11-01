@@ -13,6 +13,8 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+// Adresse affichée dans les logs et utilisée par Swagger UI (repli sur localhost).
+const HOST = process.env.DB_HOST || 'localhost';
 
 // --- Middlewares de Sécurité et Utilitaires ---
 app.use(cors());   
@@ -54,7 +56,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
 
 // Démarrage du serveur
 app.listen(PORT, () => {
-  console.log(`Serveur démarré sur http://localhost:${PORT}`);
-  console.log(`Documentation API (Swagger UI) : http://localhost:${PORT}/api-docs`);
-  console.log(`Spécification OpenAPI brute  : http://localhost:${PORT}/api-docs.json`);
+  console.log(`Serveur démarré sur http://${HOST}:${PORT}`);
+  console.log(`Documentation API (Swagger UI) : http://${HOST}:${PORT}/api-docs`);
+  console.log(`Spécification OpenAPI brute  : http://${HOST}:${PORT}/api-docs.json`);
 });
