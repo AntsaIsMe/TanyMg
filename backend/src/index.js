@@ -7,14 +7,15 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './docs/swagger.js';
+import { getPublicBaseUrl } from './utils/publicUrls.js';
 
 // Chargement des variables d'environnement
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-// Adresse affichée dans les logs et utilisée par Swagger UI (repli sur localhost).
-const HOST = process.env.DB_HOST || 'localhost';
+// URL publique (PUBLIC_API_URL) : jamais DB_HOST, qui est l'hôte PostgreSQL.
+const BASE_URL = getPublicBaseUrl({ port: PORT });
 
 // --- Middlewares de Sécurité et Utilitaires ---
 app.use(cors());   
@@ -56,7 +57,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
 
 // Démarrage du serveur
 app.listen(PORT, () => {
-  console.log(`Serveur démarré sur http://${HOST}:${PORT}`);
-  console.log(`Documentation API (Swagger UI) : http://${HOST}:${PORT}/api-docs`);
-  console.log(`Spécification OpenAPI brute  : http://${HOST}:${PORT}/api-docs.json`);
+  console.log(`Serveur à l'écoute sur le port ${PORT}`);
+  console.log(`Documentation API (Swagger UI) : ${BASE_URL}/api-docs`);
+  console.log(`Spécification OpenAPI brute  : ${BASE_URL}/api-docs.json`);
 });
