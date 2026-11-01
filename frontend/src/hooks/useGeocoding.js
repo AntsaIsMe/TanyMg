@@ -1,4 +1,8 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useState } from 'react';
+import {
+  listPlaceSuggestions,
+  searchPlace,
+} from '../services/geocodeService';
 
 /**
  * Hook to handle geocoding requests via the project backend.
@@ -15,8 +19,6 @@ export const useGeocoding = () => {
   const [suggestionsLoading, setSuggestionsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const API_BASE = '/api/geocode';
-
   /**
    * Searches for a location and returns its coordinates.
    *
@@ -28,21 +30,18 @@ export const useGeocoding = () => {
 
     setLoading(true);
     setError(null);
+
     try {
-      const response = await fetch(`${API_BASE}/search?q=${encodeURIComponent(query)}`);
-
-      if (!response.ok) throw new Error('Le service de géocodage est indisponible');
-
-      const data = await response.json();
-      if (!data || data.length === 0) {
+      const place = await searchPlace(query);
+      if (!place) {
         setError('Aucun lieu trouvé');
         return null;
       }
 
-      const { lat, lon } = data[0];
-      return [parseFloat(lat), parseFloat(lon)];
+      return place.coords;
     } catch (err) {
-      setError(err.message);
+      if (err.name === 'AbortError') return null;
+      setError('Le service de géocodage est indisponible');
       return null;
     } finally {
       setLoading(false);
@@ -53,24 +52,18 @@ export const useGeocoding = () => {
    * Fetches multiple location suggestions via the backend.
    *
    * @param {string} query - The partial location name to search for.
-   * @returns {Promise<Array<{display_name: string, coords: number[]}>|null>} Promise resolving to a list of suggestions.
+   * @returns {Promise<Array<{display_name: string, coords: number[]}>>} Promise resolving to a list of suggestions.
    */
   const getSuggestions = useCallback(async (query) => {
     if (!query) return [];
 
     setSuggestionsLoading(true);
     setError(null);
+
     try {
-      const response = await fetch(`${API_BASE}/suggestions?q=${encodeURIComponent(query)}`);
-
-      if (!response.ok) return [];
-
-      const data = await response.json();
-      return data.map(item => ({
-        display_name: item.display_name,
-        coords: [parseFloat(item.lat), parseFloat(item.lon)]
-      }));
-    } catch {
+      return await listPlaceSuggestions(query);
+    } catch (err) {
+      if (err.name === 'AbortError') return [];
       return [];
     } finally {
       setSuggestionsLoading(false);
