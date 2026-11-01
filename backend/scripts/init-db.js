@@ -135,6 +135,73 @@ async function initSchemaAndData() {
       ["PARC-TEST-001", numeroEnvironnement, 15.50]
     );
 
+    // Second parcelle, located in Ivandry (Analamanga, MG11) so that the
+    // administrative filters of GET /api/parcelle have data to match.
+    await client.query(
+      `INSERT INTO environnement (nom_environnement, categorie_environnement, type_environnement, niveau_environnement)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (nom_environnement) DO NOTHING`,
+      ["Réseau électrique", "reseau", "electricite", "moyen"]
+    );
+
+    const envElecRes = await client.query(
+      "SELECT numero_environnement FROM environnement WHERE nom_environnement = $1",
+      ["Réseau électrique"]
+    );
+    const numeroEnvElec = envElecRes.rows[0].numero_environnement;
+
+    const geoJsonAnalamanga = {
+      type: "MultiPolygon",
+      coordinates: [
+        [
+          [
+            [47.524, -18.876],
+            [47.526, -18.876],
+            [47.526, -18.874],
+            [47.524, -18.874],
+            [47.524, -18.876]
+          ]
+        ]
+      ]
+    };
+
+    await client.query(
+      `INSERT INTO parcelle (
+         numero_parcelle, geom_parcelle, superficie_declaree_parcelle, prix_parcelle,
+         statut_juridique_parcelle, reference_titre_parcelle, methode_leve_parcelle,
+         precision_cm_parcelle, date_leve_parcelle, litige_parcelle, score_securite_parcelle,
+         code_statut, numero_compte
+       ) VALUES (
+         $1, ST_SetSRID(ST_GeomFromGeoJSON($2), 4326), $3, $4,
+         $5, $6, $7,
+         $8, $9, $10, $11,
+         $12, $13
+       )
+       ON CONFLICT (numero_parcelle) DO NOTHING`,
+      [
+        "PARC-TEST-002",
+        JSON.stringify(geoJsonAnalamanga),
+        2400.00,
+        42000000.00,
+        "non_titre",
+        null,
+        "digitalisation",
+        15,
+        "2026-02-15",
+        false,
+        62,
+        "reserve",
+        numeroCompte
+      ]
+    );
+
+    await client.query(
+      `INSERT INTO fournir (numero_parcelle, numero_environnement, distance_fournir)
+       VALUES ($1, $2, $3), ($1, $4, $5)
+       ON CONFLICT (numero_parcelle, numero_environnement) DO NOTHING`,
+      ["PARC-TEST-002", numeroEnvironnement, 300.00, numeroEnvElec, 120.00]
+    );
+
     await client.query("COMMIT");
     console.log("done");
   } catch (error) {
