@@ -5,6 +5,8 @@ import morgan from 'morgan';
 import fs from 'fs'
 import { fileURLToPath } from 'url';
 import path from 'path';
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './docs/swagger.js';
 
 // Chargement des variables d'environnement
 dotenv.config();
@@ -35,6 +37,20 @@ if (fs.existsSync(routesDir)) {
     }
   })
 }
+
+// --- Documentation OpenAPI (Swagger UI) ---
+app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+  customSiteTitle: 'TanyMG API',
+  swaggerOptions: {
+    tryItOutEnabled: true,
+    displayRequestDuration: true,
+    filter: true,
+    persistAuthorization: true,
+    docExpansion: 'list',
+    defaultModelsExpandDepth: 1
+  }
+}));
 
 // Démarrage du serveur
 app.listen(PORT, () => {
