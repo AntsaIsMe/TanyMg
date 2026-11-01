@@ -73,9 +73,13 @@ const onEachFeature = (feature, layer) => {
 /**
  * Affiche les parcelles en GeoJSON et colore chaque polygone avec la couleur
  * du statut fournie dans les propriétés de la feature.
+ *
+ * `react-leaflet` ne recrée pas la couche quand `data` change (il ne met à
+ * jour que le style). La clé force donc un remount après chaque chargement.
  */
 const ParcelleLayer = ({ featureCollection }) => (
   <GeoJSON
+    key={JSON.stringify(featureCollection)}
     data={featureCollection}
     style={styleFeature}
     onEachFeature={onEachFeature}
