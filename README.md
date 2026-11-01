@@ -34,7 +34,7 @@ npm install
 | Variable | Défaut | Rôle |
 |---|---|---|
 | `PORT` | `3000` | port d'écoute de l'API |
-| `DB_HOST` | `localhost` | hôte PostgreSQL |
+| `DB_HOST` | `localhost` | hôte PostgreSQL ; sert aussi d'adresse publique dans les logs de démarrage et dans Swagger UI |
 | `DB_PORT` | `5432` | port PostgreSQL |
 | `DB_USER` / `DB_PASSWORD` | `postgres` / — | identifiants |
 | `DB_NAME` | `tany_mg` | base utilisée |
