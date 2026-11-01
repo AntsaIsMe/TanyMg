@@ -13,3 +13,53 @@
 .animate-shimmer {
   animation: shimmer 1.5s infinite;
 }
+
+.parcelle-popup {
+  min-width: 12rem;
+  font-size: 0.8rem;
+  color: #374151;
+}
+
+.parcelle-popup__title {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.9rem;
+  color: #111827;
+}
+
+.parcelle-popup__statut {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.parcelle-popup__dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1);
+}
+
+.parcelle-popup__details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 0.75rem;
+  margin: 0;
+}
+
+.parcelle-popup__details dt {
+  color: #6b7280;
+}
+
+.parcelle-popup__details dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.parcelle-popup-wrapper .leaflet-popup-content {
+  margin: 0.75rem;
+}

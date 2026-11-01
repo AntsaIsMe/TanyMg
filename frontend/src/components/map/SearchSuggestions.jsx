@@ -1,5 +1,3 @@
-import React from 'react';
-
 /**
  * SearchSuggestions component renders a list of location results.
  *
