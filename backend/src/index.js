@@ -55,4 +55,6 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
 // Démarrage du serveur
 app.listen(PORT, () => {
   console.log(`Serveur démarré sur http://localhost:${PORT}`);
+  console.log(`Documentation API (Swagger UI) : http://localhost:${PORT}/api-docs`);
+  console.log(`Spécification OpenAPI brute  : http://localhost:${PORT}/api-docs.json`);
 });
