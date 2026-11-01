@@ -7,6 +7,7 @@ import path from "path";
 import bcrypt from "bcrypt";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
+import { seedAdmin } from "./seed-admin.js";
 
 const { Client } = pg;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -45,6 +46,8 @@ async function initSchemaAndData() {
     const schemaPath = path.join(dbRoot, "schema.sql");
     const schemaSql = fs.readFileSync(schemaPath, "utf8");
     await client.query(schemaSql);
+
+    await seedAdmin(client);
 
     const passwordHash = await bcrypt.hash("test1234", 10);
     await client.query(
