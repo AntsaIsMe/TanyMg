@@ -6,6 +6,7 @@ import { fileURLToPath } from "url";
 import dotenv from "dotenv";
 import swaggerJsdoc from "swagger-jsdoc";
 import components from "./components.js";
+import { getSwaggerServers } from "../utils/publicUrls.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -13,8 +14,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
 const PORT = process.env.PORT || 3000;
-// Même hôte que celui affiché au démarrage : DB_HOST, avec repli sur localhost.
-const HOST = process.env.DB_HOST || "localhost";
 
 const definition = {
   openapi: "3.0.3",
@@ -32,12 +31,7 @@ const definition = {
       "(`PARC-TEST-001`, environnement `1`, statut `disponible`, compte `1`).",
     ].join("\n"),
   },
-  servers: [
-    {
-      url: `http://${HOST}:${PORT}`,
-      description: "Serveur courant (DB_HOST + PORT)",
-    },
-  ],
+  servers: getSwaggerServers({ port: PORT }),
   tags: [
     {
       name: "Parcelle",
