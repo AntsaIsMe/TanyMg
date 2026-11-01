@@ -1,13 +1,13 @@
 /**
  * Routes for geocoding operations.
  *
- * Placeholder scaffolded with nodibranch; the search endpoint is added in the
- * next commit, before the /:id style routes so it is not swallowed.
+ * Literal paths are declared before any `/:id` route so they are never
+ * swallowed by the parameterized ones.
  */
 import { Router } from "express";
 import * as geocodeController from "../controllers/geocodeController.js";
 
 const router = Router();
-router.get("/", geocodeController.getAll);
+router.get("/search", geocodeController.search);
 
 export default router;

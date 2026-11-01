@@ -54,6 +54,11 @@ const definition = {
       description: "Comptes utilisateurs. Contrôleur actuellement à l'état de stub.",
     },
     {
+      name: "Géocodage",
+      description:
+        "Recherche de lieux via Nominatim et suggestions locales PostGIS (sans autocomplétion Nominatim).",
+    },
+    {
       name: "Système",
       description: "Vérifications techniques du serveur.",
     },

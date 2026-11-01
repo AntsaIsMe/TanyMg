@@ -289,6 +289,59 @@ const envelope = (dataSchema, list = false) => ({
 
 const ref = (name) => ({ $ref: `#/components/schemas/${name}` });
 
+const geocodePlace = {
+  type: "object",
+  description:
+    "Lieu géocodé par Nominatim. `lat`/`lon` sont convertis en nombres ; `boundingbox` est au format Nominatim `[lat_min, lat_max, lon_min, lon_max]`.",
+  required: ["display_name", "lat", "lon"],
+  properties: {
+    place_id: { type: "integer", nullable: true, example: 123456 },
+    osm_type: { type: "string", nullable: true, example: "way" },
+    osm_id: { type: "integer", nullable: true, example: 987654 },
+    display_name: {
+      type: "string",
+      example: "Ivandry, 5e Arrondissement, Antananarivo, Analamanga, Madagascar",
+    },
+    name: { type: "string", nullable: true, example: "Ivandry" },
+    type: { type: "string", nullable: true, example: "suburb" },
+    lat: { type: "number", example: -18.876 },
+    lon: { type: "number", example: 47.525 },
+    boundingbox: {
+      type: "array",
+      nullable: true,
+      items: { type: "number" },
+      example: [-18.89, -18.86, 47.51, 47.54],
+    },
+  },
+};
+
+const geocodeError = {
+  type: "object",
+  required: ["error"],
+  properties: {
+    error: { type: "string", example: "le service de géocodage est indisponible" },
+    param: {
+      type: "string",
+      nullable: true,
+      description:
+        "Paramètre administratif fautif (`region`, `commune`, `fokontany`) quand le nom est inconnu ou ambigu.",
+      example: "commune",
+    },
+    candidates: {
+      type: "array",
+      description:
+        "Codes des zones candidates quand un nom désigne plusieurs zones : renvoyez une requête avec l'un de ces codes.",
+      items: {
+        type: "object",
+        properties: {
+          code: { type: "string", example: "MG11103290" },
+          name: { type: "string", example: "Fiadanana" },
+        },
+      },
+    },
+  },
+};
+
 export const components = {
   schemas: {
     Error: {
@@ -317,6 +370,21 @@ export const components = {
     Statut: statut,
     Fournir: fournir,
     Compte: compte,
+    GeocodePlace: geocodePlace,
+    GeocodeError: geocodeError,
+    GeocodeSearchEnvelope: {
+      type: "object",
+      required: ["message", "data", "attribution"],
+      properties: {
+        message: { type: "string", example: "geocode results fetched successfully" },
+        data: { type: "array", items: ref("GeocodePlace") },
+        attribution: {
+          type: "string",
+          example: "© OpenStreetMap contributors",
+          description: "Attribution imposée par la politique d'usage de Nominatim.",
+        },
+      },
+    },
 
     ParcelleCreate: {
       type: "object",
