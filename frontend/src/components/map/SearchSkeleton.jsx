@@ -6,14 +6,18 @@
  */
 const SearchSkeleton = () => {
   return (
-    <ul className="absolute top-full left-0 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto z-[1001]">
+    <ul
+      role="status"
+      aria-label="Chargement des suggestions"
+      className="absolute top-full left-0 z-[1001] mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg"
+    >
       {[...Array(4)].map((_, index) => (
         <li
           key={index}
-          className="px-3 py-3 border-b last:border-b-0 border-gray-100"
+          className="border-b border-gray-100 px-3 py-3 last:border-b-0"
         >
-          <div className="h-4 w-full bg-gray-100 rounded overflow-hidden relative">
-            <div className="absolute inset-0 bg-secondary animate-shimmer w-1/2 h-full" />
+          <div className="relative h-4 w-full overflow-hidden rounded bg-gray-100">
+            <div className="animate-shimmer absolute inset-0 h-full w-1/2 bg-secondary" />
           </div>
         </li>
       ))}

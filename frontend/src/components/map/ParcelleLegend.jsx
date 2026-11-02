@@ -39,7 +39,7 @@ const ParcelleLegend = ({ featureCollection, legend, total }) => {
   return (
     <div
       ref={containerRef}
-      className="absolute top-4 right-4 z-[1000] w-56 rounded-lg border border-gray-200 bg-white/95 p-3 shadow-lg backdrop-blur"
+      className="absolute top-32 right-3 z-[1000] w-56 rounded-lg border border-gray-200 bg-white/95 p-3 shadow-lg backdrop-blur md:top-4 md:right-4"
     >
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-600">

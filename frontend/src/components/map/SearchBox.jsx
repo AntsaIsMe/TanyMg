@@ -1,111 +1,288 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGeocoding } from '../../hooks/useGeocoding';
+import { resolveLocalPlace } from '../../services/geocodeService';
 import SearchSuggestions from './SearchSuggestions';
 import SearchSkeleton from './SearchSkeleton';
 
+const MIN_QUERY_LENGTH = 3;
+const SUGGESTION_LIMIT = 8;
+const RESOLUTION_LIMIT = 20;
+
+const AREA_LABELS = {
+  region: 'Région',
+  commune: 'Commune',
+  fokontany: 'Fokontany',
+};
+
 /**
- * SearchBox component provides a user interface to search for locations
- * and trigger a map view update.
+ * SearchBox searches parcel numbers, administrative areas, then addresses.
  *
- * @param {Object} props - Component props
- * @param {Function} props.onLocationFound - Callback function called with [lat, lon] when a location is found
+ * Local suggestions resolve first. A unique code or name selects the place
+ * directly; otherwise the backend falls back to Nominatim for addresses.
+ *
+ * @param {Object} props - Component props.
+ * @param {Function} props.onPlaceSelected - Applies a normalized place.
+ * @param {Object|null} props.activeArea - Current administrative filter.
+ * @param {Function} props.onClearArea - Clears the administrative filter.
  */
-const SearchBox = ({ onLocationFound }) => {
+const SearchBox = ({ onPlaceSelected, activeArea, onClearArea }) => {
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
-  const { search, getSuggestions, loading, suggestionsLoading, error } = useGeocoding();
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const [hint, setHint] = useState(null);
+  const [resolving, setResolving] = useState(false);
+  const containerRef = useRef(null);
+  const suggestionsAbort = useRef(null);
+  const {
+    search,
+    getSuggestions,
+    clearError,
+    loading,
+    suggestionsLoading,
+    error,
+  } = useGeocoding();
 
-  /**
-   * Effect to handle debounced suggestions fetching.
-   * triggers a fetch when query changes and has at least 3 characters.
-   */
   useEffect(() => {
-    if (query.length < 3) return undefined;
+    if (query.trim().length < MIN_QUERY_LENGTH) return undefined;
+
+    const controller = new AbortController();
+    suggestionsAbort.current = controller;
 
     const timer = setTimeout(async () => {
-      const results = await getSuggestions(query);
+      if (controller.signal.aborted) return;
+
+      setSuggestions([]);
+      setActiveIndex(-1);
+      setOpen(true);
+
+      const results = await getSuggestions(query, {
+        limit: SUGGESTION_LIMIT,
+        signal: controller.signal,
+      });
+
+      if (controller.signal.aborted) return;
+
       setSuggestions(results);
+      setOpen(results.length > 0);
     }, 300);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [query, getSuggestions]);
 
-  /**
-   * Clears stale suggestions as soon as the query becomes too short.
-   * @param {Event} event - The input change event
-   */
+  useEffect(() => {
+    const handlePointerDown = (event) => {
+      if (!containerRef.current?.contains(event.target)) {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, []);
+
+  const applyPlace = (place) => {
+    suggestionsAbort.current?.abort();
+    onPlaceSelected(place);
+    setQuery(place.name || place.display_name || place.code || '');
+    setSuggestions([]);
+    setOpen(false);
+    setActiveIndex(-1);
+    setHint(null);
+  };
+
   const handleQueryChange = (event) => {
     const value = event.target.value;
     setQuery(value);
-
-    if (value.length < 3) {
-      setSuggestions([]);
-    }
-  };
-
-  /**
-   * Handles the form submission to search for the current query.
-   * @param {Event} e - The form submission event
-   */
-  const handleSearch = async (e) => {
-    e.preventDefault();
-    e.stopPropagation(); // Prevent event from bubbling to the map
-    const coords = await search(query);
-    if (coords) {
-      onLocationFound(coords);
-      setSuggestions([]);
-    }
-  };
-
-  /**
-   * Handles selection of a suggestion from the dropdown.
-   * @param {number[]} coords - [lat, lon] of the selected location.
-   * @param {string} name - Display name of the selected location.
-   */
-  const handleSelectSuggestion = (coords, name) => {
-    onLocationFound(coords);
-    setQuery(name);
     setSuggestions([]);
+    setOpen(false);
+    setActiveIndex(-1);
+    setHint(null);
+    clearError();
+
+    if (value.trim().length < MIN_QUERY_LENGTH) {
+      suggestionsAbort.current?.abort();
+    }
   };
+
+  const handleSearch = async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const value = query.trim();
+    if (!value || resolving) return;
+
+    suggestionsAbort.current?.abort();
+    setOpen(false);
+    setHint(null);
+    setResolving(true);
+
+    try {
+      const localSuggestions = await getSuggestions(value, {
+        limit: RESOLUTION_LIMIT,
+      });
+      const resolution = resolveLocalPlace(localSuggestions, value);
+
+      if (resolution.type === 'match') {
+        applyPlace(resolution.place);
+        return;
+      }
+
+      if (resolution.type === 'ambiguous') {
+        setSuggestions(resolution.places);
+        setOpen(true);
+        setActiveIndex(-1);
+        setHint('Plusieurs lieux portent ce nom. Choisissez une suggestion.');
+        return;
+      }
+
+      const place = await search(value);
+      if (place) applyPlace(place);
+    } finally {
+      setResolving(false);
+    }
+  };
+
+  const handleSelectSuggestion = (place) => {
+    applyPlace(place);
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'ArrowDown') {
+      if (!suggestions.length) return;
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex((index) => (index + 1) % suggestions.length);
+      return;
+    }
+
+    if (event.key === 'ArrowUp') {
+      if (!suggestions.length) return;
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex((index) =>
+        index <= 0 ? suggestions.length - 1 : index - 1
+      );
+      return;
+    }
+
+    if (event.key === 'Enter' && open && activeIndex >= 0) {
+      const place = suggestions[activeIndex];
+      if (!place) return;
+      event.preventDefault();
+      handleSelectSuggestion(place);
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      setOpen(false);
+    }
+  };
+
+  const handleClearArea = () => {
+    suggestionsAbort.current?.abort();
+    setQuery('');
+    setSuggestions([]);
+    setOpen(false);
+    setActiveIndex(-1);
+    setHint(null);
+    clearError();
+    onClearArea();
+  };
+
+  const busy = loading || resolving;
+  const showSuggestions =
+    open &&
+    query.trim().length >= MIN_QUERY_LENGTH &&
+    !suggestionsLoading &&
+    suggestions.length > 0;
+  const activeOptionId =
+    open && activeIndex >= 0 ? `search-option-${activeIndex}` : undefined;
+  const areaLabel = activeArea ? AREA_LABELS[activeArea.level] ?? 'Zone' : null;
 
   return (
-    <div className="absolute top-4 left-4 md:left-[100px] z-[1000] w-full max-w-[320px] px-2">
-      <form
-        onSubmit={handleSearch}
-        className="flex gap-2 p-2 bg-white rounded-lg shadow-lg border border-gray-200"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <input
-          type="text"
-          value={query}
-          onChange={handleQueryChange}
-          placeholder="Rechercher un lieu..."
-          className="flex-1 px-3 py-2 text-sm outline-none text-gray-700"
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          className="px-3 py-2 text-sm font-medium text-white bg-primary rounded-md hover:opacity-90 disabled:bg-gray-300 transition-colors"
+    <div
+      ref={containerRef}
+      onClick={(event) => event.stopPropagation()}
+      className="absolute top-3 left-14 right-3 z-[1000] md:top-4 md:left-[100px] md:right-auto md:w-[22rem]"
+    >
+      <div className="relative">
+        <form
+          onSubmit={handleSearch}
+          className="flex gap-2 rounded-lg border border-gray-200 bg-white p-2 shadow-lg"
         >
-          {loading ? '...' : 'Rechercher'}
-        </button>
-      </form>
+          <input
+            type="text"
+            value={query}
+            onChange={handleQueryChange}
+            onKeyDown={handleKeyDown}
+            onFocus={() => {
+              if (suggestions.length) setOpen(true);
+            }}
+            placeholder="Parcelle, région, commune…"
+            aria-label="Rechercher une parcelle, une région, une commune ou un fokontany"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-haspopup="listbox"
+            aria-expanded={open}
+            aria-controls="search-suggestions"
+            aria-activedescendant={activeOptionId}
+            autoComplete="off"
+            spellCheck={false}
+            className="min-w-0 flex-1 px-3 py-2 text-sm text-gray-700 outline-none"
+          />
+          <button
+            type="submit"
+            disabled={busy}
+            aria-busy={busy}
+            aria-label={busy ? 'Recherche en cours' : 'Rechercher'}
+            className="min-h-9 shrink-0 rounded-md bg-primary px-3 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:bg-gray-300"
+          >
+            {busy ? '…' : 'Rechercher'}
+          </button>
+        </form>
 
-      {query.length >= 3 && suggestionsLoading && (
-        <SearchSkeleton />
-      )}
+        {open &&
+          query.trim().length >= MIN_QUERY_LENGTH &&
+          suggestionsLoading && <SearchSkeleton />}
 
-      {query.length >= 3 && !suggestionsLoading && suggestions.length > 0 && (
-        <SearchSuggestions
-          suggestions={suggestions}
-          onSelect={handleSelectSuggestion}
-        />
+        {showSuggestions && (
+          <SearchSuggestions
+            suggestions={suggestions}
+            activeIndex={activeIndex}
+            onSelect={handleSelectSuggestion}
+            onHover={setActiveIndex}
+            notice={hint}
+          />
+        )}
+      </div>
+
+      {activeArea && (
+        <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white/95 px-3 py-2 shadow-sm">
+          <span className="min-w-0 truncate text-xs text-gray-600">
+            <span className="font-medium text-gray-800">{areaLabel}</span>{' '}
+            <span>{activeArea.name}</span>
+          </span>
+          <button
+            type="button"
+            onClick={handleClearArea}
+            className="shrink-0 rounded px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-secondary"
+          >
+            Tout afficher
+          </button>
+        </div>
       )}
 
       {error && (
-        <div className="mt-2 p-2 text-xs text-red-600 bg-red-50 border border-red-200 rounded-md shadow-sm">
+        <p
+          role="alert"
+          className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600 shadow-sm"
+        >
           {error}
-        </div>
+        </p>
       )}
     </div>
   );

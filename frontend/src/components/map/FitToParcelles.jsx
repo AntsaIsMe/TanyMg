@@ -33,13 +33,21 @@ const selectNearbyFeatures = (featureCollection, fallbackCenter) => {
  * @param {Object} props.featureCollection - GeoJSON FeatureCollection of parcelles.
  * @param {number[]|null} props.userLocation - [lat, lon] when geolocation is granted.
  * @param {number[]} props.fallbackCenter - [lat, lon] used when geolocation is unavailable.
+ * @param {boolean} [props.disabled] - Skips the automatic fit while a search is active.
  */
-const FitToParcelles = ({ featureCollection, userLocation, fallbackCenter }) => {
+const FitToParcelles = ({
+  featureCollection,
+  userLocation,
+  fallbackCenter,
+  disabled = false,
+}) => {
   const map = useMap();
   const hasFitted = useRef(false);
 
   useEffect(() => {
-    if (hasFitted.current || !featureCollection?.features?.length) return;
+    if (disabled || hasFitted.current || !featureCollection?.features?.length) {
+      return;
+    }
 
     if (userLocation) {
       hasFitted.current = true;
@@ -57,7 +65,7 @@ const FitToParcelles = ({ featureCollection, userLocation, fallbackCenter }) => 
 
     map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
     hasFitted.current = true;
-  }, [featureCollection, userLocation, fallbackCenter, map]);
+  }, [featureCollection, userLocation, fallbackCenter, disabled, map]);
 
   return null;
 };

@@ -137,23 +137,27 @@
  *       Autocomplétion **entièrement locale** : cet endpoint ne contacte jamais Nominatim,
  *       dont la politique d'usage interdit l'autocomplétion.
  *
- *       La recherche porte sur les régions, communes et fokontany seedés par
- *       `npm run seed:admin`, avec `unaccent` (casse et accents ignorés) et `pg_trgm`
- *       (similarité trigram, complétée par une recherche de préfixe). Les résultats sont
- *       classés par pertinence, puis tronqués à `limit`.
+ *       La recherche porte sur les parcelles et sur les régions, communes et fokontany
+ *       seedés par `npm run seed:admin`. Les noms utilisent `unaccent` (casse et accents
+ *       ignorés) et `pg_trgm` (similarité trigram, complétée par une recherche de
+ *       préfixe). Les codes administratifs (`MG11`, `MG11117312`, ...) et les numéros de
+ *       parcelle sont reconnus tels quels, et les codes `MG` acceptent aussi un préfixe.
+ *       Chaque résultat porte un `bbox` pour cadrer la carte. Les résultats sont classés
+ *       par pertinence, puis tronqués à `limit`.
  *
- *       Utiliser `/api/geocode/search` pour la recherche soumise par l'utilisateur.
+ *       Utiliser `/api/geocode/search` pour la recherche soumise par l'utilisateur
+ *       (repli Nominatim).
  *     operationId: getPlaceSuggestions
  *     parameters:
  *       - in: query
  *         name: q
  *         required: true
- *         description: Début ou fragment d'un nom de lieu (2 caractères minimum).
+ *         description: Nom de lieu, code administratif ou numéro de parcelle (2 caractères minimum).
  *         schema:
  *           type: string
  *           minLength: 2
  *           maxLength: 200
- *           example: ivandr
+ *           example: PARC-VONTO
  *       - in: query
  *         name: limit
  *         required: false
@@ -173,12 +177,28 @@
  *             example:
  *               message: geocode suggestions fetched successfully
  *               data:
+ *                 - level: parcelle
+ *                   code: PARC-VONTO-001
+ *                   name: PARC-VONTO-001
+ *                   display_name: PARC-VONTO-001
+ *                   lat: -18.983
+ *                   lon: 47.422
+ *                   bbox:
+ *                     minLon: 47.4208
+ *                     minLat: -18.9862
+ *                     maxLon: 47.4234
+ *                     maxLat: -18.9807
  *                 - level: fokontany
  *                   code: MG11122001006
  *                   name: Ivandry
  *                   display_name: Ivandry, 5e Arrondissement, Analamanga
  *                   lat: -18.876
  *                   lon: 47.525
+ *                   bbox:
+ *                     minLon: 47.51
+ *                     minLat: -18.89
+ *                     maxLon: 47.54
+ *                     maxLat: -18.86
  *       '400':
  *         description: Paramètre `q` manquant ou trop court, ou `limit` invalide.
  *         content:

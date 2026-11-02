@@ -13,9 +13,9 @@ import { buildStatutMap, listStatuts } from './statutService';
  * Les parcelles sont indispensables ; les statuts sont optionnels. Si ces
  * derniers échouent, la carte reste utilisable avec une couleur neutre.
  */
-export const loadParcelleMapData = async ({ signal } = {}) => {
+export const loadParcelleMapData = async ({ signal, filters } = {}) => {
   const [parcellesResult, statutsResult] = await Promise.allSettled([
-    listParcelles(signal),
+    listParcelles(signal, filters),
     listStatuts(signal),
   ]);
 

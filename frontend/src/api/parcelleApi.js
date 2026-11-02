@@ -1,4 +1,18 @@
 import { requestData } from './client';
 
-export const getParcelles = (signal) =>
-  requestData('/api/parcelle', { signal });
+const FILTER_KEYS = ['region', 'commune', 'fokontany'];
+
+const buildQuery = (filters = {}) => {
+  const params = new URLSearchParams();
+
+  for (const key of FILTER_KEYS) {
+    const value = filters[key];
+    if (value) params.set(key, value);
+  }
+
+  const query = params.toString();
+  return query ? `?${query}` : '';
+};
+
+export const getParcelles = (signal, filters) =>
+  requestData(`/api/parcelle${buildQuery(filters)}`, { signal });

@@ -81,6 +81,15 @@ function expectStatus(res, expected, route) {
   );
 }
 
+function expectBbox(item) {
+  const { minLon, minLat, maxLon, maxLat } = item.bbox || {};
+  assert(
+    [minLon, minLat, maxLon, maxLat].every(Number.isFinite),
+    `bbox numérique attendu pour ${item.code}`
+  );
+  assert(minLon <= maxLon && minLat <= maxLat, `bbox incohérent pour ${item.code}`);
+}
+
 function record(name, ok, detail) {
   results.push({ name, ok });
   console.log(`${ok ? "✅" : "❌"} ${name}${detail ? ` — ${detail}` : ""}`);
@@ -232,6 +241,73 @@ async function main() {
     assert(typeof item.display_name === "string", "display_name attendu");
     assert(Number.isFinite(item.lat) && Number.isFinite(item.lon), "lat/lon attendus");
     return `${res.body.data.length} suggestion(s)`;
+  });
+
+  await check("GET /api/geocode/suggestions?q=PARC-VONTO (parcelles + bbox)", async () => {
+    const res = await call("GET", "/api/geocode/suggestions?q=PARC-VONTO");
+    expectStatus(res, 200, "/api/geocode/suggestions?q=PARC-VONTO");
+    const parcelles = res.body.data.filter((item) => item.level === "parcelle");
+    assert(parcelles.length >= 3, `3 parcelles attendues, ${parcelles.length} reçue(s)`);
+    assert(
+      parcelles.slice(0, 3).every((item) => item.code.startsWith("PARC-VONTO-")),
+      "préfixe PARC-VONTO attendu en tête"
+    );
+    parcelles.forEach(expectBbox);
+    return `${parcelles.length} parcelle(s)`;
+  });
+
+  await check("GET /api/geocode/suggestions?q=parc-test-001 (casse ignorée)", async () => {
+    const res = await call("GET", "/api/geocode/suggestions?q=parc-test-001");
+    expectStatus(res, 200, "/api/geocode/suggestions?q=parc-test-001");
+    const match = res.body.data.find(
+      (item) => item.level === "parcelle" && item.code === "PARC-TEST-001"
+    );
+    assert(match, "PARC-TEST-001 absente des suggestions");
+    expectBbox(match);
+    return match.code;
+  });
+
+  await check("GET /api/geocode/suggestions?q=MG11 (code région + bbox)", async () => {
+    const res = await call("GET", "/api/geocode/suggestions?q=MG11");
+    expectStatus(res, 200, "/api/geocode/suggestions?q=MG11");
+    const match = res.body.data.find(
+      (item) => item.level === "region" && item.code === "MG11"
+    );
+    assert(match, "région MG11 absente des suggestions");
+    expectBbox(match);
+    return match.name;
+  });
+
+  await check("GET /api/geocode/suggestions?q=MG11117312 (code commune)", async () => {
+    const res = await call("GET", "/api/geocode/suggestions?q=MG11117312");
+    expectStatus(res, 200, "/api/geocode/suggestions?q=MG11117312");
+    const match = res.body.data.find(
+      (item) => item.level === "commune" && item.code === "MG11117312"
+    );
+    assert(match, "commune MG11117312 absente des suggestions");
+    expectBbox(match);
+    return match.name;
+  });
+
+  await check("GET /api/geocode/suggestions?q=MG11117312005 (code fokontany)", async () => {
+    const res = await call("GET", "/api/geocode/suggestions?q=MG11117312005");
+    expectStatus(res, 200, "/api/geocode/suggestions?q=MG11117312005");
+    const match = res.body.data.find(
+      (item) => item.level === "fokontany" && item.code === "MG11117312005"
+    );
+    assert(match, "fokontany MG11117312005 absent des suggestions");
+    expectBbox(match);
+    return match.name;
+  });
+
+  await check("GET /api/geocode/suggestions?q=Alakamisy Fenoarivo (nom)", async () => {
+    const res = await call("GET", "/api/geocode/suggestions?q=Alakamisy%20Fenoarivo");
+    expectStatus(res, 200, "/api/geocode/suggestions?q=Alakamisy Fenoarivo");
+    const match = res.body.data.find(
+      (item) => item.level === "commune" && item.code === "MG11117312"
+    );
+    assert(match, "commune Alakamisy Fenoarivo absente des suggestions");
+    return match.display_name;
   });
 
   await check("GET /api/geocode/suggestions?q=a (400)", async () => {
