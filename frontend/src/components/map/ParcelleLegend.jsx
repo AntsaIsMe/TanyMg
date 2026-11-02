@@ -24,9 +24,9 @@ const ParcelleLegend = ({legend }) => {
   return (
     <div
       ref={containerRef}
-      className="absolute top-32 left-3 right-3 z-[1000] rounded-lg border border-gray-200 bg-white/95 p-3 shadow-lg backdrop-blur md:top-4 md:left-auto md:right-4 md:w-56"
+      className="absolute bottom-3 left-3 right-3 z-[1000] rounded-lg border border-gray-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:left-auto sm:right-3 sm:w-56"
     >
-      <ul className="grid max-sm:grid-cols-3 max-sm:gap-x-3 gap-y-1.5 grid-cols-1">
+      <ul className="grid max-md:grid-cols-3 gap-x-3  max-sm:gap-x-1 gap-y-1.5 grid-cols-1">
         {legend.map((item) => (
           <li
             key={item.code_statut}

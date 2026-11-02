@@ -207,7 +207,7 @@ const SearchBox = ({ onPlaceSelected, activeArea, onClearArea }) => {
     <div
       ref={containerRef}
       onClick={(event) => event.stopPropagation()}
-      className="absolute top-3 left-14 right-3 z-[1000] md:top-4 md:left-[100px] md:right-auto md:w-[22rem]"
+      className="absolute top-3 left-14 right-3 z-1000 md:top-4 md:left-25 md:right-auto md:w-[22rem]"
     >
       <div className="relative">
         <form
@@ -232,14 +232,14 @@ const SearchBox = ({ onPlaceSelected, activeArea, onClearArea }) => {
             aria-activedescendant={activeOptionId}
             autoComplete="off"
             spellCheck={false}
-            className="min-w-0 flex-1 px-3 py-2 text-sm text-gray-700 outline-none"
+            className="min-w-0 flex-1 px-3 py-2 max-sm:px-1 max-sm:py-1 text-sm text-gray-700 outline-none"
           />
           <button
             type="submit"
             disabled={busy}
             aria-busy={busy}
             aria-label={busy ? 'Recherche en cours' : 'Rechercher'}
-            className="min-h-9 shrink-0 rounded-md bg-primary px-3 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:bg-gray-300"
+            className="min-h-9 max-sm:min-h-5 shrink-0 rounded-md bg-primary px-3 py-2 max-sm:px-2 max-sm:py-1 text-sm max-sm:text-xs font-medium text-white transition-colors hover:opacity-90 disabled:bg-gray-300"
           >
             {busy ? '…' : 'Rechercher'}
           </button>

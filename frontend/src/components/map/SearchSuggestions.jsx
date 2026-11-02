@@ -70,15 +70,12 @@ const SearchSuggestions = ({
               </span>
               <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] text-gray-400">
                 <span
-                  className={`shrink-0 rounded px-1 py-0.5 font-medium uppercase tracking-wide ${badgeClass(
+                  className={`shrink-0 rounded px-1 py-0.5 font-medium tracking-wide ${badgeClass(
                     item.level
                   )}`}
                 >
                   {label}
                 </span>
-                {item.code && item.code !== name && (
-                  <span className="truncate">{item.code}</span>
-                )}
               </span>
             </li>
           );
