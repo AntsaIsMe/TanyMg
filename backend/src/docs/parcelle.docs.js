@@ -49,6 +49,39 @@
  *         schema:
  *           type: string
  *           example: MG11122001006
+ *       - in: query
+ *         name: statut
+ *         required: false
+ *         description: Code de commercialisation existant (`statut.code_statut`).
+ *         schema:
+ *           type: string
+ *           example: disponible
+ *       - in: query
+ *         name: statut_juridique
+ *         required: false
+ *         description: Statut juridique de la parcelle.
+ *         schema:
+ *           type: string
+ *           enum: [titre, certificat_foncier, non_titre]
+ *       - in: query
+ *         name: reseau
+ *         required: false
+ *         description: |
+ *           Type de réseau présent à proximité de la parcelle (via `fournir` et
+ *           `environnement`). Les risques (`inondation`, `erosion`) ne sont pas des réseaux.
+ *         schema:
+ *           type: string
+ *           enum: [route, eau, electricite]
+ *       - in: query
+ *         name: distance_max
+ *         required: false
+ *         description: |
+ *           Distance maximale, en mètres, entre la parcelle et l'environnement
+ *           (`fournir.distance_fournir`). Sans `reseau`, s'applique à tout environnement.
+ *         schema:
+ *           type: number
+ *           minimum: 0
+ *           example: 200
  *     responses:
  *       '200':
  *         description: Liste filtrée et triée.
@@ -85,8 +118,10 @@
  *                           - [156.819053051956644, -46.798503926446053]
  *       '400':
  *         description: |
- *           Nom de région/commune/fokontany inconnu ou ambigu. Dans ce dernier cas,
- *           `candidates` liste les codes possibles à réutiliser dans la requête.
+ *           Nom de région/commune/fokontany inconnu ou ambigu, code de `statut`
+ *           inexistant, `statut_juridique` ou `reseau` hors énumération, ou
+ *           `distance_max` non numérique. Pour un nom ambigu, `candidates` liste les
+ *           codes possibles à réutiliser dans la requête.
  *         content:
  *           application/json:
  *             schema:

@@ -10,6 +10,8 @@ import {
 } from "../services/adminAreaResolver.js";
 
 const ALLOWED_ORDER_COLUMNS = ["numero_parcelle", "prix_parcelle", "code_statut", "created_at_parcelle"];
+const STATUTS_JURIDIQUES = ["titre", "certificat_foncier", "non_titre"];
+const RESEAUX = ["route", "eau", "electricite"];
 
 async function getParcelleGeoJson(client, numeroParcelle) {
   const geoRes = await client.query(
@@ -121,6 +123,34 @@ export const getOne = async (req, res) => {
 export const getAll = async (req, res) => {
   try {
     const { orderBy, orderDir, region, commune, fokontany } = req.query;
+    const statut = typeof req.query.statut === "string" ? req.query.statut : "";
+    const statutJuridique =
+      typeof req.query.statut_juridique === "string" ? req.query.statut_juridique : "";
+    const reseau = typeof req.query.reseau === "string" ? req.query.reseau : "";
+
+    if (statut) {
+      const statutRes = await pool.query("SELECT 1 FROM statut WHERE code_statut = $1", [statut]);
+      if (statutRes.rowCount === 0) {
+        return res.status(400).json({ error: `statut inconnu: ${statut}` });
+      }
+    }
+    if (statutJuridique && !STATUTS_JURIDIQUES.includes(statutJuridique)) {
+      return res.status(400).json({
+        error: `statut_juridique invalide: ${statutJuridique}`,
+        allowed: STATUTS_JURIDIQUES,
+      });
+    }
+    if (reseau && !RESEAUX.includes(reseau)) {
+      return res.status(400).json({ error: `reseau invalide: ${reseau}`, allowed: RESEAUX });
+    }
+
+    let distanceMax = null;
+    if (req.query.distance_max !== undefined) {
+      distanceMax = Number(req.query.distance_max);
+      if (!Number.isFinite(distanceMax) || distanceMax < 0) {
+        return res.status(400).json({ error: "distance_max must be a positive number" });
+      }
+    }
 
     // Codes first, unique names only: an ambiguous admin name is a 400.
     const areaRegion = region ? await resolveRegion(region) : null;
@@ -156,6 +186,31 @@ export const getAll = async (req, res) => {
       conditions.push(
         `ST_Intersects(p.geom_parcelle, (SELECT geom_fokontany FROM fokontany WHERE code_fokontany = $${values.length}))`
       );
+    }
+
+    if (statut) {
+      values.push(statut);
+      conditions.push(`p.code_statut = $${values.length}`);
+    }
+    if (statutJuridique) {
+      values.push(statutJuridique);
+      conditions.push(`p.statut_juridique_parcelle = $${values.length}`);
+    }
+    if (reseau || distanceMax !== null) {
+      let exists = `EXISTS (
+        SELECT 1 FROM fournir f
+        JOIN environnement e ON e.numero_environnement = f.numero_environnement
+        WHERE f.numero_parcelle = p.numero_parcelle`;
+      if (reseau) {
+        values.push(reseau);
+        exists += ` AND e.type_environnement = $${values.length}`;
+      }
+      if (distanceMax !== null) {
+        values.push(distanceMax);
+        exists += ` AND f.distance_fournir <= $${values.length}`;
+      }
+      exists += ")";
+      conditions.push(exists);
     }
 
     let query = `SELECT p.numero_parcelle, p.superficie_calculee_parcelle, p.superficie_declaree_parcelle,
