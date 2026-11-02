@@ -35,11 +35,12 @@ frontend/src/
 │   └── geocodeService.js      # normalisation des résultats de géocodage
 ├── hooks/
 │   ├── useParcelleMap.js      # état React, abort, retry
+│   ├── useUserLocation.js     # position du navigateur (repli Vontovorona)
 │   └── useGeocoding.js        # état React du géocodage
 └── components/map/
     ├── ParcelleLayer.jsx      # rendu GeoJSON et popups
     ├── ParcelleLegend.jsx     # légende et bouton Recentrer
-    ├── FitToParcelles.jsx     # recadrage initial
+    ├── FitToParcelles.jsx     # recadrage initial (parcelles proches)
     └── MapNotice.jsx          # chargement / erreur / état vide
 ```
 
@@ -55,7 +56,13 @@ Seul `api/client.js` appelle `fetch`.
 - Popup : numéro de parcelle, statut, surface calculée et prix.
 - Légende : pastilles de couleur, libellés et nombre de parcelles par statut.
 - Bouton **Recentrer** : recadre la carte sur l'étendue de toutes les parcelles.
-- Recadrage automatique une seule fois au premier chargement.
+- À l'ouverture, la carte se centre sur la **position de l'utilisateur** quand la
+  géolocalisation du navigateur est accordée ; sinon elle se centre sur
+  **Vontovorona**, où se trouvent les parcelles de démonstration. Une recherche
+  lancée par l'utilisateur reste prioritaire sur ce centrage initial.
+- Recadrage automatique une seule fois au premier chargement. Il est désactivé
+  quand la géolocalisation est accordée (la carte suit l'utilisateur) et, sinon,
+  limité aux parcelles situées à moins de 50 km du centre de repli (Vontovorona).
 - Si `GET /api/statut` échoue, les parcelles restent affichées en gris.
 - Si `GET /api/parcelle` échoue, un bandeau d'erreur propose **Réessayer**.
 
@@ -107,9 +114,10 @@ curl -X PUT http://localhost:3000/api/statut/disponible \
 - Les données de démonstration créées par `backend/scripts/init-db.js`
   placent `PARC-TEST-001` autour de `[156.819, -46.798]`, dans la mer de
   Tasman, volontairement hors des zones administratives seedées. Le recadrage
-  automatique (toutes les parcelles) rend la parcelle visible, mais dézoome
-  fortement. Les parcelles `PARC-VONTO-001/002/003` sont, elles, autour de
-  Vontovorona (Analamanga).
+  initial l'ignore (limite de 50 km autour de Vontovorona) ; le bouton
+  **Recentrer**, lui, cadre toujours l'étendue de toutes les parcelles et
+  dézoome donc fortement. Les parcelles `PARC-VONTO-001/002/003` sont, elles,
+  autour de Vontovorona (Analamanga).
 - En production, le conteneur nginx doit proxifier `/api` vers le backend, ou
   le build doit définir `VITE_API_BASE_URL`.
 - Aucun test unitaire frontend n'est encore configuré ; la validation repose
