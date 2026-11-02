@@ -62,7 +62,22 @@ const createPopupContent = (feature) => {
   );
   addDetail(details, 'Prix', formatPrice(properties.prix_parcelle));
 
-  container.append(statut, details);
+  const btn = document.createElement('a');
+  btn.className = 'parcelle-popup__btn';
+  btn.textContent = 'Voir détails';
+  btn.href = `/parcelle/${properties.numero_parcelle}`;
+  btn.style.display = 'block';
+  btn.style.marginTop = '12px';
+  btn.style.textAlign = 'center';
+  btn.style.padding = '6px 12px';
+  btn.style.backgroundColor = '#179D75';
+  btn.style.color = 'white';
+  btn.style.borderRadius = '4px';
+  btn.style.textDecoration = 'none';
+  btn.style.fontSize = '0.85rem';
+  btn.style.fontWeight = '500';
+
+  container.append(statut, details, btn);
   return container;
 };
 
