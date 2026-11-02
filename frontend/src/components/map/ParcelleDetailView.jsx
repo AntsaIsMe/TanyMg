@@ -24,7 +24,7 @@ const ParcelleDetailView = ({ parcelle }) => {
               className="w-2 h-2 rounded-full"
               style={{ backgroundColor: parcelle.couleur_statut }}
             ></span>
-            <span className="text-xs font-bold uppercase tracking-wider">
+            <span className="text-xs font-bold tracking-wider">
               {parcelle.libelle_statut}
             </span>
           </div>
@@ -37,17 +37,17 @@ const ParcelleDetailView = ({ parcelle }) => {
           <div className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 rounded-lg bg-secondary border border-gray-100">
-                <span className="text-[10px] text-gray-500 uppercase font-bold block mb-1">Surface</span>
+                <span className="text-[10px] text-gray-500 font-bold block mb-1">Surface</span>
                 <span className="text-lg font-bold text-gray-900">{formatSurface(parcelle.superficie_calculee_parcelle)}</span>
               </div>
               <div className="p-4 rounded-lg bg-secondary border border-gray-100">
-                <span className="text-[10px] text-gray-500 uppercase font-bold block mb-1">Prix</span>
+                <span className="text-[10px] text-gray-500 font-bold block mb-1">Prix</span>
                 <span className="text-lg font-bold text-primary">{formatPrice(parcelle.prix_parcelle)}</span>
               </div>
             </div>
 
             <div className="p-4 rounded-lg bg-secondary border border-gray-100">
-              <span className="text-[10px] text-gray-500 uppercase font-bold block mb-1">Statut Juridique</span>
+              <span className="text-[10px] text-gray-500 font-bold block mb-1">Statut juridique</span>
               <span className="text-md font-semibold text-gray-800 capitalize">
                 {parcelle.statut_juridique_parcelle || '—'}
               </span>
@@ -60,7 +60,7 @@ const ParcelleDetailView = ({ parcelle }) => {
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
               </svg>
-              <span className="text-xs font-bold uppercase">Localisation</span>
+              <span className="text-xs font-bold">Localisation</span>
             </div>
 
             <div className="space-y-3">
@@ -83,8 +83,8 @@ const ParcelleDetailView = ({ parcelle }) => {
         {/* Environments */}
         <div className="mt-10">
           <div className="flex items-center gap-2 mb-4">
-            <h3 className="text-xs font-bold text-gray-700 uppercase tracking-widest">
-              Accès et Environnement
+            <h3 className="text-xs font-bold text-gray-700 tracking-widest">
+              Accès et environnement
             </h3>
             <div className="flex-1 h-px bg-gray-200"></div>
           </div>
