@@ -8,12 +8,14 @@ const SURFACE_FORMATTER = new Intl.NumberFormat('fr-FR', {
   maximumFractionDigits: 2,
 });
 
-const PRICE_FORMATTER = new Intl.NumberFormat('fr-FR', {
-  style: 'currency',
-  currency: 'MGA',
-  currencyDisplay: 'code',
-  maximumFractionDigits: 0,
-});
+const PRICE_FORMATTER = {
+  format: (value) => {
+    const formatted = new Intl.NumberFormat('fr-FR', {
+      maximumFractionDigits: 0,
+    }).format(value);
+    return `${formatted} Ar`;
+  },
+};
 
 export const formatSurface = (value) => {
   const surface = toNumber(value);

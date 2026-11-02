@@ -100,20 +100,101 @@ export const create = async (req, res) => {
 export const getOne = async (req, res) => {
   try {
     const { id } = req.params;
+
+    // 1. Fetch basic parcelle data + Location and Statut
     const result = await pool.query(
-      `SELECT numero_parcelle, superficie_calculee_parcelle, superficie_declaree_parcelle, prix_parcelle,
-              statut_juridique_parcelle, reference_titre_parcelle, methode_leve_parcelle,
-              precision_cm_parcelle, date_leve_parcelle, litige_parcelle, score_securite_parcelle,
-              created_at_parcelle, updated_at_parcelle, code_statut, numero_compte
-       FROM parcelle WHERE numero_parcelle = $1`,
+      `SELECT p.*,
+              s.libelle_statut, s.couleur_statut,
+              r.nom_region as region, c.nom_commune as commune, f.nom_fokontany as fokontany
+       FROM parcelle p
+       LEFT JOIN statut s ON p.code_statut = s.code_statut
+       LEFT JOIN region r ON ST_Intersects(p.geom_parcelle, r.geom_region)
+       LEFT JOIN commune c ON ST_Intersects(p.geom_parcelle, c.geom_commune)
+       LEFT JOIN fokontany f ON ST_Intersects(p.geom_parcelle, f.geom_fokontany)
+       WHERE p.numero_parcelle = $1
+       LIMIT 1`,
       [id]
     );
+
     if (result.rows.length === 0) {
       return res.status(404).json({ error: "parcelle not found" });
     }
     const parcelle = result.rows[0];
-    parcelle.geom_parcelle = await getParcelleGeoJson(pool, id);
-    return res.status(200).json({ message: "parcelle fetched successfully", data: parcelle });
+
+    // 2. Fetch environments (Networks and Risks)
+    const envResult = await pool.query(
+      `SELECT e.nom_environnement, e.type_environnement, e.categorie_environnement, e.niveau_environnement, f.distance_fournir
+       FROM fournir f
+       JOIN environnement e ON f.numero_environnement = e.numero_environnement
+       WHERE f.numero_parcelle = $1`,
+      [id]
+    );
+
+    // Separate networks and risks for the frontend
+    const networks = envResult.rows.filter(e => e.categorie_environnement === 'reseau');
+    const risks = envResult.rows.filter(e => e.categorie_environnement === 'risque');
+
+    // 3. Calculate Estimated Total Cost (Business Logic)
+    const price = parcelle.prix_parcelle || 0;
+    const mutationFees = price * 0.02; // Example: 2%
+    const boundaryFees = 500000; // Example flat fee
+    const totalCost = price + mutationFees + boundaryFees;
+
+    // 4. Build structured response for the requested blocks
+    const responseData = {
+      identification: {
+        reference: parcelle.numero_parcelle,
+        region: parcelle.region,
+        commune: parcelle.commune,
+        fokontany: parcelle.fokontany,
+        photos: [], // Placeholder for future implementation
+      },
+      mainData: {
+        surface: parcelle.superficie_calculee_parcelle,
+        price: parcelle.prix_parcelle,
+        status: parcelle.libelle_statut,
+        lotPlan: null, // Placeholder
+      },
+      legalStatus: {
+        type: parcelle.statut_juridique_parcelle,
+        litige: parcelle.litige_parcelle,
+        indivision: false, // Placeholder as not in DB
+        geometreVerified: parcelle.methode_leve_parcelle === 'gnss',
+      },
+      securityScore: {
+        value: parcelle.score_securite_parcelle,
+        criteria: {
+          legal: parcelle.statut_juridique_parcelle === 'titre',
+          verified: parcelle.methode_leve_parcelle === 'gnss',
+          noLitige: !parcelle.litige_parcelle,
+          noOverlap: true, // Placeholder
+        }
+      },
+      networks: networks.map(n => ({
+        type: n.type_environnement,
+        distance: n.distance_fournir,
+        available: true
+      })),
+      equipment: [], // Placeholder: could be derived from environment with a different category
+      risks: risks.map(r => ({
+        type: r.type_environnement,
+        level: r.niveau_environnement,
+      })),
+      estimatedCosts: {
+        basePrice: price,
+        mutationFees,
+        boundaryFees,
+        viabilityEstimation: 0, // Placeholder
+        total: totalCost,
+      },
+      actions: ['favorite', 'alert', 'compare', 'visit', 'reserve']
+    };
+
+    // Keep geometry for the map if needed
+    const geoRes = await pool.query(`SELECT ST_AsGeoJSON(geom_parcelle) AS geom_json FROM parcelle WHERE numero_parcelle = $1`, [id]);
+    responseData.geometry = geoRes.rows[0]?.geom_json ? JSON.parse(geoRes.rows[0].geom_json) : null;
+
+    return res.status(200).json({ message: "parcelle details fetched successfully", data: responseData });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error: "internal server error" });
