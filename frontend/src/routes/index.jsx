@@ -1,9 +1,14 @@
 import { createBrowserRouter } from 'react-router-dom';
 import TerrainPage from '../pages/TerrainPage';
+import Layout from '../components/shared/Layout';
 
 export const router = createBrowserRouter([
   {
-    path: '/',
-    element: <TerrainPage />,
+    element: <Layout />,
+    children: [
+      { path: '/', element: <TerrainPage /> },
+      { path: '/carte', element: <TerrainPage /> },
+      // tes autres routes ici
+    ],
   },
 ]);
