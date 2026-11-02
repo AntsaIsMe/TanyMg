@@ -2,6 +2,12 @@
  * Controller for parcelle operations.
  */
 import pool from "../config/db.js";
+import {
+  AdminAreaError,
+  resolveCommune,
+  resolveFokontany,
+  resolveRegion,
+} from "../services/adminAreaResolver.js";
 
 const ALLOWED_ORDER_COLUMNS = ["numero_parcelle", "prix_parcelle", "code_statut", "created_at_parcelle"];
 
@@ -114,18 +120,60 @@ export const getOne = async (req, res) => {
 
 export const getAll = async (req, res) => {
   try {
-    const { orderBy, orderDir } = req.query;
-    let query = `SELECT numero_parcelle, superficie_calculee_parcelle, superficie_declaree_parcelle, prix_parcelle,
-                        statut_juridique_parcelle, reference_titre_parcelle, methode_leve_parcelle,
-                        precision_cm_parcelle, date_leve_parcelle, litige_parcelle, score_securite_parcelle,
-                        created_at_parcelle, updated_at_parcelle, code_statut, numero_compte,
-                        ST_AsGeoJSON(geom_parcelle) AS geom_json
-                 FROM parcelle`;
+    const { orderBy, orderDir, region, commune, fokontany } = req.query;
+
+    // Codes first, unique names only: an ambiguous admin name is a 400.
+    const areaRegion = region ? await resolveRegion(region) : null;
+    const areaCommune = commune
+      ? await resolveCommune(commune, { regionCode: areaRegion?.code })
+      : null;
+    const areaFokontany = fokontany
+      ? await resolveFokontany(fokontany, {
+          communeCode: areaCommune?.code,
+          regionCode: areaRegion?.code,
+        })
+      : null;
+
+    const values = [];
+    const conditions = [];
+
+    // ST_Intersects (not ST_Within): a parcelle straddling two communes is
+    // expected to appear in both communes' results.
+    if (areaRegion) {
+      values.push(areaRegion.code);
+      conditions.push(
+        `ST_Intersects(p.geom_parcelle, (SELECT geom_region FROM region WHERE code_region = $${values.length}))`
+      );
+    }
+    if (areaCommune) {
+      values.push(areaCommune.code);
+      conditions.push(
+        `ST_Intersects(p.geom_parcelle, (SELECT geom_commune FROM commune WHERE code_commune = $${values.length}))`
+      );
+    }
+    if (areaFokontany) {
+      values.push(areaFokontany.code);
+      conditions.push(
+        `ST_Intersects(p.geom_parcelle, (SELECT geom_fokontany FROM fokontany WHERE code_fokontany = $${values.length}))`
+      );
+    }
+
+    let query = `SELECT p.numero_parcelle, p.superficie_calculee_parcelle, p.superficie_declaree_parcelle,
+                        p.prix_parcelle, p.statut_juridique_parcelle, p.reference_titre_parcelle,
+                        p.methode_leve_parcelle, p.precision_cm_parcelle, p.date_leve_parcelle,
+                        p.litige_parcelle, p.score_securite_parcelle, p.created_at_parcelle,
+                        p.updated_at_parcelle, p.code_statut, p.numero_compte,
+                        ST_AsGeoJSON(p.geom_parcelle) AS geom_json
+                 FROM parcelle p`;
+
+    if (conditions.length > 0) {
+      query += ` WHERE ${conditions.join(" AND ")}`;
+    }
     if (orderBy && ALLOWED_ORDER_COLUMNS.includes(orderBy)) {
       const dir = orderDir === "desc" ? "DESC" : "ASC";
-      query += ` ORDER BY ${orderBy} ${dir}`;
+      query += ` ORDER BY p.${orderBy} ${dir}`;
     }
-    const result = await pool.query(query, []);
+    const result = await pool.query(query, values);
     const parcelles = result.rows.map((row) => {
       const parcelle = { ...row };
       parcelle.geom_parcelle = row.geom_json ? JSON.parse(row.geom_json) : null;
@@ -134,6 +182,13 @@ export const getAll = async (req, res) => {
     });
     return res.status(200).json({ message: "parcelles fetched successfully", data: parcelles });
   } catch (error) {
+    if (error instanceof AdminAreaError) {
+      return res.status(400).json({
+        error: error.message,
+        param: error.param,
+        candidates: error.candidates,
+      });
+    }
     console.error(error);
     return res.status(500).json({ error: "internal server error" });
   }
