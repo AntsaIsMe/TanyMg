@@ -224,7 +224,7 @@ const ParcelleDetailView = ({ parcelle }) => {
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold tracking-tight">
             Parcelle {parcelle.numero_parcelle}
-          }</h1>
+          </h1>
           <div className="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full border border-white/20">
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: parcelle.couleur_statut }}></span>
             <span className="text-[10px] font-bold uppercase">{parcelle.libelle_statut}</span>
