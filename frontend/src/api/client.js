@@ -50,8 +50,8 @@ export async function requestJson(path, { signal } = {}) {
 export async function requestData(path, options) {
   const payload = await requestJson(path, options);
 
-  if (!payload || !Array.isArray(payload.data)) {
-    throw new ApiError('Réponse API invalide : tableau `data` attendu.');
+  if (!payload || payload.data === undefined) {
+    throw new ApiError('Réponse API invalide : champ `data` attendu.');
   }
 
   return payload.data;
