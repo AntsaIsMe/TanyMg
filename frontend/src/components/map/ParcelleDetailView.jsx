@@ -38,21 +38,52 @@ const ParcelleDetailView = ({ parcelle }) => {
               {formatPrice(parcelle.prix_parcelle)}
             </span>
           </div>
+          <div className="flex flex-col">
+            <span className="text-sm text-gray-500">Statut Juridique</span>
+            <span className="text-lg font-semibold text-gray-900">
+              {parcelle.statut_juridique_parcelle || '—'}
+            </span>
+          </div>
         </div>
 
         <div className="space-y-4">
           <div className="flex flex-col">
             <span className="text-sm text-gray-500">Région</span>
             <span className="text-lg font-semibold text-gray-900">
-              {parcelle.region || 'Non spécifié'}
+              {parcelle.region || '—'}
             </span>
           </div>
           <div className="flex flex-col">
             <span className="text-sm text-gray-500">Commune</span>
             <span className="text-lg font-semibold text-gray-900">
-              {parcelle.commune || 'Non spécifié'}
+              {formatSurface(parcelle.commune || '—')}
             </span>
           </div>
+          <div className="flex flex-col">
+            <span className="text-sm text-gray-500">Fokontany</span>
+            <span className="text-lg font-semibold text-gray-900">
+              {parcelle.fokontany || '—'}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+        <h3 className="text-sm font-bold text-gray-700 mb-3 uppercase tracking-wider">
+          Accès et Environnement
+        </h3>
+        <div className="flex flex-wrap gap-3">
+          {parcelle.environnements && parcelle.environnements.length > 0 ? (
+            parcelle.environnements.map((env, idx) => (
+              <div key={idx} className="flex items-center gap-2 px-3 py-1 bg-white border border-gray-200 rounded-full text-sm text-gray-600">
+                <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                <span className="font-medium">{env.type_environnement}</span>
+                <span className="text-gray-400">({env.distance_fournir}m)</span>
+              </div>
+            ))
+          ) : (
+            <span className="text-sm text-gray-400 italic">Aucun accès spécifique renseigné</span>
+          )}
         </div>
       </div>
 
