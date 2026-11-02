@@ -7,21 +7,26 @@ const INITIAL_STATE = {
   featureCollection: { type: 'FeatureCollection', features: [] },
   legend: [],
   total: 0,
-  loading: true,
-  error: null,
 };
 
 /**
  * Charge les données de la carte et expose un état prêt à consommer par les
  * composants. Aucun appel HTTP direct : le hook délègue au service.
+ *
+ * @param {Object} [filters] - Filtre administratif unique (region, commune ou fokontany).
  */
-export const useParcelleMap = () => {
+export const useParcelleMap = (filters = {}) => {
+  const { region = '', commune = '', fokontany = '' } = filters;
   const [state, setState] = useState(INITIAL_STATE);
-  const [requestKey, setRequestKey] = useState(0);
+  const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [resultKey, setResultKey] = useState(null);
+
+  const requestKey = `${region}|${commune}|${fokontany}|${reloadKey}`;
+  const loading = resultKey !== requestKey;
 
   const reload = useCallback(() => {
-    setState((previous) => ({ ...previous, loading: true, error: null }));
-    setRequestKey((key) => key + 1);
+    setReloadKey((key) => key + 1);
   }, []);
 
   useEffect(() => {
@@ -30,19 +35,22 @@ export const useParcelleMap = () => {
 
     const load = async () => {
       try {
-        const data = await loadParcelleMapData({ signal: controller.signal });
+        const data = await loadParcelleMapData({
+          signal: controller.signal,
+          filters: { region, commune, fokontany },
+        });
         if (!active) return;
 
-        setState({ ...data, loading: false, error: null });
-      } catch (error) {
-        if (!active || error.name === 'AbortError') return;
+        setState(data);
+        setError(null);
+        setResultKey(requestKey);
+      } catch (loadError) {
+        if (!active || loadError.name === 'AbortError') return;
 
-        setState((previous) => ({
-          ...previous,
-          loading: false,
-          error:
-            'Impossible de charger les parcelles. Vérifiez que l’API est démarrée.',
-        }));
+        setError(
+          'Impossible de charger les parcelles. Vérifiez que l’API est démarrée.'
+        );
+        setResultKey(requestKey);
       }
     };
 
@@ -52,7 +60,7 @@ export const useParcelleMap = () => {
       active = false;
       controller.abort();
     };
-  }, [requestKey]);
+  }, [requestKey, region, commune, fokontany]);
 
-  return { ...state, reload };
+  return { ...state, loading, error, reload };
 };

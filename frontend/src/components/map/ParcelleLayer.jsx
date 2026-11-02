@@ -1,5 +1,8 @@
+import { useEffect, useRef } from 'react';
 import { GeoJSON } from 'react-leaflet';
 import { formatPrice, formatSurface } from '../../utils/formatters';
+
+const SELECTED_COLOR = '#179D75';
 
 const BASE_STYLE = {
   color: '#ffffff',
@@ -10,6 +13,14 @@ const BASE_STYLE = {
 
 const styleFeature = (feature) => ({
   ...BASE_STYLE,
+  fillColor: feature.properties.couleur_statut,
+});
+
+const styleSelected = (feature) => ({
+  ...BASE_STYLE,
+  color: SELECTED_COLOR,
+  weight: 3,
+  fillOpacity: 0.65,
   fillColor: feature.properties.couleur_statut,
 });
 
@@ -55,35 +66,75 @@ const createPopupContent = (feature) => {
   return container;
 };
 
-const onEachFeature = (feature, layer) => {
-  layer.bindPopup(createPopupContent(feature), {
-    className: 'parcelle-popup-wrapper',
-    maxWidth: 260,
-  });
-
-  layer.on({
-    mouseover: () => {
-      layer.setStyle({ weight: 3, fillOpacity: 0.7 });
-      layer.bringToFront();
-    },
-    mouseout: () => layer.setStyle(styleFeature(feature)),
-  });
-};
-
 /**
  * Affiche les parcelles en GeoJSON et colore chaque polygone avec la couleur
  * du statut fournie dans les propriétés de la feature.
  *
- * `react-leaflet` ne recrée pas la couche quand `data` change (il ne met à
- * jour que le style). La clé force donc un remount après chaque chargement.
+ * La parcelle sélectionnée par la recherche garde un contour accentué et son
+ * popup s'ouvre sans déplacer la carte.
  */
-const ParcelleLayer = ({ featureCollection }) => (
-  <GeoJSON
-    key={JSON.stringify(featureCollection)}
-    data={featureCollection}
-    style={styleFeature}
-    onEachFeature={onEachFeature}
-  />
-);
+const ParcelleLayer = ({ featureCollection, selectedCode }) => {
+  const geoJsonRef = useRef(null);
+  const selectedRef = useRef(selectedCode);
+
+  useEffect(() => {
+    selectedRef.current = selectedCode;
+  }, [selectedCode]);
+
+  useEffect(() => {
+    const layer = geoJsonRef.current;
+    if (!layer) return;
+
+    layer.eachLayer((child) => {
+      const feature = child.feature;
+      if (!feature) return;
+
+      const selected =
+        feature.properties?.numero_parcelle === selectedCode;
+      child.setStyle(selected ? styleSelected(feature) : styleFeature(feature));
+
+      if (selected) {
+        child.bringToFront();
+        const bounds = child.getBounds?.();
+        if (bounds?.isValid()) {
+          child.openPopup(bounds.getCenter());
+        }
+      } else {
+        child.closePopup();
+      }
+    });
+  }, [selectedCode, featureCollection]);
+
+  const onEachFeature = (feature, layer) => {
+    layer.bindPopup(createPopupContent(feature), {
+      className: 'parcelle-popup-wrapper',
+      maxWidth: 260,
+      autoPan: false,
+    });
+
+    layer.on({
+      mouseover: () => {
+        layer.setStyle({ weight: 3, fillOpacity: 0.7 });
+        layer.bringToFront();
+      },
+      mouseout: () => {
+        const selected =
+          selectedRef.current === feature.properties.numero_parcelle;
+        layer.setStyle(selected ? styleSelected(feature) : styleFeature(feature));
+        if (selected) layer.bringToFront();
+      },
+    });
+  };
+
+  return (
+    <GeoJSON
+      ref={geoJsonRef}
+      key={JSON.stringify(featureCollection)}
+      data={featureCollection}
+      style={styleFeature}
+      onEachFeature={onEachFeature}
+    />
+  );
+};
 
 export default ParcelleLayer;

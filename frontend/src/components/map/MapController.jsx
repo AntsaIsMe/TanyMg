@@ -4,19 +4,37 @@ import { useMap } from 'react-leaflet';
 /**
  * MapController is a headless component that programmatically controls the map view.
  *
- * @param {Object} props - Component props
- * @param {number[]|null} props.targetLocation - Coordinates [lat, lon] to move the map to.
+ * @param {Object} props - Component props.
+ * @param {Object|null} props.target - `{ type: 'point', coords, zoom }` or
+ * `{ type: 'bounds', bounds }`.
  */
-const MapController = ({ targetLocation }) => {
+const MapController = ({ target }) => {
   const map = useMap();
 
   useEffect(() => {
-    if (targetLocation) {
-      map.flyTo(targetLocation, 13, {
-        duration: 1.5,
-      });
+    if (!target) return;
+
+    if (target.type === 'bounds') {
+      const { minLon, minLat, maxLon, maxLat } = target.bounds ?? {};
+      if (![minLon, minLat, maxLon, maxLat].every(Number.isFinite)) return;
+
+      map.flyToBounds(
+        [
+          [minLat, minLon],
+          [maxLat, maxLon],
+        ],
+        { padding: [40, 40], maxZoom: 16, duration: 1.2 }
+      );
+      return;
     }
-  }, [targetLocation, map]);
+
+    if (target.type === 'point') {
+      const [lat, lon] = target.coords ?? [];
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+
+      map.flyTo([lat, lon], target.zoom ?? 15, { duration: 1.2 });
+    }
+  }, [target, map]);
 
   return null; // Headless component
 };

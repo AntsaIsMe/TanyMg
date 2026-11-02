@@ -1,7 +1,7 @@
 /**
  * Bandeau d'état de la carte : chargement, erreur ou absence de parcelles.
  */
-const MapNotice = ({ loading, error, empty, onRetry }) => {
+const MapNotice = ({ loading, error, empty, emptyMessage, onRetry }) => {
   if (!loading && !error && !empty) return null;
 
   return (
@@ -16,7 +16,7 @@ const MapNotice = ({ loading, error, empty, onRetry }) => {
         <span>
           {loading && 'Chargement des parcelles…'}
           {!loading && error && error}
-          {!loading && !error && empty && 'Aucune parcelle à afficher.'}
+          {!loading && !error && empty && (emptyMessage || 'Aucune parcelle à afficher.')}
         </span>
 
         {error && (

@@ -318,27 +318,39 @@ const geocodePlace = {
 const geocodeSuggestion = {
   type: "object",
   description:
-    "Suggestion issue des zones administratives seedées (aucun appel Nominatim). `display_name` contient la hiérarchie lisible, utilisée telle quelle dans la liste déroulante.",
-  required: ["level", "code", "name", "display_name", "lat", "lon"],
+    "Suggestion issue des parcelles et des zones administratives seedées (aucun appel Nominatim). `display_name` est utilisé tel quel dans la liste déroulante.",
+  required: ["level", "code", "name", "display_name", "lat", "lon", "bbox"],
   properties: {
     level: {
       type: "string",
-      enum: ["region", "commune", "fokontany"],
-      example: "fokontany",
+      enum: ["parcelle", "region", "commune", "fokontany"],
+      example: "parcelle",
     },
     code: {
       type: "string",
-      description: "Code administratif de référence (à réutiliser comme filtre).",
-      example: "MG11122001006",
+      description:
+        "Numéro de parcelle ou code administratif de référence (à réutiliser comme filtre).",
+      example: "PARC-VONTO-001",
     },
-    name: { type: "string", example: "Ivandry" },
+    name: { type: "string", example: "PARC-VONTO-001" },
     display_name: {
       type: "string",
-      description: "Nom et hiérarchie (fokontany, commune, région).",
-      example: "Ivandry, 5e Arrondissement, Analamanga",
+      description: "Nom et hiérarchie lisibles (ou numéro de parcelle).",
+      example: "PARC-VONTO-001",
     },
-    lat: { type: "number", example: -18.876 },
-    lon: { type: "number", example: 47.525 },
+    lat: { type: "number", example: -18.983 },
+    lon: { type: "number", example: 47.422 },
+    bbox: {
+      type: "object",
+      description: "Étendue géographique, utilisée pour cadrer la carte.",
+      required: ["minLon", "minLat", "maxLon", "maxLat"],
+      properties: {
+        minLon: { type: "number", example: 47.4208 },
+        minLat: { type: "number", example: -18.9862 },
+        maxLon: { type: "number", example: 47.4234 },
+        maxLat: { type: "number", example: -18.9807 },
+      },
+    },
   },
 };
 
