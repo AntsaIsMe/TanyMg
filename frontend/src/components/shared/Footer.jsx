@@ -17,12 +17,12 @@ export default function Footer() {
             key={to}
             to={to}
             className={({ isActive }) =>
-              `flex flex-1 flex-col items-center gap-1 p-3 text-xs ${
+              `flex flex-1 flex-col items-center gap-1 p-3 max-sm:p-1.5 text-xs ${
                 isActive ? "font-semibold" : "opacity-60"
               }`
             }
           >
-            <Icon />
+            <Icon className="max-sm:w-6"/>
             {label}
           </NavLink>
         ))}
