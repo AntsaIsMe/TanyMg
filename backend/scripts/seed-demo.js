@@ -20,8 +20,19 @@ const backendRoot = path.resolve(__dirname, "..");
 // Shared password of every demo account (documented in the README).
 const DEMO_PASSWORD = "test1234";
 
+// Reference point of the Vontovorona test parcelles: village of Vontovorona,
+// commune Alakamisy Fenoarivo (MG11117312), fokontany Antanety II
+// (MG11117312005), region Analamanga (MG11).
+const VONTOVORONA = { lat: -18.9834508, lon: 47.4221309 };
+// Gap between the Vontovorona parcelles, in metres (also the north offset from
+// the village centre).
+const VONTOVORONA_GAP_M = 500;
+
 const ACCOUNTS = [
   { nom: "Vendeur Test", email: "vendeur.test@tany.mg", role: "vendeur" },
+  { nom: "Acheteur Test", email: "acheteur.test@tany.mg", role: "acheteur" },
+  { nom: "Admin Test", email: "admin.test@tany.mg", role: "admin" },
+  { nom: "Géomètre Test", email: "geometre.test@tany.mg", role: "geometre" },
 ];
 
 const ENVIRONNEMENTS = [
@@ -37,11 +48,30 @@ const ENVIRONNEMENTS = [
     type: "electricite",
     niveau: "moyen",
   },
+  {
+    nom: "Point d'eau",
+    categorie: "reseau",
+    type: "eau",
+    niveau: "faible",
+  },
+  {
+    nom: "Zone inondable",
+    categorie: "risque",
+    type: "inondation",
+    niveau: "eleve",
+  },
+  {
+    nom: "Zone d'érosion",
+    categorie: "risque",
+    type: "erosion",
+    niveau: "moyen",
+  },
 ];
 
 const PARCELLES = [
   {
     numero: "PARC-TEST-001",
+    ownerEmail: "vendeur.test@tany.mg",
     // Deliberately outside the seeded administrative areas (Tasman Sea).
     geoJson: {
       type: "MultiPolygon",
@@ -72,6 +102,7 @@ const PARCELLES = [
   },
   {
     numero: "PARC-TEST-002",
+    ownerEmail: "vendeur.test@tany.mg",
     // Ivandry (Analamanga, MG11) so that the administrative filters have data.
     geoJson: {
       type: "MultiPolygon",
@@ -100,6 +131,74 @@ const PARCELLES = [
     fournir: [
       { environnement: "Route principale", distance: 300 },
       { environnement: "Réseau électrique", distance: 120 },
+    ],
+  },
+  // Vontovorona demo parcelles: one per statut, covering the three legal
+  // statuses and the three survey methods. Their geometry is generated as
+  // metric squares (EPSG:29702) so that the computed areas are exactly
+  // 1, 10 and 20 km².
+  {
+    numero: "PARC-VONTO-001",
+    ownerEmail: "acheteur.test@tany.mg",
+    areaKm2: 1,
+    superficieDeclaree: 1000000,
+    prix: 5000000000,
+    statutJuridique: "certificat_foncier",
+    referenceTitre: "TIT-VONTO-001",
+    methodeLeve: "plan_existant",
+    precisionCm: 20,
+    dateLeve: "2026-03-05",
+    litige: true,
+    scoreSecurite: 0,
+    statut: "vendu",
+    fournir: [
+      { environnement: "Route principale", distance: 50 },
+      { environnement: "Point d'eau", distance: 400 },
+      { environnement: "Réseau électrique", distance: 1200 },
+      { environnement: "Zone inondable", distance: 300 },
+      { environnement: "Zone d'érosion", distance: 800 },
+    ],
+  },
+  {
+    numero: "PARC-VONTO-002",
+    ownerEmail: "vendeur.test@tany.mg",
+    areaKm2: 10,
+    superficieDeclaree: 10000000,
+    prix: 25000000000,
+    statutJuridique: "titre",
+    referenceTitre: null,
+    methodeLeve: "gnss",
+    precisionCm: 5,
+    dateLeve: "2026-03-10",
+    litige: false,
+    scoreSecurite: 100,
+    statut: "disponible",
+    fournir: [
+      { environnement: "Route principale", distance: 900 },
+      { environnement: "Point d'eau", distance: 1500 },
+      { environnement: "Réseau électrique", distance: 2500 },
+      { environnement: "Zone d'érosion", distance: 400 },
+    ],
+  },
+  {
+    numero: "PARC-VONTO-003",
+    ownerEmail: "vendeur.test@tany.mg",
+    areaKm2: 20,
+    superficieDeclaree: 20000000,
+    prix: 40000000000,
+    statutJuridique: "non_titre",
+    referenceTitre: null,
+    methodeLeve: "digitalisation",
+    precisionCm: 30,
+    dateLeve: "2026-03-15",
+    litige: false,
+    scoreSecurite: 68,
+    statut: "reserve",
+    fournir: [
+      { environnement: "Route principale", distance: 1500 },
+      { environnement: "Point d'eau", distance: 3000 },
+      { environnement: "Réseau électrique", distance: 5000 },
+      { environnement: "Zone inondable", distance: 700 },
     ],
   },
 ];
@@ -164,11 +263,63 @@ async function seedEnvironnements(client) {
   return ids;
 }
 
+/**
+ * Lays the generated parcelles out in a north-to-south column just north-east of
+ * Vontovorona (metric EPSG:29702), so all of them stay within Analamanga (MG11)
+ * despite the nearby Itasy (MG13) boundary. Returns a Map keyed by parcelle number.
+ */
+async function buildVontovoronaLayout(client) {
+  const res = await client.query(
+    `SELECT ST_X(ST_Transform(ST_SetSRID(ST_Point($1, $2), 4326), 29702)) AS x,
+            ST_Y(ST_Transform(ST_SetSRID(ST_Point($1, $2), 4326), 29702)) AS y`,
+    [VONTOVORONA.lon, VONTOVORONA.lat]
+  );
+  const center = { x: Number(res.rows[0].x), y: Number(res.rows[0].y) };
+
+  const layout = new Map();
+  let cursorY = center.y + VONTOVORONA_GAP_M;
+  for (const parcelle of PARCELLES) {
+    if (!parcelle.areaKm2) continue;
+    const side = Math.sqrt(parcelle.areaKm2) * 1000;
+    // Anchor the west edge on the village meridian to avoid crossing into MG13.
+    layout.set(parcelle.numero, { x: center.x, y: cursorY, side });
+    cursorY += side + VONTOVORONA_GAP_M;
+  }
+  return layout;
+}
+
+/**
+ * Returns the GeoJSON of a demo parcelle: either the hard-coded geometry, or a
+ * metric square generated around Vontovorona.
+ */
+async function geometryFor(client, parcelle, layout) {
+  if (parcelle.geoJson) return parcelle.geoJson;
+
+  const box = layout.get(parcelle.numero);
+  if (!box) {
+    throw new Error(`géométrie absente pour ${parcelle.numero}`);
+  }
+  const res = await client.query(
+    `SELECT ST_AsGeoJSON(
+              ST_Multi(ST_Transform(ST_MakeEnvelope($1, $2, $3, $4, 29702), 4326))
+            ) AS geom`,
+    [box.x, box.y, box.x + box.side, box.y + box.side]
+  );
+  return JSON.parse(res.rows[0].geom);
+}
+
 async function seedParcelles(client, compteIds, environnementIds) {
+  const layout = await buildVontovoronaLayout(client);
   let inserted = 0;
 
   for (const parcelle of PARCELLES) {
-    const numeroCompte = compteIds.get("vendeur.test@tany.mg");
+    const numeroCompte = compteIds.get(parcelle.ownerEmail);
+    if (!numeroCompte) {
+      throw new Error(
+        `compte inconnu pour ${parcelle.numero}: ${parcelle.ownerEmail}`
+      );
+    }
+    const geoJson = await geometryFor(client, parcelle, layout);
     const res = await client.query(
       `INSERT INTO parcelle (
          numero_parcelle, geom_parcelle, superficie_declaree_parcelle, prix_parcelle,
@@ -184,7 +335,7 @@ async function seedParcelles(client, compteIds, environnementIds) {
        ON CONFLICT (numero_parcelle) DO NOTHING`,
       [
         parcelle.numero,
-        JSON.stringify(parcelle.geoJson),
+        JSON.stringify(geoJson),
         parcelle.superficieDeclaree,
         parcelle.prix,
         parcelle.statutJuridique,
