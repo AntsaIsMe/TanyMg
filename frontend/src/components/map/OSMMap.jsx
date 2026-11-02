@@ -10,6 +10,17 @@ import ParcelleLegend from './ParcelleLegend';
 import FitToParcelles from './FitToParcelles';
 import MapNotice from './MapNotice';
 
+const LAYERS = {
+  plan: {
+    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  },
+  satellite: {
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, iBird, USDA, USGS, NASA, GeoNeticas'
+  }
+};
+
 const AREA_LEVELS = new Set(['region', 'commune', 'fokontany']);
 
 const toFocusTarget = (place) => {
@@ -53,6 +64,7 @@ const toSelection = (place) => {
 const OSMMap = () => {
   const { center, zoom } = useMapState();
   const { location: userLocation } = useUserLocation();
+  const [mapLayer, setMapLayer] = useState('plan');
   const [selection, setSelection] = useState(null);
   const [searchTarget, setSearchTarget] = useState(null);
   const focusTarget = useMemo(
@@ -89,14 +101,20 @@ const OSMMap = () => {
         activeArea={activeArea}
         onClearArea={() => setSelection(null)}
       />
+      <button
+        onClick={() => setMapLayer(prev => prev === 'plan' ? 'satellite' : 'plan')}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-[1000] px-4 py-2 bg-white dark:bg-slate-800 rounded-full shadow-md text-sm font-medium border transition-colors hover:bg-gray-50 dark:hover:bg-slate-700"
+      >
+        {mapLayer === 'plan' ? 'Satellite View' : 'Plan View'}
+      </button>
       <MapContainer
         center={center}
         zoom={zoom}
         className="h-full w-full relative"
       >
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          url={LAYERS[mapLayer].url}
+          attribution={LAYERS[mapLayer].attribution}
         />
         <MapController target={focusTarget} />
         <ParcelleLayer
