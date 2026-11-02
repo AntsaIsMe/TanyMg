@@ -14,12 +14,12 @@ const ParcelleDetailView = ({ parcelle }) => {
   return (
     <div className="parcelle-detail-view max-w-3xl mx-auto bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
       {/* Header Section: Uses brand primary color */}
-      <div className="bg-primary p-6 text-white">
-        <div className="flex items-center justify-between gap-4">
-          <h1 className="text-2xl font-bold tracking-tight">
+      <div className="bg-primary p-4 sm:p-6 text-white">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
             Parcelle {parcelle.numero_parcelle}
           </h1>
-          <div className="flex items-center gap-2 bg-white/20 px-3 py-1.5 rounded-full border border-white/20">
+          <div className="flex items-center gap-2 bg-white/20 px-3 py-1.5 rounded-full border border-white/20 w-fit">
             <span
               className="w-2 h-2 rounded-full"
               style={{ backgroundColor: parcelle.couleur_statut }}
@@ -31,24 +31,24 @@ const ParcelleDetailView = ({ parcelle }) => {
         </div>
       </div>
 
-      <div className="p-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="p-4 sm:p-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
           {/* Primary Data */}
-          <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 rounded-lg bg-secondary border border-gray-100">
+          <div className="space-y-4 sm:space-y-6">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <div className="p-3 sm:p-4 rounded-lg bg-secondary border border-gray-100">
                 <span className="text-[10px] text-gray-500 font-bold block mb-1">Surface</span>
-                <span className="text-lg font-bold text-gray-900">{formatSurface(parcelle.superficie_calculee_parcelle)}</span>
+                <span className="text-base sm:text-lg font-bold text-gray-900">{formatSurface(parcelle.superficie_calculee_parcelle)}</span>
               </div>
-              <div className="p-4 rounded-lg bg-secondary border border-gray-100">
+              <div className="p-3 sm:p-4 rounded-lg bg-secondary border border-gray-100">
                 <span className="text-[10px] text-gray-500 font-bold block mb-1">Prix</span>
-                <span className="text-lg font-bold text-primary">{formatPrice(parcelle.prix_parcelle)}</span>
+                <span className="text-base sm:text-lg font-bold text-primary">{formatPrice(parcelle.prix_parcelle)}</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-lg bg-secondary border border-gray-100">
+            <div className="p-3 sm:p-4 rounded-lg bg-secondary border border-gray-100">
               <span className="text-[10px] text-gray-500 font-bold block mb-1">Statut juridique</span>
-              <span className="text-md font-semibold text-gray-800 capitalize">
+              <span className="text-sm sm:text-md font-semibold text-gray-800 capitalize">
                 {parcelle.statut_juridique_parcelle || '—'}
               </span>
             </div>
@@ -81,7 +81,7 @@ const ParcelleDetailView = ({ parcelle }) => {
         </div>
 
         {/* Environments */}
-        <div className="mt-10">
+        <div className="mt-8 sm:mt-10">
           <div className="flex items-center gap-2 mb-4">
             <h3 className="text-xs font-bold text-gray-700 tracking-widest">
               Accès et environnement
@@ -106,7 +106,7 @@ const ParcelleDetailView = ({ parcelle }) => {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-gray-100 text-center">
+        <div className="mt-8 sm:mt-10 pt-6 border-t border-gray-100 text-center">
           <p className="text-[10px] text-gray-400 italic">
             Les informations affichées sont basées sur les données cadastrales disponibles.
           </p>
