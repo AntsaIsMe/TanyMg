@@ -106,8 +106,10 @@ curl -X PUT http://localhost:3000/api/statut/disponible \
 
 - Les données de démonstration créées par `backend/scripts/init-db.js`
   placent `PARC-TEST-001` autour de `[156.819, -46.798]`, dans la mer de
-  Tasman. Le recadrage automatique rend la parcelle visible, mais le fond de
-  carte n'est pas centré sur Antananarivo.
+  Tasman, volontairement hors des zones administratives seedées. Le recadrage
+  automatique (toutes les parcelles) rend la parcelle visible, mais dézoome
+  fortement. Les parcelles `PARC-VONTO-001/002/003` sont, elles, autour de
+  Vontovorona (Analamanga).
 - En production, le conteneur nginx doit proxifier `/api` vers le backend, ou
   le build doit définir `VITE_API_BASE_URL`.
 - Aucun test unitaire frontend n'est encore configuré ; la validation repose

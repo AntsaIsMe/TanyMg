@@ -60,8 +60,9 @@ node scripts/init-db.js
 ```
 
 Le script crée la base si elle manque, applique `db/schema.sql`, importe les limites
-administratives (`db/admin_schema.sql`) puis insère un jeu de démonstration.
-**Il est destructif** : il recrée les tables et perd les données existantes.
+administratives (`db/admin_schema.sql`) puis insère un jeu de démonstration
+(`backend/scripts/seed-demo.js`). **Il est destructif** : il recrée les tables et perd les
+données existantes.
 
 Les limites administratives (régions d'Analamanga `MG11` et d'Itasy `MG13`, leurs 190 communes
 et 2 216 fokontany) peuvent être (re)chargées seules, sans détruire les données :
@@ -80,14 +81,23 @@ Données de démonstration disponibles pour les tests :
 | Ressource | Valeur |
 |---|---|
 | Parcelle | `PARC-TEST-001` (hors Madagascar), `PARC-TEST-002` (Ivandry, Analamanga, statut `reserve`) |
-| Environnement | `1` (Route principale), `2` (Réseau électrique) |
+| Parcelle Vontovorona | `PARC-VONTO-001` (vendu, certificat foncier, plan existant, 1 km²), `PARC-VONTO-002` (disponible, titre, GNSS, 10 km²), `PARC-VONTO-003` (réservé, non-titre, digitalisation, 20 km²) |
+| Environnement | `Route principale`, `Réseau électrique`, `Point d'eau`, `Zone inondable`, `Zone d'érosion` (les 5 types, 2 catégories et 3 niveaux) |
 | Statut | `disponible`, `reserve`, `vendu` |
-| Compte | `1` — `vendeur.test@tany.mg` / `test1234` |
-| Zones | région `MG11`, commune `MG11122001`, fokontany `MG11122001006` (Ivandry) |
+| Comptes | `vendeur.test@`, `acheteur.test@`, `admin.test@`, `geometre.test@` (tous `@tany.mg`) / `test1234` |
+| Zones | Analamanga `MG11` (Vontovorona : commune `MG11117312`, fokontany `MG11117312005`), Itasy `MG13` ; Ivandry : commune `MG11122001`, fokontany `MG11122001006` |
 
-### Lancement
+Les parcelles Vontovorona sont générées en carrés métriques (EPSG:29702) de 1, 10 et 20 km²,
+alignés au nord du village pour rester dans Analamanga.
+
+Pour réappliquer uniquement les données de démonstration (sans recréer la base ni réimporter les limites administratives) :
 
 ```bash
+cd backend
+npm run seed:demo    # idempotent : ignore les lignes déjà présentes
+```
+
+### Lancement
 cd backend && npm run dev      # API sur http://localhost:3000
 cd frontend && npm run dev     # interface sur http://localhost:5173
 ```
