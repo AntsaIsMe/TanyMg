@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
 import { useParcelle } from "../hooks/useParcelle";
 import ParcelleDetailView from "../components/map/ParcelleDetailView";
+import BackButton from "../components/shared/BackButton";
 
 /**
  * Page component for displaying a single parcel's detailed information.
@@ -36,7 +37,10 @@ export default function OneParcelle() {
     }
 
     return (
-        <div className="py-12 px-4">
+        <div className="py-8 px-4">
+            <div className="max-w-3xl mx-auto mb-6">
+                <BackButton />
+            </div>
             <ParcelleDetailView parcelle={parcelle} />
         </div>
     );
