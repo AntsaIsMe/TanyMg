@@ -285,6 +285,85 @@ async function main() {
     return res.body.error;
   });
 
+  // Demo dataset (`npm run seed:demo`): one Vontovorona parcelle per statut,
+  // covering the three legal statuses and surfaces from 1 to 20 km².
+  const demoParcelles = [
+    ["PARC-VONTO-001", "vendu", "certificat_foncier", 1_000_000],
+    ["PARC-VONTO-002", "disponible", "titre", 10_000_000],
+    ["PARC-VONTO-003", "reserve", "non_titre", 20_000_000],
+  ];
+  for (const [numero, statut, statutJuridique, superficieAttendue] of demoParcelles) {
+    await check(`GET /api/parcelle/${numero} (démo ${statut}, ${superficieAttendue / 1e6} km²)`, async () => {
+      const res = await call("GET", `/api/parcelle/${numero}`);
+      expectStatus(res, 200, `/api/parcelle/${numero}`);
+      const parcelle = res.body.data;
+      assert(
+        parcelle.code_statut === statut,
+        `code_statut ${parcelle.code_statut} ≠ ${statut}`
+      );
+      assert(
+        parcelle.statut_juridique_parcelle === statutJuridique,
+        `statut_juridique ${parcelle.statut_juridique_parcelle} ≠ ${statutJuridique}`
+      );
+      const superficie = Number(parcelle.superficie_calculee_parcelle);
+      assert(
+        Math.abs(superficie - superficieAttendue) / superficieAttendue < 0.01,
+        `superficie ${superficie} m² hors de ${superficieAttendue} m² ± 1 %`
+      );
+      return `${parcelle.code_statut}, ${Math.round(superficie)} m²`;
+    });
+  }
+
+  await check("GET /api/parcelle?statut=vendu (démo)", async () => {
+    const res = await call("GET", "/api/parcelle?statut=vendu");
+    expectStatus(res, 200, "/api/parcelle?statut=vendu");
+    assert(
+      res.body.data.some((parcelle) => parcelle.numero_parcelle === "PARC-VONTO-001"),
+      "PARC-VONTO-001 absente des parcelles vendues"
+    );
+    return `${res.body.data.length} parcelle(s) vendue(s)`;
+  });
+
+  await check("GET /api/parcelle?statut_juridique=certificat_foncier (démo)", async () => {
+    const res = await call("GET", "/api/parcelle?statut_juridique=certificat_foncier");
+    expectStatus(res, 200, "/api/parcelle?statut_juridique=certificat_foncier");
+    assert(
+      res.body.data.some((parcelle) => parcelle.numero_parcelle === "PARC-VONTO-001"),
+      "PARC-VONTO-001 absente des parcelles sous certificat foncier"
+    );
+    return `${res.body.data.length} parcelle(s)`;
+  });
+
+  await check("GET /api/parcelle?reseau=eau&distance_max=1000 (démo)", async () => {
+    const res = await call("GET", "/api/parcelle?reseau=eau&distance_max=1000");
+    expectStatus(res, 200, "/api/parcelle?reseau=eau&distance_max=1000");
+    assert(
+      res.body.data.some((parcelle) => parcelle.numero_parcelle === "PARC-VONTO-001"),
+      "PARC-VONTO-001 absente des parcelles à moins de 1 km d'un point d'eau"
+    );
+    return `${res.body.data.length} parcelle(s)`;
+  });
+
+  await check("GET /api/parcelle?fokontany=MG11117312005 (démo)", async () => {
+    const res = await call("GET", "/api/parcelle?fokontany=MG11117312005");
+    expectStatus(res, 200, "/api/parcelle?fokontany=MG11117312005");
+    assert(
+      res.body.data.some((parcelle) => parcelle.numero_parcelle === "PARC-VONTO-001"),
+      "PARC-VONTO-001 absente du fokontany Antanety II"
+    );
+    return `${res.body.data.length} parcelle(s)`;
+  });
+
+  await check("GET /api/parcelle?region=MG11 (démo, trois statuts)", async () => {
+    const res = await call("GET", "/api/parcelle?region=MG11");
+    expectStatus(res, 200, "/api/parcelle?region=MG11");
+    const numeros = new Set(res.body.data.map((parcelle) => parcelle.numero_parcelle));
+    for (const [numero] of demoParcelles) {
+      assert(numeros.has(numero), `${numero} absente de la région Analamanga`);
+    }
+    return `${res.body.data.length} parcelle(s) en MG11`;
+  });
+
   const statutOk = await check("POST /api/statut", async () => {
     const res = await call("POST", "/api/statut", {
       code_statut: IDs.statut,
