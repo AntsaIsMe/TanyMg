@@ -44,7 +44,11 @@ const OSMMap = () => {
         />
         <MapController targetLocation={focusLocation} />
         <ParcelleLayer featureCollection={featureCollection} />
-        <FitToParcelles featureCollection={featureCollection} />
+        <FitToParcelles
+          featureCollection={featureCollection}
+          userLocation={userLocation}
+          fallbackCenter={center}
+        />
         <ParcelleLegend
           featureCollection={featureCollection}
           legend={legend}

@@ -2,23 +2,62 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { useMap } from 'react-leaflet';
 
+// Maximum distance (metres) between the fallback centre and a parcelle for it
+// to be included in the initial fit. PARC-TEST-001 sits in the Tasman Sea and
+// would otherwise zoom the map out to the whole world.
+export const MAX_FIT_DISTANCE_M = 50_000;
+
+const selectNearbyFeatures = (featureCollection, fallbackCenter) => {
+  if (!fallbackCenter) return featureCollection.features;
+
+  const origin = L.latLng(fallbackCenter);
+  return featureCollection.features.filter((feature) => {
+    const bounds = L.geoJSON(feature).getBounds();
+    return (
+      bounds.isValid() &&
+      origin.distanceTo(bounds.getCenter()) <= MAX_FIT_DISTANCE_M
+    );
+  });
+};
+
 /**
  * Recadre la carte une seule fois, dès que les premières parcelles sont
  * disponibles. Les recherches utilisateur ultérieures restent prioritaires.
+ *
+ * Quand la géolocalisation est accordée, le cadrage automatique est désactivé :
+ * la carte suit la position de l'utilisateur. Sinon, seules les parcelles
+ * proches du centre de repli (Vontovorona) sont prises en compte, pour éviter
+ * un dézoom mondial dû à une parcelle isolée.
+ *
+ * @param {Object} props - Component props
+ * @param {Object} props.featureCollection - GeoJSON FeatureCollection of parcelles.
+ * @param {number[]|null} props.userLocation - [lat, lon] when geolocation is granted.
+ * @param {number[]} props.fallbackCenter - [lat, lon] used when geolocation is unavailable.
  */
-const FitToParcelles = ({ featureCollection }) => {
+const FitToParcelles = ({ featureCollection, userLocation, fallbackCenter }) => {
   const map = useMap();
   const hasFitted = useRef(false);
 
   useEffect(() => {
     if (hasFitted.current || !featureCollection?.features?.length) return;
 
-    const bounds = L.geoJSON(featureCollection).getBounds();
+    if (userLocation) {
+      hasFitted.current = true;
+      return;
+    }
+
+    const features = selectNearbyFeatures(featureCollection, fallbackCenter);
+    if (!features.length) return;
+
+    const bounds = L.geoJSON({
+      ...featureCollection,
+      features,
+    }).getBounds();
     if (!bounds.isValid()) return;
 
     map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
     hasFitted.current = true;
-  }, [featureCollection, map]);
+  }, [featureCollection, userLocation, fallbackCenter, map]);
 
   return null;
 };
