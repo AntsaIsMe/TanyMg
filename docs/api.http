@@ -254,3 +254,26 @@ Content-Type: application/json
 
 ###
 DELETE {{baseUrl}}/api/user/1
+
+###
+# G. Géocodage - suggestions locales (aucun appel Nominatim)
+# Attend : 200, level / code / display_name / lat / lon
+GET {{baseUrl}}/api/geocode/suggestions?q=ivandr
+
+###
+# G bis. Géocodage - recherche Nominatim restreinte à Madagascar
+# Attend : 200, data + attribution "© OpenStreetMap contributors"
+GET {{baseUrl}}/api/geocode/search?q=Ivandry&limit=3
+
+###
+# G ter. Nom de commune ambigu - attend 400 + candidates
+# (codes MG11103290 et MG11104130)
+GET {{baseUrl}}/api/geocode/search?q=Antananarivo&commune=Fiadanana
+
+###
+# H. Parcelles - filtres administratifs cumulables (code ou nom unique)
+GET {{baseUrl}}/api/parcelle?region=MG11
+
+###
+# H bis. Parcelles - statut, statut juridique, réseau et distance maximale
+GET {{baseUrl}}/api/parcelle?commune=MG11122001&statut=reserve&reseau=electricite&distance_max=200

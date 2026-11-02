@@ -18,8 +18,15 @@ node scripts/init-db.js   # crée la base, le schéma et les données de démons
 npm run dev               # http://localhost:3000
 ```
 
-> `node scripts/init-db.js` est destructif : il recrée le schéma. Les valeurs de démonstration sont
-> `PARC-TEST-001` (parcelle), `1` (environnement), `disponible` (statut), `1` (compte).
+> `node scripts/init-db.js` est destructif : il recrée le schéma. Les données de démonstration
+> sont définies dans `backend/scripts/seed-demo.js` et peuvent être rejouées seules, sans perte de
+> données, avec `npm run seed:demo`.
+>
+> Valeurs utiles : `PARC-TEST-001` (hors Madagascar), `PARC-TEST-002` (Ivandry, `reserve`),
+> `PARC-VONTO-001/002/003` (Vontovorona, 1/10/20 km², `vendu`/`disponible`/`reserve`),
+> environnements `Route principale`, `Réseau électrique`, `Point d'eau`, `Zone inondable`,
+> `Zone d'érosion`, statuts `disponible`/`reserve`/`vendu`, comptes `vendeur.test@tany.mg`,
+> `acheteur.test@tany.mg`, `admin.test@tany.mg`, `geometre.test@tany.mg` (mot de passe `test1234`).
 
 ---
 
@@ -175,6 +182,48 @@ curl -s -X PUT $BASE/api/parcelle/PARC-TEST-001 -H "Content-Type: application/js
 curl -s $BASE/api/statut/inconnu
 # { "error": "statut not found" }
 ```
+
+---
+
+## Géocodage et filtres de parcelles
+
+```bash
+BASE=http://localhost:3000
+
+# Suggestions locales pendant la saisie (aucun appel Nominatim)
+curl -s "$BASE/api/geocode/suggestions?q=ivandr"
+# { "message": "...", "data": [{ "level": "fokontany", "code": "MG11122001006", ... }] }
+
+# Recherche Nominatim, restreinte à Madagascar
+curl -s "$BASE/api/geocode/search?q=Ivandry%20Antananarivo&limit=3"
+# data + attribution "© OpenStreetMap contributors"
+
+# Recherche limitée à une région (code) : viewbox + bounded, puis filtre exact ST_Contains
+curl -s "$BASE/api/geocode/search?q=Antananarivo&region=MG11"
+
+# Nom ambigu : 400 + codes candidats
+curl -s "$BASE/api/geocode/search?q=Antananarivo&commune=Fiadanana"
+# { "error": "« Fiadanana » désigne plusieurs communes...", "candidates": [...] }
+
+# Parcelles d'une région, d'une commune ou d'un fokontany (codes ou noms uniques)
+curl -s "$BASE/api/parcelle?region=MG11"
+curl -s "$BASE/api/parcelle?commune=MG11122001&statut=reserve"
+curl -s "$BASE/api/parcelle?fokontany=Ivandry&statut_juridique=non_titre"
+curl -s "$BASE/api/parcelle?reseau=electricite&distance_max=200"
+
+# Jeu de démonstration Vontovorona : un statut par parcelle, surfaces 1/10/20 km²
+curl -s "$BASE/api/parcelle/PARC-VONTO-001"   # vendu, certificat foncier, 1 km²
+curl -s "$BASE/api/parcelle/PARC-VONTO-002"   # disponible, titre, 10 km²
+curl -s "$BASE/api/parcelle/PARC-VONTO-003"   # reserve, non-titre, 20 km²
+curl -s "$BASE/api/parcelle?statut=vendu"
+curl -s "$BASE/api/parcelle?statut_juridique=certificat_foncier"
+curl -s "$BASE/api/parcelle?fokontany=MG11117312005"        # Antanety II (Vontovorona)
+curl -s "$BASE/api/parcelle?reseau=eau&distance_max=1000"   # point d'eau à moins de 1 km
+```
+
+> Règle : `/api/geocode/suggestions` ne doit jamais appeler Nominatim (son autocomplétion est
+> interdite par la politique d'usage). Seul `/api/geocode/search` l'interroge, avec un débit
+> maximal d'une requête par seconde.
 
 ---
 

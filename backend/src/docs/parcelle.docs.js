@@ -11,13 +11,80 @@
  *     description: |
  *       Renvoie toutes les parcelles avec leur géométrie GeoJSON.
  *       Aucune pagination n'est appliquée : le paramètre `orderBy` ne sert qu'au tri.
+ *
+ *       **Filtres administratifs** : `region`, `commune` et `fokontany` acceptent un
+ *       **code** (`MG11`, `MG11122001`, `MG11122001006`) ou un **nom**. Un nom n'est accepté
+ *       que s'il désigne une seule zone (insensible à la casse et aux accents) ; sinon la
+ *       réponse est une erreur `400` listant les `candidates`. Les filtres sont cumulables
+ *       et se combinent avec le tri.
+ *
+ *       Le test spatial est `ST_Intersects` (et non `ST_Within`) : une parcelle à cheval
+ *       sur deux communes apparaît volontairement dans les résultats des deux communes.
  *     operationId: getAllParcelles
  *     parameters:
  *       - $ref: '#/components/parameters/OrderByParcelle'
  *       - $ref: '#/components/parameters/OrderDir'
+ *       - in: query
+ *         name: region
+ *         required: false
+ *         description: Code de région (`MG11`) ou nom unique (`Analamanga`).
+ *         schema:
+ *           type: string
+ *           example: MG11
+ *       - in: query
+ *         name: commune
+ *         required: false
+ *         description: |
+ *           Code de commune (`MG11122001`) ou nom unique. Doit appartenir à `region`
+ *           quand les deux paramètres sont fournis.
+ *         schema:
+ *           type: string
+ *           example: MG11122001
+ *       - in: query
+ *         name: fokontany
+ *         required: false
+ *         description: |
+ *           Code de fokontany (`MG11122001006`) ou nom unique. Doit appartenir à
+ *           `commune`/`region` quand ces paramètres sont fournis.
+ *         schema:
+ *           type: string
+ *           example: MG11122001006
+ *       - in: query
+ *         name: statut
+ *         required: false
+ *         description: Code de commercialisation existant (`statut.code_statut`).
+ *         schema:
+ *           type: string
+ *           example: disponible
+ *       - in: query
+ *         name: statut_juridique
+ *         required: false
+ *         description: Statut juridique de la parcelle.
+ *         schema:
+ *           type: string
+ *           enum: [titre, certificat_foncier, non_titre]
+ *       - in: query
+ *         name: reseau
+ *         required: false
+ *         description: |
+ *           Type de réseau présent à proximité de la parcelle (via `fournir` et
+ *           `environnement`). Les risques (`inondation`, `erosion`) ne sont pas des réseaux.
+ *         schema:
+ *           type: string
+ *           enum: [route, eau, electricite]
+ *       - in: query
+ *         name: distance_max
+ *         required: false
+ *         description: |
+ *           Distance maximale, en mètres, entre la parcelle et l'environnement
+ *           (`fournir.distance_fournir`). Sans `reseau`, s'applique à tout environnement.
+ *         schema:
+ *           type: number
+ *           minimum: 0
+ *           example: 200
  *     responses:
  *       '200':
- *         description: Liste récupérée.
+ *         description: Liste filtrée et triée.
  *         content:
  *           application/json:
  *             schema:
@@ -49,6 +116,27 @@
  *                           - [156.819235488426358, -46.797592509282531]
  *                           - [156.819790523028189, -46.798173082800361]
  *                           - [156.819053051956644, -46.798503926446053]
+ *       '400':
+ *         description: |
+ *           Nom de région/commune/fokontany inconnu ou ambigu, code de `statut`
+ *           inexistant, `statut_juridique` ou `reseau` hors énumération, ou
+ *           `distance_max` non numérique. Pour un nom ambigu, `candidates` liste les
+ *           codes possibles à réutiliser dans la requête.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/GeocodeError'
+ *             examples:
+ *               nomAmbigu:
+ *                 summary: Nom de commune ambigu
+ *                 value:
+ *                   error: « Fiadanana » désigne plusieurs communes, précisez un code.
+ *                   param: commune
+ *                   candidates:
+ *                     - code: MG11103290
+ *                       name: Fiadanana
+ *                     - code: MG11104130
+ *                       name: Fiadanana
  *       '500':
  *         $ref: '#/components/responses/InternalError'
  *

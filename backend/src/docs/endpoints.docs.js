@@ -4,17 +4,6 @@
 
 /**
  * @openapi
- * /api/test-debug:
- *   get:
- *     tags: [Debug]
- *     summary: Test de lecture
- *     responses:
- *       '200':
- *         description: OK
- */
-
-/**
- * @openapi
  * tags:
  *   - Parcelle
  *   - Environnement

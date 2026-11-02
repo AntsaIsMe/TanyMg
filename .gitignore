@@ -1,2 +1,6 @@
 AGENTS.md
 .opencode/*
+
+# Raw OCHA boundary dataset (200+ MB): only the filtered extract is versioned
+db/mdg_admin_boundaries.geojson/
+db/mdg_admin_boundaries.geojson.zip

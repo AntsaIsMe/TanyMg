@@ -4,9 +4,10 @@
 import pg from "pg";
 import fs from "fs";
 import path from "path";
-import bcrypt from "bcrypt";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
+import { seedAdmin } from "./seed-admin.js";
+import { seedDemo } from "./seed-demo.js";
 
 const { Client } = pg;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -46,91 +47,8 @@ async function initSchemaAndData() {
     const schemaSql = fs.readFileSync(schemaPath, "utf8");
     await client.query(schemaSql);
 
-    const passwordHash = await bcrypt.hash("test1234", 10);
-    await client.query(
-      `INSERT INTO compte (nom_compte, email_compte, password_compte, role_compte)
-       VALUES ($1, $2, $3, $4)
-       ON CONFLICT (email_compte) DO NOTHING`,
-      ["Vendeur Test", "vendeur.test@tany.mg", passwordHash, "vendeur"]
-    );
-
-    let compteRes = await client.query("SELECT numero_compte FROM compte WHERE email_compte = $1", ["vendeur.test@tany.mg"]);
-    if (compteRes.rowCount === 0) {
-      compteRes = await client.query("SELECT numero_compte FROM compte ORDER BY numero_compte ASC LIMIT 1");
-    }
-    if (compteRes.rowCount === 0) {
-      throw new Error("no compte available for test data");
-    }
-    const numeroCompte = compteRes.rows[0].numero_compte;
-
-    await client.query(
-      `INSERT INTO environnement (nom_environnement, categorie_environnement, type_environnement, niveau_environnement)
-       VALUES ($1, $2, $3, $4)
-       ON CONFLICT (nom_environnement) DO NOTHING`,
-      ["Route principale", "reseau", "route", "faible"]
-    );
-
-    let envRes = await client.query("SELECT numero_environnement FROM environnement WHERE nom_environnement = $1", ["Route principale"]);
-    if (envRes.rowCount === 0) {
-      envRes = await client.query("SELECT numero_environnement FROM environnement ORDER BY numero_environnement ASC LIMIT 1");
-    }
-    if (envRes.rowCount === 0) {
-      throw new Error("no environnement available for test data");
-    }
-    const numeroEnvironnement = envRes.rows[0].numero_environnement;
-
-    const geoJson = {
-      type: "MultiPolygon",
-      coordinates: [
-        [
-          [
-            [156.819053051956644, -46.798503926446053],
-            [156.818426517139102, -46.798284451350135],
-            [156.818099515685077, -46.797521191583741],
-            [156.819235488426358, -46.797592509282531],
-            [156.819790523028189, -46.798173082800361],
-            [156.819053051956644, -46.798503926446053]
-          ]
-        ]
-      ]
-    };
-
-    await client.query(
-      `INSERT INTO parcelle (
-         numero_parcelle, geom_parcelle, superficie_declaree_parcelle, prix_parcelle,
-         statut_juridique_parcelle, reference_titre_parcelle, methode_leve_parcelle,
-         precision_cm_parcelle, date_leve_parcelle, litige_parcelle, score_securite_parcelle,
-         code_statut, numero_compte
-       ) VALUES (
-         $1, ST_SetSRID(ST_GeomFromGeoJSON($2), 4326), $3, $4,
-         $5, $6, $7,
-         $8, $9, $10, $11,
-         $12, $13
-       )
-       ON CONFLICT (numero_parcelle) DO NOTHING`,
-      [
-        "PARC-TEST-001",
-        JSON.stringify(geoJson),
-        1500.00,
-        25000000.00,
-        "titre",
-        "TIT-001",
-        "gnss",
-        5,
-        "2026-01-01",
-        false,
-        85,
-        "disponible",
-        numeroCompte
-      ]
-    );
-
-    await client.query(
-      `INSERT INTO fournir (numero_parcelle, numero_environnement, distance_fournir)
-       VALUES ($1, $2, $3)
-       ON CONFLICT (numero_parcelle, numero_environnement) DO NOTHING`,
-      ["PARC-TEST-001", numeroEnvironnement, 15.50]
-    );
+    await seedAdmin(client);
+    await seedDemo(client);
 
     await client.query("COMMIT");
     console.log("done");

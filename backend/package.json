@@ -7,6 +7,9 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "smoke": "node scripts/smoke-test.js",
+    "seed:admin": "node scripts/seed-admin.js",
+    "seed:demo": "node scripts/seed-demo.js",
+    "build:admin": "node scripts/build-admin-dataset.js",
     "nb": "nodibranch",
     "nodibranch": "nodibranch"
   },
