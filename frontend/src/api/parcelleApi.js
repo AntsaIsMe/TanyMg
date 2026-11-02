@@ -16,3 +16,6 @@ const buildQuery = (filters = {}) => {
 
 export const getParcelles = (signal, filters) =>
   requestData(`/api/parcelle${buildQuery(filters)}`, { signal });
+
+export const getParcelleById = (id, signal) =>
+  requestData(`/api/parcelle/${id}`, { signal });
