@@ -178,6 +178,39 @@ curl -s $BASE/api/statut/inconnu
 
 ---
 
+## Géocodage et filtres de parcelles
+
+```bash
+BASE=http://localhost:3000
+
+# Suggestions locales pendant la saisie (aucun appel Nominatim)
+curl -s "$BASE/api/geocode/suggestions?q=ivandr"
+# { "message": "...", "data": [{ "level": "fokontany", "code": "MG11122001006", ... }] }
+
+# Recherche Nominatim, restreinte à Madagascar
+curl -s "$BASE/api/geocode/search?q=Ivandry%20Antananarivo&limit=3"
+# data + attribution "© OpenStreetMap contributors"
+
+# Recherche limitée à une région (code) : viewbox + bounded, puis filtre exact ST_Contains
+curl -s "$BASE/api/geocode/search?q=Antananarivo&region=MG11"
+
+# Nom ambigu : 400 + codes candidats
+curl -s "$BASE/api/geocode/search?q=Antananarivo&commune=Fiadanana"
+# { "error": "« Fiadanana » désigne plusieurs communes...", "candidates": [...] }
+
+# Parcelles d'une région, d'une commune ou d'un fokontany (codes ou noms uniques)
+curl -s "$BASE/api/parcelle?region=MG11"
+curl -s "$BASE/api/parcelle?commune=MG11122001&statut=reserve"
+curl -s "$BASE/api/parcelle?fokontany=Ivandry&statut_juridique=non_titre"
+curl -s "$BASE/api/parcelle?reseau=electricite&distance_max=200"
+```
+
+> Règle : `/api/geocode/suggestions` ne doit jamais appeler Nominatim (son autocomplétion est
+> interdite par la politique d'usage). Seul `/api/geocode/search` l'interroge, avec un débit
+> maximal d'une requête par seconde.
+
+---
+
 ## Vérification globale en une commande
 
 ```bash

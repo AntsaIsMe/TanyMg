@@ -8,7 +8,8 @@
 ## Backend
 - Entry: `backend/src/index.js` (ESM). Loads `.env`, CORS, morgan, JSON, auto-mounts routes, listens on `PORT` (defaults to 3000).
 - DB: `backend/src/config/db.js` uses a `pg` (node-postgres) `Pool` against PostgreSQL/PostGIS. Env: see `backend/.env` (`PORT`, `DB_HOST`, `DB_PORT` default 5432, `DB_USER`, `DB_PASSWORD`, `DB_NAME=tany_mg`, `DB_SSL=true` to enable TLS, `ROUTE=`). Queries use `$1`-style placeholders with `pool.query`/`pool.connect`.
-- DB init/seed: `backend/scripts/init-db.js` creates the database if missing, applies `db/schema.sql`, then seeds a test account (password `test1234`, hashed with `bcrypt`), one environnement, one parcelle and one fournir row. It is destructive for existing data.
+- DB init/seed: `backend/scripts/init-db.js` creates the database if missing, applies `db/schema.sql`, imports the administrative boundaries via `db/admin_schema.sql` + `seedAdmin()`, then seeds a test account (password `test1234`, hashed with `bcrypt`), two environnements, two parcelles (`PARC-TEST-001` outside Madagascar, `PARC-TEST-002` in Ivandry/Analamanga) and their `fournir` rows. It is destructive for existing data.
+- Admin boundaries can be reloaded alone (idempotent) with `npm run seed:admin`; the versioned extract is `db/admin/analamanga-itasy.geojson.gz` (Analamanga `MG11` + Itasy `MG13`), rebuilt with `npm run build:admin` from the gitignored `db/mdg_admin_boundaries.geojson/`.
 - Routes/controllers: `backend/src/routes/*Routes.js` map to `backend/src/controllers/*Controller.js` (REST: GET/POST/PUT/DELETE). Parcelle controller expects/returns GeoJSON (uses `ST_AsGeoJSON`, `ST_GeomFromGeoJSON`, SRID 4326), supports `orderBy`/`orderDir` on allowed columns, auto-sets `superficie_calculee_parcelle` via trigger in schema.
 - Uploads dir: `backend/uploads/` exists.
 
@@ -24,6 +25,8 @@
 - Backend and schema both target PostgreSQL + PostGIS; keep new queries in `$n` placeholder syntax, not MySQL `?`.
 - Backend route auto-discovery only loads files ending with `Routes.js`.
 - Parcelle geometry must be MultiPolygon (GeoJSON) when creating/updating.
+- `unaccent()` is STABLE: index expressions need the `IMMUTABLE` wrapper `f_unaccent` (in `db/admin_schema.sql`), which must reference `public.unaccent('public.unaccent'::regdictionary, $1)`.
+- `pg` parses multi-statement query strings before executing them: apply SQL files statement by statement (`backend/scripts/lib/sql.js`) when they mix `CREATE EXTENSION` and `gin_trgm_ops`/dictionary usage.
 - `backend/package.json` declares `bcrypt` for the DB init script; do not remove it when pruning dependencies.
 
 #Rules and skills

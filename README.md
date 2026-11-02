@@ -6,7 +6,8 @@ et comptes utilisateurs. Monorepo React + Node/Express + PostgreSQL/PostGIS.
 ```
 frontend/   React 19 + Vite + Tailwind v4 (carte Leaflet)
 backend/    API Express (ESM), routes auto-chargées depuis src/routes/*Routes.js
-db/         schema.sql (PostgreSQL + PostGIS)
+db/         schema.sql, admin_schema.sql (PostgreSQL + PostGIS)
+db/admin/   extrait versionné des limites administratives (Analamanga, Itasy)
 docs/       api.http, curl.md
 mock/       jeux de données
 ```
@@ -38,10 +39,18 @@ npm install
 | `DB_PORT` | `5432` | port PostgreSQL |
 | `DB_USER` / `DB_PASSWORD` | `postgres` / — | identifiants |
 | `DB_NAME` | `tany_mg` | base utilisée |
-| `DB_SSL` | — | `true` pour activer TLS |
-| `PUBLIC_API_URL` | — | URL publique de l'API (logs de démarrage, `servers[]` de Swagger UI), ex. `https://api.tany.mg` ; sinon URL relative à la page |
+| `DB_SSL` | – | `true` pour activer TLS |
+| `PUBLIC_API_URL` | – | URL publique de l'API (logs de démarrage, `servers[]` de Swagger UI), ex. `https://api.tany.mg` ; sinon URL relative à la page |
+| `NOMINATIM_BASE_URL` | `https://nominatim.openstreetmap.org` | instance Nominatim interrogée par `/api/geocode/search` |
+| `NOMINATIM_USER_AGENT` | `TanyMG/1.0 (…)` | `User-Agent` descriptif exigé par Nominatim |
+| `NOMINATIM_EMAIL` | – | contact transmis à Nominatim (facultatif) |
+| `NOMINATIM_MIN_INTERVAL_MS` | `1000` | débit maximal vers Nominatim (1 req/s) |
+| `NOMINATIM_CACHE_TTL_MS` | `300000` | durée de vie du cache mémoire |
+| `NOMINATIM_MAX_QUEUE_WAIT_MS` | `3000` | au-delà, réponse `429` + `Retry-After` |
+| `NOMINATIM_TIMEOUT_MS` | `8000` | délai maximal d'un appel HTTP |
 
-`backend/.env` n'est pas versionné : créez-le à partir des valeurs ci-dessus.
+`backend/.env` n'est pas versionné : copiez [`backend/.env.example`](backend/.env.example)
+vers `backend/.env` puis adaptez les valeurs.
 
 ### Base de données
 
@@ -50,17 +59,31 @@ cd backend
 node scripts/init-db.js
 ```
 
-Le script crée la base si elle manque, applique `db/schema.sql` puis insère un jeu de démonstration.
+Le script crée la base si elle manque, applique `db/schema.sql`, importe les limites
+administratives (`db/admin_schema.sql`) puis insère un jeu de démonstration.
 **Il est destructif** : il recrée les tables et perd les données existantes.
+
+Les limites administratives (régions d'Analamanga `MG11` et d'Itasy `MG13`, leurs 190 communes
+et 2 216 fokontany) peuvent être (re)chargées seules, sans détruire les données :
+
+```bash
+cd backend
+npm run seed:admin    # idempotent : met à jour les géométries existantes
+```
+
+Le jeu de données versionné est `db/admin/analamanga-itasy.geojson.gz` (~3,5 Mo), extrait
+des fichiers OCHA/HDX. Le dossier brut `db/mdg_admin_boundaries.geojson/` n'est pas versionné ;
+pour reconstruire l'extrait : `npm run build:admin` (voir `backend/scripts/build-admin-dataset.js`).
 
 Données de démonstration disponibles pour les tests :
 
 | Ressource | Valeur |
 |---|---|
-| Parcelle | `PARC-TEST-001` |
-| Environnement | `1` (Route principale) |
+| Parcelle | `PARC-TEST-001` (hors Madagascar), `PARC-TEST-002` (Ivandry, Analamanga, statut `reserve`) |
+| Environnement | `1` (Route principale), `2` (Réseau électrique) |
 | Statut | `disponible`, `reserve`, `vendu` |
 | Compte | `1` — `vendeur.test@tany.mg` / `test1234` |
+| Zones | région `MG11`, commune `MG11122001`, fokontany `MG11122001006` (Ivandry) |
 
 ### Lancement
 
@@ -94,10 +117,33 @@ Les chemins sont préfixés par `/api/<ressource>` (montage automatique depuis l
 | `/api/statut` | idem | clé `code_statut`, couleur `#RRGGBB` |
 | `/api/fournir` | idem, clé composite | `/api/fournir/{numero_parcelle}/{numero_environnement}` |
 | `/api/user` | idem | **stub** : aucune persistance (voir Limites) |
+| `/api/geocode` | `GET /search`, `GET /suggestions` | `/search` interroge Nominatim ; `/suggestions` reste local (PostGIS) |
 
 Sur les listes de `parcelle`, `environnement` et `statut`, deux paramètres de tri sont acceptés :
 `?orderBy=<colonne>&orderDir=asc|desc`. Une colonne non autorisée est ignorée silencieusement.
 Il n'y a **pas de pagination**.
+
+`/api/parcelle` accepte en plus des filtres cumulables : `region`, `commune`, `fokontany`,
+`statut`, `statut_juridique`, `reseau` et `distance_max` (mètres). Les zones administratives
+acceptent un **code** (`MG11`, `MG11122001`, `MG11122001006`) ou un **nom** ; un nom n'est
+accepté que s'il désigne une seule zone, sinon la réponse est un `400` listant les `candidates`.
+Le test spatial est `ST_Intersects` : une parcelle à cheval sur deux communes apparaît
+volontairement dans les résultats des deux communes.
+
+### Géocodage et suggestions
+
+- `/api/geocode/search` interroge Nominatim, restreint à Madagascar (`countrycodes=mg`).
+  Avec `region` et/ou `commune`, la bbox de la zone est envoyée en `viewbox` + `bounded=1`,
+  les résultats sont sur-échantillonnés (2×`limit`) puis filtrés par un test PostGIS exact
+  (`ST_Contains`) avant d'être tronqués. La réponse contient
+  `attribution: "© OpenStreetMap contributors"`.
+- `/api/geocode/suggestions` sert l'autocomplétion **uniquement** depuis PostGIS
+  (`unaccent` + `pg_trgm` sur les régions, communes et fokontany seedés).
+  **Règle** : l'instance publique de Nominatim interdit l'autocomplétion, cet endpoint ne doit
+  jamais l'appeler.
+- Côté serveur, les appels Nominatim sont protégés par un `User-Agent` descriptif, un cache
+  mémoire, un débit maximal d'une requête par seconde, une déduplication des requêtes
+  identiques en vol et un `429` + `Retry-After` lorsque la file d'attente dépasse ~3 s.
 
 ### Coloration des parcelles sur la carte
 
@@ -135,7 +181,9 @@ Quatre moyens, détaillés dans [`docs/curl.md`](docs/curl.md) :
   codées en dur (`data: "res here"`), sans accès à la table `compte`. Ces routes sont marquées
   `x-stub: true` dans la documentation.
 - Les violations de contraintes (doublon, clé étrangère) remontent en `500` : aucun `409`/`422` n'est géré.
-- Pas de pagination ni de filtre sur les listes, seulement le tri `orderBy`/`orderDir`.
+- Pas de pagination ; les listes acceptent seulement le tri et, pour `/api/parcelle`, les filtres documentés ci-dessus.
+- Les suggestions et les filtres administratifs ne couvrent que les régions seedées
+  (Analamanga `MG11`, Itasy `MG13`) : une zone hors de ces deux régions renvoie `400`.
 - Le montage des routes dans `backend/src/index.js` est asynchrone (`forEach` + `async`) : après le
   démarrage, les tout premiers appels peuvent recevoir un `404` pendant quelques millisecondes.
   `npm run smoke` attend que le serveur réponde avant de commencer.
