@@ -3,7 +3,7 @@ import { formatPrice, formatSurface } from '../../utils/formatters';
 
 /**
  * Presentational component to display detailed information of a parcel.
- * Organized as a carousel of data blocks.
+ * Optimized for a seamless look on the page background.
  *
  * @param {Object} props
  * @param {Object} props.parcelle - The parcel data object from the restructured API.
@@ -43,16 +43,16 @@ const ParcelleDetailView = ({ parcelle }) => {
       content: (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-3 rounded-lg bg-secondary border border-gray-100">
+            <div className="p-3 rounded-lg bg-secondary">
               <span className="text-[10px] text-gray-500 font-bold block mb-1">Surface</span>
-              <span className="text-lg font-bold text-gray-900">{formatSurface(parcelle.mainData?.surface)}</span>
+              <span className="text-sm font-bold text-gray-900">{formatSurface(parcelle.mainData?.surface)}</span>
             </div>
-            <div className="p-3 rounded-lg bg-secondary border border-gray-100">
+            <div className="p-3 rounded-lg bg-secondary">
               <span className="text-[10px] text-gray-500 font-bold block mb-1">Prix</span>
-              <span className="text-lg font-bold text-primary">{formatPrice(parcelle.mainData?.price)}</span>
+              <span className="text-sm font-bold text-primary">{formatPrice(parcelle.mainData?.price)}</span>
             </div>
           </div>
-          <div className="flex justify-between items-center p-3 rounded-lg bg-gray-50 border border-gray-100">
+          <div className="flex justify-between items-center p-3 rounded-lg bg-gray-50">
             <span className="text-xs text-gray-500 font-medium">Statut de vente</span>
             <span className="text-sm font-bold text-gray-900">{parcelle.mainData?.status || '—'}</span>
           </div>
@@ -95,7 +95,7 @@ const ParcelleDetailView = ({ parcelle }) => {
               <circle className="text-gray-200" strokeWidth="8" stroke="currentColor" fill="transparent" r="40" cx="48" cy="48" />
               <circle className="text-primary" strokeWidth="8" strokeDasharray={251.2} strokeDashoffset={251.2 * (1 - (parcelle.securityScore?.value || 0) / 100)} strokeLinecap="round" stroke="currentColor" fill="transparent" r="40" cx="48" cy="48" />
             </svg>
-            <span className="absolute text-2xl font-bold text-gray-900">{parcelle.securityScore?.value || 0}/100</span>
+            <span className="absolute text-xl font-bold text-gray-900">{parcelle.securityScore?.value || 0}/100</span>
           </div>
           <div className="grid grid-cols-2 gap-2 text-left text-xs">
             <div className="flex items-center gap-2">
@@ -124,7 +124,7 @@ const ParcelleDetailView = ({ parcelle }) => {
         <div className="flex flex-wrap gap-2">
           {parcelle.networks && parcelle.networks.length > 0 ? (
             parcelle.networks.map((net, idx) => (
-              <div key={idx} className="flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-200 rounded-md text-xs shadow-sm">
+              <div key={idx} className="flex items-center gap-2 px-3 py-1.5 bg-white rounded-md text-xs shadow-sm border border-gray-100">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
                 <span className="font-semibold text-gray-700">{net.type}</span>
                 <span className="text-gray-400">{net.distance ? `à ${net.distance}m` : 'disponible'}</span>
@@ -142,7 +142,7 @@ const ParcelleDetailView = ({ parcelle }) => {
         <div className="space-y-2">
           {parcelle.equipment && parcelle.equipment.length > 0 ? (
             parcelle.equipment.map((eq, idx) => (
-              <div key={idx} className="flex justify-between items-center p-2 bg-gray-50 rounded border border-gray-100">
+              <div key={idx} className="flex justify-between items-center p-2 bg-gray-50 rounded">
                 <span className="text-xs text-gray-700">{eq.type}</span>
                 <span className="text-xs text-gray-500">{eq.distance}m</span>
               </div>
@@ -194,7 +194,7 @@ const ParcelleDetailView = ({ parcelle }) => {
           </div>
           <div className="flex justify-between items-center pt-3 border-t border-gray-200">
             <span className="text-sm font-bold text-gray-900">Total estimé</span>
-            <span className="text-lg font-extrabold text-primary">{formatPrice(parcelle.estimatedCosts?.total)}</span>
+            <span className="text-base font-extrabold text-primary">{formatPrice(parcelle.estimatedCosts?.total)}</span>
           </div>
         </div>
       ),
@@ -218,13 +218,13 @@ const ParcelleDetailView = ({ parcelle }) => {
   ];
 
   return (
-    <div className="parcelle-detail-view max-w-md mx-auto bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+    <div className="parcelle-detail-view max-w-md mx-auto">
       {/* Header */}
-      <div className="bg-primary p-6 text-white">
+      <div className="bg-primary p-6 text-white rounded-t-2xl">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold tracking-tight">
             Parcelle {parcelle.numero_parcelle}
-          </h1>
+          }</h1>
           <div className="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full border border-white/20">
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: parcelle.couleur_statut }}></span>
             <span className="text-[10px] font-bold uppercase">{parcelle.libelle_statut}</span>
