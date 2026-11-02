@@ -2,7 +2,7 @@ import OSMMap from '../components/map/OSMMap';
 
 const TerrainPage = () => {
   return (
-    <div className="h-screen w-full overflow-hidden">
+    <div className="h-full w-full relative overflow-hidden">
       <OSMMap />
     </div>
   );
