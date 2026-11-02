@@ -315,6 +315,33 @@ const geocodePlace = {
   },
 };
 
+const geocodeSuggestion = {
+  type: "object",
+  description:
+    "Suggestion issue des zones administratives seedées (aucun appel Nominatim). `display_name` contient la hiérarchie lisible, utilisée telle quelle dans la liste déroulante.",
+  required: ["level", "code", "name", "display_name", "lat", "lon"],
+  properties: {
+    level: {
+      type: "string",
+      enum: ["region", "commune", "fokontany"],
+      example: "fokontany",
+    },
+    code: {
+      type: "string",
+      description: "Code administratif de référence (à réutiliser comme filtre).",
+      example: "MG11122001006",
+    },
+    name: { type: "string", example: "Ivandry" },
+    display_name: {
+      type: "string",
+      description: "Nom et hiérarchie (fokontany, commune, région).",
+      example: "Ivandry, 5e Arrondissement, Analamanga",
+    },
+    lat: { type: "number", example: -18.876 },
+    lon: { type: "number", example: 47.525 },
+  },
+};
+
 const geocodeError = {
   type: "object",
   required: ["error"],
@@ -371,6 +398,7 @@ export const components = {
     Fournir: fournir,
     Compte: compte,
     GeocodePlace: geocodePlace,
+    GeocodeSuggestion: geocodeSuggestion,
     GeocodeError: geocodeError,
     GeocodeSearchEnvelope: {
       type: "object",
@@ -385,6 +413,7 @@ export const components = {
         },
       },
     },
+    GeocodeSuggestionEnvelope: envelope(ref("GeocodeSuggestion"), true),
 
     ParcelleCreate: {
       type: "object",

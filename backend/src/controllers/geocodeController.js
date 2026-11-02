@@ -12,10 +12,12 @@ import {
   searchNominatim,
 } from "../services/nominatimClient.js";
 import { AdminAreaError, filterPointsInsideArea, resolveCommune, resolveRegion } from "../services/adminAreaResolver.js";
+import { findPlaceSuggestions } from "../services/placeSuggestions.js";
 
 const DEFAULT_LIMIT = 5;
 const MAX_LIMIT = 20;
 const MAX_QUERY_LENGTH = 200;
+const MIN_SUGGESTION_LENGTH = 2;
 // Nominatim is over-fetched so that the exact PostGIS filter can still return
 // `limit` results after discarding points outside the requested admin areas.
 const MAX_UPSTREAM_LIMIT = 40;
@@ -122,6 +124,34 @@ export const search = async (req, res) => {
       message: "geocode results fetched successfully",
       data,
       attribution: ATTRIBUTION,
+    });
+  } catch (error) {
+    return sendGeocodeError(res, error);
+  }
+};
+
+/**
+ * Local suggestions: never calls Nominatim (autocompletion is forbidden by its
+ * usage policy). The search runs on the seeded administrative areas only.
+ */
+export const suggestions = async (req, res) => {
+  const query = parseQuery(req.query.q, "q");
+  if (query.error) return res.status(400).json({ error: query.error });
+  if (!query.value) return res.status(400).json({ error: "q is required" });
+  if (query.value.length < MIN_SUGGESTION_LENGTH) {
+    return res.status(400).json({
+      error: `q must be at least ${MIN_SUGGESTION_LENGTH} characters`,
+    });
+  }
+
+  const limit = parseLimit(req.query.limit);
+  if (limit.error) return res.status(400).json({ error: limit.error });
+
+  try {
+    const data = await findPlaceSuggestions(query.value, limit.limit);
+    return res.status(200).json({
+      message: "geocode suggestions fetched successfully",
+      data,
     });
   } catch (error) {
     return sendGeocodeError(res, error);

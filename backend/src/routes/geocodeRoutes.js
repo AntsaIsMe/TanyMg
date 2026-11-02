@@ -9,5 +9,6 @@ import * as geocodeController from "../controllers/geocodeController.js";
 
 const router = Router();
 router.get("/search", geocodeController.search);
+router.get("/suggestions", geocodeController.suggestions);
 
 export default router;

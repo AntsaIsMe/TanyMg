@@ -126,3 +126,65 @@
  *       '500':
  *         $ref: '#/components/responses/InternalError'
  */
+
+/**
+ * @openapi
+ * /api/geocode/suggestions:
+ *   get:
+ *     tags: [Géocodage]
+ *     summary: Suggestions locales pendant la saisie
+ *     description: |
+ *       Autocomplétion **entièrement locale** : cet endpoint ne contacte jamais Nominatim,
+ *       dont la politique d'usage interdit l'autocomplétion.
+ *
+ *       La recherche porte sur les régions, communes et fokontany seedés par
+ *       `npm run seed:admin`, avec `unaccent` (casse et accents ignorés) et `pg_trgm`
+ *       (similarité trigram, complétée par une recherche de préfixe). Les résultats sont
+ *       classés par pertinence, puis tronqués à `limit`.
+ *
+ *       Utiliser `/api/geocode/search` pour la recherche soumise par l'utilisateur.
+ *     operationId: getPlaceSuggestions
+ *     parameters:
+ *       - in: query
+ *         name: q
+ *         required: true
+ *         description: Début ou fragment d'un nom de lieu (2 caractères minimum).
+ *         schema:
+ *           type: string
+ *           minLength: 2
+ *           maxLength: 200
+ *           example: ivandr
+ *       - in: query
+ *         name: limit
+ *         required: false
+ *         description: Nombre de suggestions renvoyées (plafonné à 20).
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 20
+ *           default: 5
+ *     responses:
+ *       '200':
+ *         description: Suggestions classées par pertinence.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/GeocodeSuggestionEnvelope'
+ *             example:
+ *               message: geocode suggestions fetched successfully
+ *               data:
+ *                 - level: fokontany
+ *                   code: MG11122001006
+ *                   name: Ivandry
+ *                   display_name: Ivandry, 5e Arrondissement, Analamanga
+ *                   lat: -18.876
+ *                   lon: 47.525
+ *       '400':
+ *         description: Paramètre `q` manquant ou trop court, ou `limit` invalide.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/GeocodeError'
+ *       '500':
+ *         $ref: '#/components/responses/InternalError'
+ */
