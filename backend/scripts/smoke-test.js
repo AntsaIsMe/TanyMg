@@ -140,9 +140,29 @@ function validateSpec(spec) {
     assert(resolveRef(spec, ref), `$ref non résolu : ${ref}`);
   }
 
-  for (const route of ["/api/parcelle", "/api/environnement", "/api/statut", "/api/fournir", "/api/user"]) {
+  for (const route of [
+    "/api/parcelle",
+    "/api/environnement",
+    "/api/statut",
+    "/api/fournir",
+    "/api/user",
+    "/api/geocode/search",
+    "/api/geocode/suggestions",
+  ]) {
     assert(spec.paths[route], `route ${route} absente de la spec`);
   }
+
+  const search = spec.paths["/api/geocode/search"]?.get;
+  assert(search, "GET /api/geocode/search absent de la spec");
+  assert(search.responses["400"], "réponse 400 non documentée pour /api/geocode/search");
+  assert(search.responses["429"], "réponse 429 non documentée pour /api/geocode/search");
+  assert(search.responses["502"], "réponse 502 non documentée pour /api/geocode/search");
+  const searchEnvelope = spec.components.schemas.GeocodeSearchEnvelope;
+  assert(searchEnvelope?.properties?.attribution, "attribution absente de GeocodeSearchEnvelope");
+  assert(
+    spec.components.schemas.GeocodeSuggestion,
+    "schéma GeocodeSuggestion absent de la spec"
+  );
 
   return `${paths.length} chemins, ${operations} opérations, ${refs.size} $ref résolus`;
 }
@@ -199,6 +219,70 @@ async function main() {
     const res = await call("GET", "/api/parcelle?orderBy=prix_parcelle&orderDir=desc");
     expectStatus(res, 200, "/api/parcelle?orderBy=prix_parcelle&orderDir=desc");
     return "tri accepté";
+  });
+
+  // Geocoding: the local suggestions must work without Nominatim, while the
+  // validation paths below never reach the upstream service.
+  await check("GET /api/geocode/suggestions?q=ivandr (local, sans Nominatim)", async () => {
+    const res = await call("GET", "/api/geocode/suggestions?q=ivandr");
+    expectStatus(res, 200, "/api/geocode/suggestions?q=ivandr");
+    assert(Array.isArray(res.body.data), "tableau data attendu");
+    assert(res.body.data.length > 0, "aucune suggestion (seed admin manquant ?)");
+    const [item] = res.body.data;
+    assert(typeof item.display_name === "string", "display_name attendu");
+    assert(Number.isFinite(item.lat) && Number.isFinite(item.lon), "lat/lon attendus");
+    return `${res.body.data.length} suggestion(s)`;
+  });
+
+  await check("GET /api/geocode/suggestions?q=a (400)", async () => {
+    const res = await call("GET", "/api/geocode/suggestions?q=a");
+    expectStatus(res, 400, "/api/geocode/suggestions?q=a");
+    return res.body.error;
+  });
+
+  await check("GET /api/geocode/search sans q (400, sans appel réseau)", async () => {
+    const res = await call("GET", "/api/geocode/search");
+    expectStatus(res, 400, "/api/geocode/search");
+    return res.body.error;
+  });
+
+  await check("GET /api/geocode/search?q=tana&region=Narnia (400)", async () => {
+    const res = await call("GET", "/api/geocode/search?q=tana&region=Narnia");
+    expectStatus(res, 400, "/api/geocode/search?region=Narnia");
+    return res.body.error;
+  });
+
+  await check("GET /api/parcelle?region=MG11 (filtre administratif)", async () => {
+    const res = await call("GET", "/api/parcelle?region=MG11");
+    expectStatus(res, 200, "/api/parcelle?region=MG11");
+    assert(Array.isArray(res.body.data), "tableau data attendu");
+    return `${res.body.data.length} parcelle(s)`;
+  });
+
+  await check("GET /api/parcelle?commune=Fiadanana (400 + codes candidats)", async () => {
+    const res = await call("GET", "/api/parcelle?commune=Fiadanana");
+    expectStatus(res, 400, "/api/parcelle?commune=Fiadanana");
+    assert(
+      Array.isArray(res.body.candidates) && res.body.candidates.length > 1,
+      "candidates attendus pour un nom ambigu"
+    );
+    return res.body.candidates.map((candidate) => candidate.code).join(", ");
+  });
+
+  await check("GET /api/parcelle?statut=reserve&reseau=electricite&distance_max=200", async () => {
+    const res = await call(
+      "GET",
+      "/api/parcelle?statut=reserve&reseau=electricite&distance_max=200"
+    );
+    expectStatus(res, 200, "/api/parcelle?statut/reseau/distance_max");
+    assert(Array.isArray(res.body.data), "tableau data attendu");
+    return `${res.body.data.length} parcelle(s)`;
+  });
+
+  await check("GET /api/parcelle?statut_juridique=inconnu (400)", async () => {
+    const res = await call("GET", "/api/parcelle?statut_juridique=inconnu");
+    expectStatus(res, 400, "/api/parcelle?statut_juridique=inconnu");
+    return res.body.error;
   });
 
   const statutOk = await check("POST /api/statut", async () => {
