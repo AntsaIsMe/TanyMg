@@ -123,6 +123,7 @@ Les chemins sont préfixés par `/api/<ressource>` (montage automatique depuis l
 | Ressource | Méthodes | Particularités |
 |---|---|---|
 | `/api/parcelle` | `GET`, `POST`, `GET /:id`, `PUT /:id`, `DELETE /:id` | géométrie GeoJSON `MultiPolygon` (SRID 4326), surface calculée par trigger |
+| `/api/parcelle/list` | `GET` | liste paginée sans géométrie : région, commune, fokontany et statut joints |
 | `/api/environnement` | idem | `nom_environnement` unique, énumérations `categorie`/`type`/`niveau` |
 | `/api/statut` | idem | clé `code_statut`, couleur `#RRGGBB` |
 | `/api/fournir` | idem, clé composite | `/api/fournir/{numero_parcelle}/{numero_environnement}` |
@@ -130,8 +131,11 @@ Les chemins sont préfixés par `/api/<ressource>` (montage automatique depuis l
 | `/api/geocode` | `GET /search`, `GET /suggestions` | `/search` interroge Nominatim ; `/suggestions` reste local (PostGIS) |
 
 Sur les listes de `parcelle`, `environnement` et `statut`, deux paramètres de tri sont acceptés :
-`?orderBy=<colonne>&orderDir=asc|desc`. Une colonne non autorisée est ignorée silencieusement.
-Il n'y a **pas de pagination**.
+`?orderBy=<colonne>&orderDir=asc|desc`. Une colonne non autorisée retombe sur la clé
+primaire de la ressource.
+Il n'y a **pas de pagination** sur les listes CRUD, sauf `GET /api/parcelle/list`, qui accepte
+`page` (défaut 1) et `limit` (défaut 10, maximum 50) et renvoie un objet `meta`
+(`page`, `limit`, `total`, `totalPages`).
 
 `/api/parcelle` accepte en plus des filtres cumulables : `region`, `commune`, `fokontany`,
 `statut`, `statut_juridique`, `reseau` et `distance_max` (mètres). Les zones administratives
@@ -139,6 +143,12 @@ acceptent un **code** (`MG11`, `MG11122001`, `MG11122001006`) ou un **nom** ; un
 accepté que s'il désigne une seule zone, sinon la réponse est un `400` listant les `candidates`.
 Le test spatial est `ST_Intersects` : une parcelle à cheval sur deux communes apparaît
 volontairement dans les résultats des deux communes.
+
+`GET /api/parcelle/list` reprend les mêmes filtres et le même tri, sans renvoyer la géométrie.
+Chaque ligne contient `numero_parcelle`, `region`, `commune`, `fokontany`, `prix_parcelle`,
+`superficie_calculee_parcelle` et le statut de vente (`code_statut`, `libelle_statut`,
+`couleur_statut`). Quand une parcelle chevauche plusieurs zones administratives, la zone qui
+couvre la plus grande surface est retenue. Hors zones seedées, la localisation vaut `null`.
 
 ### Géocodage et suggestions
 
@@ -191,7 +201,7 @@ Quatre moyens, détaillés dans [`docs/curl.md`](docs/curl.md) :
   codées en dur (`data: "res here"`), sans accès à la table `compte`. Ces routes sont marquées
   `x-stub: true` dans la documentation.
 - Les violations de contraintes (doublon, clé étrangère) remontent en `500` : aucun `409`/`422` n'est géré.
-- Pas de pagination ; les listes acceptent seulement le tri et, pour `/api/parcelle`, les filtres documentés ci-dessus.
+- Pas de pagination sur les listes CRUD ; seule `GET /api/parcelle/list` est paginée. Les listes acceptent le tri et, pour `/api/parcelle`, les filtres documentés ci-dessus.
 - Les suggestions et les filtres administratifs ne couvrent que les régions seedées
   (Analamanga `MG11`, Itasy `MG13`) : une zone hors de ces deux régions renvoie `400`.
 - Le montage des routes dans `backend/src/index.js` est asynchrone (`forEach` + `async`) : après le
