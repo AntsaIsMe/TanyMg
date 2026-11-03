@@ -187,7 +187,6 @@ export const getOne = async (req, res) => {
         viabilityEstimation: 0, // Placeholder
         total: totalCost,
       },
-      actions: ['favorite', 'alert', 'compare', 'visit', 'reserve']
     };
 
     // Keep geometry for the map if needed
