@@ -323,3 +323,123 @@
  *       '500':
  *         $ref: '#/components/responses/InternalError'
  */
+
+/**
+ * @openapi
+ * /api/parcelle/list:
+ *   get:
+ *     tags: [Parcelle]
+ *     summary: Lister les parcelles pour un affichage tabulaire
+ *     description: |
+ *       Variante paginée et allégée de `GET /api/parcelle` : la géométrie n'est pas
+ *       renvoyée, la région, la commune, le fokontany et le libellé du statut sont joints.
+ *
+ *       Les filtres et le tri sont identiques à `GET /api/parcelle`. Quand une parcelle
+ *       chevauche plusieurs zones administratives, la zone qui couvre la plus grande
+ *       surface est retenue.
+ *     operationId: getParcelleList
+ *     parameters:
+ *       - $ref: '#/components/parameters/OrderByParcelle'
+ *       - $ref: '#/components/parameters/OrderDir'
+ *       - in: query
+ *         name: page
+ *         required: false
+ *         description: Page demandée, à partir de 1.
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         required: false
+ *         description: Nombre de parcelles par page.
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 50
+ *           default: 10
+ *       - in: query
+ *         name: region
+ *         required: false
+ *         description: Code de région (`MG11`) ou nom unique (`Analamanga`).
+ *         schema:
+ *           type: string
+ *           example: MG11
+ *       - in: query
+ *         name: commune
+ *         required: false
+ *         description: Code de commune (`MG11122001`) ou nom unique, rattaché à `region` si fourni.
+ *         schema:
+ *           type: string
+ *           example: MG11122001
+ *       - in: query
+ *         name: fokontany
+ *         required: false
+ *         description: Code de fokontany (`MG11122001006`) ou nom unique, rattaché à `commune` si fourni.
+ *         schema:
+ *           type: string
+ *           example: MG11122001006
+ *       - in: query
+ *         name: statut
+ *         required: false
+ *         description: Code de commercialisation existant (`statut.code_statut`).
+ *         schema:
+ *           type: string
+ *           example: disponible
+ *       - in: query
+ *         name: statut_juridique
+ *         required: false
+ *         schema:
+ *           type: string
+ *           enum: [titre, certificat_foncier, non_titre]
+ *       - in: query
+ *         name: reseau
+ *         required: false
+ *         schema:
+ *           type: string
+ *           enum: [route, eau, electricite]
+ *       - in: query
+ *         name: distance_max
+ *         required: false
+ *         description: Distance maximale en mètres vers un environnement.
+ *         schema:
+ *           type: number
+ *           minimum: 0
+ *           example: 200
+ *     responses:
+ *       '200':
+ *         description: Page de parcelles, sans géométrie.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ParcelleListPageEnvelope'
+ *             example:
+ *               message: parcelles fetched successfully
+ *               data:
+ *                 - numero_parcelle: PARC-VONTO-001
+ *                   region: Analamanga
+ *                   commune: Antananarivo Atsimondrano
+ *                   fokontany: Antanety II
+ *                   prix_parcelle: 2500000000
+ *                   superficie_calculee_parcelle: 1000000
+ *                   code_statut: vendu
+ *                   libelle_statut: Vendu
+ *                   couleur_statut: '#c0392b'
+ *               meta:
+ *                 page: 1
+ *                 limit: 10
+ *                 total: 5
+ *                 totalPages: 1
+ *       '400':
+ *         description: |
+ *           `page` ou `limit` invalide, nom administratif ambigu ou inconnu, statut
+ *           inexistant, énumération hors liste.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             example:
+ *               error: limit must be an integer between 1 and 50
+ *       '500':
+ *         $ref: '#/components/responses/InternalError'
+ */

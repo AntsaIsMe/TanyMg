@@ -134,7 +134,9 @@ export function whereClause(conditions) {
 }
 
 export function orderClause(query) {
-  if (!query.orderBy || !ORDER_COLUMNS.includes(query.orderBy)) return "";
+  const column = ORDER_COLUMNS.includes(query.orderBy)
+    ? query.orderBy
+    : "numero_parcelle";
   const direction = query.orderDir === "desc" ? "DESC" : "ASC";
-  return ` ORDER BY p.${query.orderBy} ${direction}`;
+  return ` ORDER BY p.${column} ${direction}`;
 }

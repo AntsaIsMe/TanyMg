@@ -214,6 +214,24 @@ export const getOne = async (req, res) => {
   }
 };
 
+function parsePage(value) {
+  if (value === undefined || value === "") return 1;
+  const page = Number(value);
+  if (!Number.isInteger(page) || page < 1) {
+    throw new ParcelleFilterError("page must be a positive integer");
+  }
+  return page;
+}
+
+function parseLimit(value) {
+  if (value === undefined || value === "") return 10;
+  const limit = Number(value);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+    throw new ParcelleFilterError("limit must be an integer between 1 and 50");
+  }
+  return limit;
+}
+
 export const getAll = async (req, res) => {
   try {
     const { values, conditions } = await buildParcelleFilters(req.query);
@@ -234,6 +252,68 @@ export const getAll = async (req, res) => {
       return parcelle;
     });
     return res.status(200).json({ message: "parcelles fetched successfully", data: parcelles });
+  } catch (error) {
+    return sendParcelleQueryError(res, error);
+  }
+};
+
+export const getList = async (req, res) => {
+  try {
+    const page = parsePage(req.query.page);
+    const limit = parseLimit(req.query.limit);
+    const { values, conditions } = await buildParcelleFilters(req.query);
+    const where = whereClause(conditions);
+
+    const countResult = await pool.query(
+      `SELECT COUNT(*)::int AS total FROM parcelle p${where}`,
+      values
+    );
+    const total = countResult.rows[0].total;
+
+    const limitIndex = values.length + 1;
+    const offsetIndex = values.length + 2;
+    const rowsResult = await pool.query(
+      `SELECT p.numero_parcelle,
+              p.prix_parcelle,
+              p.superficie_calculee_parcelle,
+              p.code_statut,
+              s.libelle_statut,
+              s.couleur_statut,
+              (SELECT r.nom_region
+                 FROM region r
+                WHERE ST_Intersects(p.geom_parcelle, r.geom_region)
+                ORDER BY ST_Area(ST_Intersection(p.geom_parcelle, r.geom_region)) DESC,
+                         r.code_region
+                LIMIT 1) AS region,
+              (SELECT c.nom_commune
+                 FROM commune c
+                WHERE ST_Intersects(p.geom_parcelle, c.geom_commune)
+                ORDER BY ST_Area(ST_Intersection(p.geom_parcelle, c.geom_commune)) DESC,
+                         c.code_commune
+                LIMIT 1) AS commune,
+              (SELECT f.nom_fokontany
+                 FROM fokontany f
+                WHERE ST_Intersects(p.geom_parcelle, f.geom_fokontany)
+                ORDER BY ST_Area(ST_Intersection(p.geom_parcelle, f.geom_fokontany)) DESC,
+                         f.code_fokontany
+                LIMIT 1) AS fokontany
+         FROM parcelle p
+         LEFT JOIN statut s ON s.code_statut = p.code_statut
+         ${where}${orderClause(req.query)}
+         LIMIT $${limitIndex} OFFSET $${offsetIndex}`,
+      [...values, limit, (page - 1) * limit]
+    );
+
+    return res.status(200).json({
+      message: "parcelles fetched successfully",
+      data: rowsResult.rows,
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    });
   } catch (error) {
     return sendParcelleQueryError(res, error);
   }
