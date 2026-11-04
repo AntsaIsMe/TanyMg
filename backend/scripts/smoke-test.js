@@ -502,6 +502,62 @@ async function main() {
     return `${res.body.data.length} parcelle(s)`;
   });
 
+  await check("GET /api/parcelle/list?q=PARC-VONTO (recherche)", async () => {
+    const res = await call("GET", "/api/parcelle/list?q=PARC-VONTO&limit=50");
+    expectStatus(res, 200, "/api/parcelle/list?q");
+    assert(res.body.data.length > 0, "au moins une parcelle attendue");
+    assert(
+      res.body.data.some(
+        (parcelle) => parcelle.numero_parcelle === "PARC-VONTO-001"
+      ),
+      "PARC-VONTO-001 absente de la recherche"
+    );
+    return `${res.body.data.length} parcelle(s)`;
+  });
+
+  await check("GET /api/parcelle/list?statut_juridique=certificat_foncier", async () => {
+    const res = await call(
+      "GET",
+      "/api/parcelle/list?statut_juridique=certificat_foncier&limit=50"
+    );
+    expectStatus(res, 200, "/api/parcelle/list?statut_juridique");
+    assert(res.body.data.length > 0, "au moins une parcelle attendue");
+    assert(
+      res.body.data.every(
+        (parcelle) => parcelle.statut_juridique_parcelle === "certificat_foncier"
+      ),
+      "toutes les lignes doivent porter le statut juridique demandé"
+    );
+    return `${res.body.data.length} parcelle(s)`;
+  });
+
+  await check("GET /api/territoire/regions", async () => {
+    const res = await call("GET", "/api/territoire/regions");
+    expectStatus(res, 200, "/api/territoire/regions");
+    assert(
+      res.body.data.some((region) => region.code === "MG11"),
+      "région MG11 absente"
+    );
+    return `${res.body.data.length} région(s)`;
+  });
+
+  await check("GET /api/territoire/communes?regionCode=MG11", async () => {
+    const res = await call("GET", "/api/territoire/communes?regionCode=MG11");
+    expectStatus(res, 200, "/api/territoire/communes");
+    assert(res.body.data.length > 0, "au moins une commune attendue");
+    return `${res.body.data.length} commune(s)`;
+  });
+
+  await check("GET /api/territoire/fokontany?regionCode=MG11", async () => {
+    const res = await call("GET", "/api/territoire/fokontany?regionCode=MG11");
+    expectStatus(res, 200, "/api/territoire/fokontany");
+    assert(
+      res.body.data.some((fokontany) => fokontany.name === "Antanety II"),
+      "fokontany Antanety II absent"
+    );
+    return `${res.body.data.length} fokontany`;
+  });
+
   await check("GET /api/parcelle/list?orderBy=prix_parcelle&orderDir=desc", async () => {
     const res = await call(
       "GET",
