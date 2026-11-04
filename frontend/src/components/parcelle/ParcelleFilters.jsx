@@ -8,8 +8,6 @@ const CONTROL_CLASS =
  * Recherche et filtres de la liste des parcelles.
  */
 export default function ParcelleFilters({
-  query,
-  onQueryChange,
   region,
   commune,
   fokontany,
@@ -28,27 +26,11 @@ export default function ParcelleFilters({
     territoire.fokontany.error;
 
   return (
-    <div className="mb-5 rounded-xl border border-gray-200 bg-white p-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7">
-        <div className="sm:col-span-2 lg:col-span-3 xl:col-span-2 2xl:col-span-2">
-          <label
-            htmlFor="parcelle-search"
-            className="block text-xs font-medium text-gray-600"
-          >
-            Rechercher une parcelle
-          </label>
-          <input
-            id="parcelle-search"
-            type="search"
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="Référence ou référence du titre"
-            autoComplete="off"
-            spellCheck={false}
-            className={CONTROL_CLASS}
-          />
-        </div>
-
+    <div
+      id="parcelle-filters"
+      className="mb-5 rounded-xl border border-gray-200 bg-white p-4"
+    >
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <FilterCombobox
           id="filter-region"
           label="Région"

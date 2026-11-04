@@ -7,11 +7,13 @@ import {
 
 const INITIAL_STATE = { data: [], error: null, key: null };
 
-const useAreaList = (load, requestKey, errorMessage) => {
+const useAreaList = (load, requestKey, errorMessage, enabled) => {
   const [state, setState] = useState(INITIAL_STATE);
-  const loading = state.key !== requestKey;
+  const loading = enabled && state.key !== requestKey;
 
   useEffect(() => {
+    if (!enabled) return undefined;
+
     const controller = new AbortController();
     let active = true;
 
@@ -29,12 +31,12 @@ const useAreaList = (load, requestKey, errorMessage) => {
       active = false;
       controller.abort();
     };
-  }, [load, requestKey, errorMessage]);
+  }, [enabled, load, requestKey, errorMessage]);
 
   return {
-    data: loading ? [] : state.data,
+    data: !enabled || loading ? [] : state.data,
     loading,
-    error: loading ? null : state.error,
+    error: !enabled || loading ? null : state.error,
   };
 };
 
@@ -42,9 +44,13 @@ const useAreaList = (load, requestKey, errorMessage) => {
  * Charge les zones administratives des filtres. Les communes et les fokontany
  * se resserrent quand la zone parente est choisie.
  *
- * @param {{regionCode?: string, communeCode?: string}} [options]
+ * @param {{regionCode?: string, communeCode?: string, enabled?: boolean}} [options]
  */
-export const useTerritoire = ({ regionCode = '', communeCode = '' } = {}) => {
+export const useTerritoire = ({
+  regionCode = '',
+  communeCode = '',
+  enabled = true,
+} = {}) => {
   const loadCommunes = useCallback(
     (signal) => listCommunes(signal, { regionCode }),
     [regionCode]
@@ -57,17 +63,20 @@ export const useTerritoire = ({ regionCode = '', communeCode = '' } = {}) => {
   const regions = useAreaList(
     listRegions,
     'regions',
-    'Impossible de charger les régions.'
+    'Impossible de charger les régions.',
+    enabled
   );
   const communes = useAreaList(
     loadCommunes,
     `communes|${regionCode}`,
-    'Impossible de charger les communes.'
+    'Impossible de charger les communes.',
+    enabled
   );
   const fokontany = useAreaList(
     loadFokontany,
     `fokontany|${regionCode}|${communeCode}`,
-    'Impossible de charger les fokontany.'
+    'Impossible de charger les fokontany.',
+    enabled
   );
 
   return { regions, communes, fokontany };

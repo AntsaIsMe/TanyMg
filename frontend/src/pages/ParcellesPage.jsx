@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { SlidersHorizontal } from 'lucide-react';
 import { useParcelleList } from '../hooks/useParcelleList';
 import { useStatuts } from '../hooks/useStatuts';
 import { useTerritoire } from '../hooks/useTerritoire';
@@ -41,6 +42,7 @@ export default function ParcellesPage() {
   const fokontany = readFilter(searchParams, 'fokontany');
   const statut = readFilter(searchParams, 'statut');
   const statutJuridique = readFilter(searchParams, 'statut_juridique');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [searchInput, setSearchInput] = useState(q);
   const [syncedQuery, setSyncedQuery] = useState(q);
 
@@ -91,10 +93,11 @@ export default function ParcellesPage() {
     limit: PAGE_SIZE,
     filters,
   });
-  const statuts = useStatuts();
+  const statuts = useStatuts({ enabled: filtersOpen });
   const territoire = useTerritoire({
     regionCode: region,
     communeCode: commune,
+    enabled: filtersOpen,
   });
 
   const handleFilterChange = (key, value) => {
@@ -140,6 +143,9 @@ export default function ParcellesPage() {
   const hasActiveFilters = FILTER_KEYS.some((key) =>
     Boolean(readFilter(searchParams, key))
   );
+  const activeFilterCount = FILTER_KEYS.filter(
+    (key) => key !== 'q' && readFilter(searchParams, key)
+  ).length;
   const outOfRange =
     !loading &&
     !error &&
@@ -161,20 +167,69 @@ export default function ParcellesPage() {
         </p>
       </header>
 
-      <ParcelleFilters
-        query={searchInput}
-        onQueryChange={setSearchInput}
-        region={region}
-        commune={commune}
-        fokontany={fokontany}
-        statut={statut}
-        statutJuridique={statutJuridique}
-        onFilterChange={handleFilterChange}
-        onReset={resetFilters}
-        hasActiveFilters={hasActiveFilters}
-        territoire={territoire}
-        statuts={statuts}
-      />
+      <div className="mb-5">
+        <label
+          htmlFor="parcelle-search"
+          className="mb-1 block text-sm font-medium text-gray-700"
+        >
+          Rechercher une parcelle
+        </label>
+        <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white p-2">
+          <input
+            id="parcelle-search"
+            type="search"
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder="Référence ou référence du titre"
+            autoComplete="off"
+            spellCheck={false}
+            className="min-h-11 min-w-0 flex-1 rounded-lg px-2 text-sm text-gray-900 placeholder:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
+          />
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((open) => !open)}
+            aria-expanded={filtersOpen}
+            aria-controls="parcelle-filters"
+            aria-label={`${
+              filtersOpen ? 'Masquer' : 'Afficher'
+            } les filtres${
+              activeFilterCount > 0
+                ? ` (${activeFilterCount} actif${activeFilterCount > 1 ? 's' : ''})`
+                : ''
+            }`}
+            className={`relative inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong ${
+              filtersOpen
+                ? 'border-primary bg-secondary text-primary-strong'
+                : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+            }`}
+          >
+            <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
+            {activeFilterCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-2 -right-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-white"
+              >
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {filtersOpen && (
+        <ParcelleFilters
+          region={region}
+          commune={commune}
+          fokontany={fokontany}
+          statut={statut}
+          statutJuridique={statutJuridique}
+          onFilterChange={handleFilterChange}
+          onReset={resetFilters}
+          hasActiveFilters={hasActiveFilters}
+          territoire={territoire}
+          statuts={statuts}
+        />
+      )}
 
       {loading && <ParcelleListSkeleton />}
 

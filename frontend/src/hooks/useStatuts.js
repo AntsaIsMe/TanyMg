@@ -7,11 +7,13 @@ const INITIAL_STATE = { data: [], error: null, key: null };
 /**
  * Charge les statuts de vente pour le filtre de la liste.
  */
-export const useStatuts = () => {
+export const useStatuts = ({ enabled = true } = {}) => {
   const [state, setState] = useState(INITIAL_STATE);
-  const loading = state.key !== REQUEST_KEY;
+  const loading = enabled && state.key !== REQUEST_KEY;
 
   useEffect(() => {
+    if (!enabled) return undefined;
+
     const controller = new AbortController();
     let active = true;
 
@@ -33,11 +35,11 @@ export const useStatuts = () => {
       active = false;
       controller.abort();
     };
-  }, []);
+  }, [enabled]);
 
   return {
-    data: loading ? [] : state.data,
+    data: !enabled || loading ? [] : state.data,
     loading,
-    error: loading ? null : state.error,
+    error: !enabled || loading ? null : state.error,
   };
 };
