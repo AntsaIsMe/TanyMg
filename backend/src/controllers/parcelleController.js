@@ -2,16 +2,30 @@
  * Controller for parcelle operations.
  */
 import pool from "../config/db.js";
+import { AdminAreaError } from "../services/adminAreaResolver.js";
 import {
-  AdminAreaError,
-  resolveCommune,
-  resolveFokontany,
-  resolveRegion,
-} from "../services/adminAreaResolver.js";
+  ParcelleFilterError,
+  buildParcelleFilters,
+  orderClause,
+  whereClause,
+} from "../services/parcelleQuery.js";
 
-const ALLOWED_ORDER_COLUMNS = ["numero_parcelle", "prix_parcelle", "code_statut", "created_at_parcelle"];
-const STATUTS_JURIDIQUES = ["titre", "certificat_foncier", "non_titre"];
-const RESEAUX = ["route", "eau", "electricite"];
+function sendParcelleQueryError(res, error) {
+  if (error instanceof AdminAreaError) {
+    return res.status(400).json({
+      error: error.message,
+      param: error.param,
+      candidates: error.candidates,
+    });
+  }
+  if (error instanceof ParcelleFilterError) {
+    const body = { error: error.message };
+    if (error.allowed) body.allowed = error.allowed;
+    return res.status(400).json(body);
+  }
+  console.error(error);
+  return res.status(500).json({ error: "internal server error" });
+}
 
 async function getParcelleGeoJson(client, numeroParcelle) {
   const geoRes = await client.query(
@@ -200,114 +214,36 @@ export const getOne = async (req, res) => {
   }
 };
 
+function parsePage(value) {
+  if (value === undefined || value === "") return 1;
+  const page = Number(value);
+  if (!Number.isInteger(page) || page < 1) {
+    throw new ParcelleFilterError("page must be a positive integer");
+  }
+  return page;
+}
+
+function parseLimit(value) {
+  if (value === undefined || value === "") return 10;
+  const limit = Number(value);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+    throw new ParcelleFilterError("limit must be an integer between 1 and 50");
+  }
+  return limit;
+}
+
 export const getAll = async (req, res) => {
   try {
-    const { orderBy, orderDir, region, commune, fokontany } = req.query;
-    const statut = typeof req.query.statut === "string" ? req.query.statut : "";
-    const statutJuridique =
-      typeof req.query.statut_juridique === "string" ? req.query.statut_juridique : "";
-    const reseau = typeof req.query.reseau === "string" ? req.query.reseau : "";
+    const { values, conditions } = await buildParcelleFilters(req.query);
 
-    if (statut) {
-      const statutRes = await pool.query("SELECT 1 FROM statut WHERE code_statut = $1", [statut]);
-      if (statutRes.rowCount === 0) {
-        return res.status(400).json({ error: `statut inconnu: ${statut}` });
-      }
-    }
-    if (statutJuridique && !STATUTS_JURIDIQUES.includes(statutJuridique)) {
-      return res.status(400).json({
-        error: `statut_juridique invalide: ${statutJuridique}`,
-        allowed: STATUTS_JURIDIQUES,
-      });
-    }
-    if (reseau && !RESEAUX.includes(reseau)) {
-      return res.status(400).json({ error: `reseau invalide: ${reseau}`, allowed: RESEAUX });
-    }
-
-    let distanceMax = null;
-    if (req.query.distance_max !== undefined) {
-      distanceMax = Number(req.query.distance_max);
-      if (!Number.isFinite(distanceMax) || distanceMax < 0) {
-        return res.status(400).json({ error: "distance_max must be a positive number" });
-      }
-    }
-
-    // Codes first, unique names only: an ambiguous admin name is a 400.
-    const areaRegion = region ? await resolveRegion(region) : null;
-    const areaCommune = commune
-      ? await resolveCommune(commune, { regionCode: areaRegion?.code })
-      : null;
-    const areaFokontany = fokontany
-      ? await resolveFokontany(fokontany, {
-          communeCode: areaCommune?.code,
-          regionCode: areaRegion?.code,
-        })
-      : null;
-
-    const values = [];
-    const conditions = [];
-
-    // ST_Intersects (not ST_Within): a parcelle straddling two communes is
-    // expected to appear in both communes' results.
-    if (areaRegion) {
-      values.push(areaRegion.code);
-      conditions.push(
-        `ST_Intersects(p.geom_parcelle, (SELECT geom_region FROM region WHERE code_region = $${values.length}))`
-      );
-    }
-    if (areaCommune) {
-      values.push(areaCommune.code);
-      conditions.push(
-        `ST_Intersects(p.geom_parcelle, (SELECT geom_commune FROM commune WHERE code_commune = $${values.length}))`
-      );
-    }
-    if (areaFokontany) {
-      values.push(areaFokontany.code);
-      conditions.push(
-        `ST_Intersects(p.geom_parcelle, (SELECT geom_fokontany FROM fokontany WHERE code_fokontany = $${values.length}))`
-      );
-    }
-
-    if (statut) {
-      values.push(statut);
-      conditions.push(`p.code_statut = $${values.length}`);
-    }
-    if (statutJuridique) {
-      values.push(statutJuridique);
-      conditions.push(`p.statut_juridique_parcelle = $${values.length}`);
-    }
-    if (reseau || distanceMax !== null) {
-      let exists = `EXISTS (
-        SELECT 1 FROM fournir f
-        JOIN environnement e ON e.numero_environnement = f.numero_environnement
-        WHERE f.numero_parcelle = p.numero_parcelle`;
-      if (reseau) {
-        values.push(reseau);
-        exists += ` AND e.type_environnement = $${values.length}`;
-      }
-      if (distanceMax !== null) {
-        values.push(distanceMax);
-        exists += ` AND f.distance_fournir <= $${values.length}`;
-      }
-      exists += ")";
-      conditions.push(exists);
-    }
-
-    let query = `SELECT p.numero_parcelle, p.superficie_calculee_parcelle, p.superficie_declaree_parcelle,
+    const query = `SELECT p.numero_parcelle, p.superficie_calculee_parcelle, p.superficie_declaree_parcelle,
                         p.prix_parcelle, p.statut_juridique_parcelle, p.reference_titre_parcelle,
                         p.methode_leve_parcelle, p.precision_cm_parcelle, p.date_leve_parcelle,
                         p.litige_parcelle, p.score_securite_parcelle, p.created_at_parcelle,
                         p.updated_at_parcelle, p.code_statut, p.numero_compte,
                         ST_AsGeoJSON(p.geom_parcelle) AS geom_json
-                 FROM parcelle p`;
+                 FROM parcelle p${whereClause(conditions)}${orderClause(req.query)}`;
 
-    if (conditions.length > 0) {
-      query += ` WHERE ${conditions.join(" AND ")}`;
-    }
-    if (orderBy && ALLOWED_ORDER_COLUMNS.includes(orderBy)) {
-      const dir = orderDir === "desc" ? "DESC" : "ASC";
-      query += ` ORDER BY p.${orderBy} ${dir}`;
-    }
     const result = await pool.query(query, values);
     const parcelles = result.rows.map((row) => {
       const parcelle = { ...row };
@@ -317,15 +253,70 @@ export const getAll = async (req, res) => {
     });
     return res.status(200).json({ message: "parcelles fetched successfully", data: parcelles });
   } catch (error) {
-    if (error instanceof AdminAreaError) {
-      return res.status(400).json({
-        error: error.message,
-        param: error.param,
-        candidates: error.candidates,
-      });
-    }
-    console.error(error);
-    return res.status(500).json({ error: "internal server error" });
+    return sendParcelleQueryError(res, error);
+  }
+};
+
+export const getList = async (req, res) => {
+  try {
+    const page = parsePage(req.query.page);
+    const limit = parseLimit(req.query.limit);
+    const { values, conditions } = await buildParcelleFilters(req.query);
+    const where = whereClause(conditions);
+
+    const countResult = await pool.query(
+      `SELECT COUNT(*)::int AS total FROM parcelle p${where}`,
+      values
+    );
+    const total = countResult.rows[0].total;
+
+    const limitIndex = values.length + 1;
+    const offsetIndex = values.length + 2;
+    const rowsResult = await pool.query(
+      `SELECT p.numero_parcelle,
+              p.prix_parcelle,
+              p.superficie_calculee_parcelle,
+              p.statut_juridique_parcelle,
+              p.code_statut,
+              s.libelle_statut,
+              s.couleur_statut,
+              (SELECT r.nom_region
+                 FROM region r
+                WHERE ST_Intersects(p.geom_parcelle, r.geom_region)
+                ORDER BY ST_Area(ST_Intersection(p.geom_parcelle, r.geom_region)) DESC,
+                         r.code_region
+                LIMIT 1) AS region,
+              (SELECT c.nom_commune
+                 FROM commune c
+                WHERE ST_Intersects(p.geom_parcelle, c.geom_commune)
+                ORDER BY ST_Area(ST_Intersection(p.geom_parcelle, c.geom_commune)) DESC,
+                         c.code_commune
+                LIMIT 1) AS commune,
+              (SELECT f.nom_fokontany
+                 FROM fokontany f
+                WHERE ST_Intersects(p.geom_parcelle, f.geom_fokontany)
+                ORDER BY ST_Area(ST_Intersection(p.geom_parcelle, f.geom_fokontany)) DESC,
+                         f.code_fokontany
+                LIMIT 1) AS fokontany
+         FROM parcelle p
+         LEFT JOIN statut s ON s.code_statut = p.code_statut
+         ${where}${orderClause(req.query)}
+         LIMIT $${limitIndex} OFFSET $${offsetIndex}`,
+      [...values, limit, (page - 1) * limit]
+    );
+
+    return res.status(200).json({
+      message: "parcelles fetched successfully",
+      data: rowsResult.rows,
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    });
+  } catch (error) {
+    return sendParcelleQueryError(res, error);
   }
 };
 

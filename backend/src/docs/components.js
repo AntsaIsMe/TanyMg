@@ -402,6 +402,22 @@ export const components = {
         data: { description: "Charge utile, de forme variable selon la ressource." },
       },
     },
+    TerritoireArea: {
+      type: "object",
+      required: ["code", "name"],
+      properties: {
+        code: {
+          type: "string",
+          description: "Code administratif officiel.",
+          example: "MG11",
+        },
+        name: {
+          type: "string",
+          description: "Nom de la zone administrative.",
+          example: "Analamanga",
+        },
+      },
+    },
 
     GeoJsonMultiPolygon: geometry,
     Parcelle: parcelle,
@@ -544,6 +560,84 @@ export const components = {
 
     ParcelleEnvelope: envelope(ref("Parcelle")),
     ParcelleListEnvelope: envelope(ref("Parcelle"), true),
+    ParcelleListItem: {
+      type: "object",
+      description:
+        "Ligne de la liste paginée, sans géométrie. Les colonnes `NUMERIC` restent des chaînes côté node-postgres.",
+      required: [
+        "numero_parcelle",
+        "code_statut",
+        "libelle_statut",
+        "couleur_statut",
+      ],
+      properties: {
+        numero_parcelle: {
+          $ref: "#/components/schemas/Parcelle/properties/numero_parcelle",
+        },
+        region: {
+          type: "string",
+          nullable: true,
+          example: "Analamanga",
+          description:
+            "Région couvrant la parcelle. `null` quand la parcelle est hors des zones administratives seedées.",
+        },
+        commune: {
+          type: "string",
+          nullable: true,
+          example: "Antananarivo Atsimondrano",
+        },
+        fokontany: {
+          type: "string",
+          nullable: true,
+          example: "Antanety II",
+        },
+        prix_parcelle: {
+          $ref: "#/components/schemas/Parcelle/properties/prix_parcelle",
+        },
+        superficie_calculee_parcelle: {
+          $ref: "#/components/schemas/Parcelle/properties/superficie_calculee_parcelle",
+        },
+        code_statut: {
+          $ref: "#/components/schemas/Parcelle/properties/code_statut",
+        },
+        libelle_statut: {
+          $ref: "#/components/schemas/Statut/properties/libelle_statut",
+        },
+        couleur_statut: {
+          $ref: "#/components/schemas/Statut/properties/couleur_statut",
+        },
+      },
+    },
+    PaginationMeta: {
+      type: "object",
+      required: ["page", "limit", "total", "totalPages"],
+      properties: {
+        page: { type: "integer", minimum: 1, example: 1 },
+        limit: { type: "integer", minimum: 1, maximum: 50, example: 10 },
+        total: {
+          type: "integer",
+          minimum: 0,
+          example: 5,
+          description: "Nombre total de parcelles correspondant aux filtres.",
+        },
+        totalPages: { type: "integer", minimum: 0, example: 1 },
+      },
+    },
+    ParcelleListPageEnvelope: {
+      type: "object",
+      required: ["message", "data", "meta"],
+      properties: {
+        message: {
+          type: "string",
+          example: "parcelles fetched successfully",
+        },
+        data: {
+          type: "array",
+          items: ref("ParcelleListItem"),
+        },
+        meta: ref("PaginationMeta"),
+      },
+    },
     EnvironnementEnvelope: envelope(ref("Environnement")),
     EnvironnementListEnvelope: envelope(ref("Environnement"), true),
     StatutEnvelope: envelope(ref("Statut")),
@@ -608,7 +702,8 @@ export const components = {
       in: "query",
       name: "orderBy",
       required: false,
-      description: "Colonne de tri. Une colonne non autorisée est ignorée silencieusement.",
+      description:
+        "Colonne de tri. Une colonne non autorisée retombe sur `numero_parcelle`.",
       schema: {
         type: "string",
         enum: ["numero_parcelle", "prix_parcelle", "code_statut", "created_at_parcelle"],

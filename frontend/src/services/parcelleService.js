@@ -1,4 +1,4 @@
-import { getParcelles, getParcelleById } from '../api/parcelleApi';
+import { getParcelles, getParcelleById, getParcelleList } from '../api/parcelleApi';
 
 const isMultiPolygon = (geometry) =>
   geometry?.type === 'MultiPolygon' &&
@@ -16,6 +16,18 @@ const isMultiPolygon = (geometry) =>
 export const listParcelles = async (signal, filters = {}) => {
   const parcelles = await getParcelles(signal, filters);
   return parcelles.filter((parcelle) => isMultiPolygon(parcelle.geom_parcelle));
+};
+
+/**
+ * Retrieves one page of parcels for the list view. The API returns the
+ * pagination metadata alongside the rows, so both are forwarded as-is.
+ *
+ * @param {AbortSignal} signal - Signal to abort the request.
+ * @param {{page?: number, limit?: number, filters?: Object}} [options]
+ * @returns {Promise<{data: Array, meta: Object}>} Rows and pagination metadata.
+ */
+export const listParcellePage = async (signal, options = {}) => {
+  return await getParcelleList(signal, options);
 };
 
 /**

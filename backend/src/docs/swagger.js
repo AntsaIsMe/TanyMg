@@ -59,6 +59,11 @@ const definition = {
         "Recherche de lieux via Nominatim et suggestions locales PostGIS (sans autocomplétion Nominatim).",
     },
     {
+      name: "Territoire",
+      description:
+        "Régions, communes et fokontany utilisés par les filtres de la liste des parcelles.",
+    },
+    {
       name: "Système",
       description: "Vérifications techniques du serveur.",
     },

@@ -440,6 +440,151 @@ async function main() {
     return `${res.body.data.length} parcelle(s) en MG11`;
   });
 
+  await check("GET /api/parcelle/list?page=1&limit=10 (sans géométrie)", async () => {
+    const res = await call("GET", "/api/parcelle/list?page=1&limit=10");
+    expectStatus(res, 200, "/api/parcelle/list");
+    assert(Array.isArray(res.body.data), "tableau data attendu");
+    assert(res.body.data.length <= 10, "la page dépasse la limite de 10");
+    assert(Number.isInteger(res.body.meta?.total), "meta.total entier attendu");
+    assert(res.body.meta.total >= demoParcelles.length, "meta.total trop petit");
+    for (const parcelle of res.body.data) {
+      assert(
+        !("geom_parcelle" in parcelle),
+        "geom_parcelle ne doit pas être renvoyée"
+      );
+    }
+    return `${res.body.data.length} ligne(s), total ${res.body.meta.total}`;
+  });
+
+  await check("GET /api/parcelle/list?page=2&limit=2 (pagination)", async () => {
+    const first = await call("GET", "/api/parcelle/list?page=1&limit=2");
+    const second = await call("GET", "/api/parcelle/list?page=2&limit=2");
+    expectStatus(first, 200, "page 1");
+    expectStatus(second, 200, "page 2");
+    assert(second.body.data.length === 2, "deux lignes attendues page 2");
+    assert(second.body.meta.page === 2, "meta.page attendu à 2");
+    const firstIds = new Set(
+      first.body.data.map((parcelle) => parcelle.numero_parcelle)
+    );
+    assert(
+      second.body.data.every((parcelle) => !firstIds.has(parcelle.numero_parcelle)),
+      "les pages ne doivent pas se chevaucher"
+    );
+    return `page 1: ${first.body.data.length}, page 2: ${second.body.data.length}`;
+  });
+
+  await check("GET /api/parcelle/list?region=MG11 (localisation et statut)", async () => {
+    const res = await call("GET", "/api/parcelle/list?region=MG11&limit=50");
+    expectStatus(res, 200, "/api/parcelle/list?region=MG11");
+    const vonto = res.body.data.find(
+      (parcelle) => parcelle.numero_parcelle === "PARC-VONTO-001"
+    );
+    assert(vonto, "PARC-VONTO-001 absente");
+    assert(vonto.region === "Analamanga", `région ${vonto.region}`);
+    assert(vonto.commune, "commune attendue");
+    assert(vonto.fokontany, "fokontany attendu");
+    assert(vonto.libelle_statut === "Vendu", `libelle_statut ${vonto.libelle_statut}`);
+    assert(
+      vonto.couleur_statut === "#c0392b",
+      `couleur_statut ${vonto.couleur_statut}`
+    );
+    return `${vonto.region} / ${vonto.commune} / ${vonto.fokontany}`;
+  });
+
+  await check("GET /api/parcelle/list?statut=vendu (filtre partagé)", async () => {
+    const res = await call("GET", "/api/parcelle/list?statut=vendu");
+    expectStatus(res, 200, "/api/parcelle/list?statut=vendu");
+    assert(res.body.data.length > 0, "au moins une parcelle vendue attendue");
+    assert(
+      res.body.data.every((parcelle) => parcelle.code_statut === "vendu"),
+      "toutes les lignes doivent être vendues"
+    );
+    return `${res.body.data.length} parcelle(s)`;
+  });
+
+  await check("GET /api/parcelle/list?q=PARC-VONTO (recherche)", async () => {
+    const res = await call("GET", "/api/parcelle/list?q=PARC-VONTO&limit=50");
+    expectStatus(res, 200, "/api/parcelle/list?q");
+    assert(res.body.data.length > 0, "au moins une parcelle attendue");
+    assert(
+      res.body.data.some(
+        (parcelle) => parcelle.numero_parcelle === "PARC-VONTO-001"
+      ),
+      "PARC-VONTO-001 absente de la recherche"
+    );
+    return `${res.body.data.length} parcelle(s)`;
+  });
+
+  await check("GET /api/parcelle/list?statut_juridique=certificat_foncier", async () => {
+    const res = await call(
+      "GET",
+      "/api/parcelle/list?statut_juridique=certificat_foncier&limit=50"
+    );
+    expectStatus(res, 200, "/api/parcelle/list?statut_juridique");
+    assert(res.body.data.length > 0, "au moins une parcelle attendue");
+    assert(
+      res.body.data.every(
+        (parcelle) => parcelle.statut_juridique_parcelle === "certificat_foncier"
+      ),
+      "toutes les lignes doivent porter le statut juridique demandé"
+    );
+    return `${res.body.data.length} parcelle(s)`;
+  });
+
+  await check("GET /api/territoire/regions", async () => {
+    const res = await call("GET", "/api/territoire/regions");
+    expectStatus(res, 200, "/api/territoire/regions");
+    assert(
+      res.body.data.some((region) => region.code === "MG11"),
+      "région MG11 absente"
+    );
+    return `${res.body.data.length} région(s)`;
+  });
+
+  await check("GET /api/territoire/communes?regionCode=MG11", async () => {
+    const res = await call("GET", "/api/territoire/communes?regionCode=MG11");
+    expectStatus(res, 200, "/api/territoire/communes");
+    assert(res.body.data.length > 0, "au moins une commune attendue");
+    return `${res.body.data.length} commune(s)`;
+  });
+
+  await check("GET /api/territoire/fokontany?regionCode=MG11", async () => {
+    const res = await call("GET", "/api/territoire/fokontany?regionCode=MG11");
+    expectStatus(res, 200, "/api/territoire/fokontany");
+    assert(
+      res.body.data.some((fokontany) => fokontany.name === "Antanety II"),
+      "fokontany Antanety II absent"
+    );
+    return `${res.body.data.length} fokontany`;
+  });
+
+  await check("GET /api/parcelle/list?orderBy=prix_parcelle&orderDir=desc", async () => {
+    const res = await call(
+      "GET",
+      "/api/parcelle/list?orderBy=prix_parcelle&orderDir=desc&limit=50"
+    );
+    expectStatus(res, 200, "/api/parcelle/list?orderBy=prix_parcelle");
+    const prices = res.body.data.map((parcelle) => Number(parcelle.prix_parcelle));
+    const sorted = [...prices].sort((a, b) => b - a);
+    assert(
+      JSON.stringify(prices) === JSON.stringify(sorted),
+      "tri décroissant attendu sur le prix"
+    );
+    return `${prices[0]} Ar en premier`;
+  });
+
+  await check("GET /api/parcelle/list?limit=0 (400)", async () => {
+    const res = await call("GET", "/api/parcelle/list?limit=0");
+    expectStatus(res, 400, "/api/parcelle/list?limit=0");
+    return res.body.error;
+  });
+
+  await check("GET /api/parcelle/list?page=abc (400)", async () => {
+    const res = await call("GET", "/api/parcelle/list?page=abc");
+    expectStatus(res, 400, "/api/parcelle/list?page=abc");
+    return res.body.error;
+  });
+
   const statutOk = await check("POST /api/statut", async () => {
     const res = await call("POST", "/api/statut", {
       code_statut: IDs.statut,
