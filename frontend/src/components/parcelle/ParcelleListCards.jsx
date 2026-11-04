@@ -74,15 +74,19 @@ export default function ParcelleListCards({ parcelles }) {
             >
               Voir les informations
             </Link>
-            {/* TODO: brancher le parcours d'achat quand il existera. */}
-            <button
-              type="button"
-              disabled
-              title="Le parcours d'achat arrive bientôt"
-              className="inline-flex min-h-11 flex-1 cursor-not-allowed items-center justify-center rounded-lg bg-gray-100 px-3 text-sm font-medium text-gray-500"
-            >
-              Acheter (bientôt)
-            </button>
+            {parcelle.code_statut === 'disponible' && (
+              <>
+                {/* TODO: brancher le parcours d'achat quand il existera. */}
+                <button
+                  type="button"
+                  disabled
+                  title="Le parcours d'achat arrive bientôt"
+                  className="inline-flex min-h-11 flex-1 cursor-not-allowed items-center justify-center rounded-lg bg-gray-100 px-3 text-sm font-medium text-gray-500"
+                >
+                  Acheter (bientôt)
+                </button>
+              </>
+            )}
           </div>
         </li>
       ))}
