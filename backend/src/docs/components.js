@@ -402,6 +402,22 @@ export const components = {
         data: { description: "Charge utile, de forme variable selon la ressource." },
       },
     },
+    TerritoireArea: {
+      type: "object",
+      required: ["code", "name"],
+      properties: {
+        code: {
+          type: "string",
+          description: "Code administratif officiel.",
+          example: "MG11",
+        },
+        name: {
+          type: "string",
+          description: "Nom de la zone administrative.",
+          example: "Analamanga",
+        },
+      },
+    },
 
     GeoJsonMultiPolygon: geometry,
     Parcelle: parcelle,

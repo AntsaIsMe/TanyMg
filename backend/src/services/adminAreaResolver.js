@@ -203,6 +203,46 @@ export async function resolveAdminArea(level, value, { client = pool, ...scope }
   return toArea(level, rows[0]);
 }
 
+/**
+ * Lists the administrative areas of one level, optionally scoped to a parent
+ * area. Used by the filter dropdowns, so only the code and the name are read.
+ *
+ * @param {"region"|"commune"|"fokontany"} level
+ * @param {object} [options]
+ * @param {import("pg").Pool|import("pg").PoolClient} [options.client]
+ * @param {string} [options.regionCode] Restrict to a region.
+ * @param {string} [options.communeCode] Restrict to a commune (fokontany only).
+ * @returns {Promise<Array<{code: string, name: string}>>}
+ */
+export async function listAdminAreas(
+  level,
+  { client = pool, regionCode, communeCode } = {}
+) {
+  const config = configFor(level);
+  const alias = PREFIXES[level];
+  const values = [];
+  const conditions = [];
+
+  for (const item of config.scopes) {
+    const value = item.key === "regionCode" ? regionCode : communeCode;
+    if (!value) continue;
+
+    values.push(value);
+    conditions.push(`${item.column} = $${values.length}`);
+  }
+
+  const where = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
+  const result = await client.query(
+    `SELECT ${alias}.${config.codeColumn} AS code,
+            ${alias}.${config.nameColumn} AS name
+       FROM ${config.table} ${alias} ${config.joins}${where}
+      ORDER BY f_unaccent(lower(${alias}.${config.nameColumn})), ${alias}.${config.codeColumn}`,
+    values
+  );
+
+  return result.rows;
+}
+
 export const resolveRegion = (value, options) =>
   resolveAdminArea("region", value, options);
 
