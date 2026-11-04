@@ -442,6 +442,7 @@
  *                   fokontany: Antanety II
  *                   prix_parcelle: 2500000000
  *                   superficie_calculee_parcelle: 1000000
+ *                   statut_juridique_parcelle: certificat_foncier
  *                   code_statut: vendu
  *                   libelle_statut: Vendu
  *                   couleur_statut: '#c0392b'

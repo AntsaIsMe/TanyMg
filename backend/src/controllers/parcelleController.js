@@ -276,6 +276,7 @@ export const getList = async (req, res) => {
       `SELECT p.numero_parcelle,
               p.prix_parcelle,
               p.superficie_calculee_parcelle,
+              p.statut_juridique_parcelle,
               p.code_statut,
               s.libelle_statut,
               s.couleur_statut,
