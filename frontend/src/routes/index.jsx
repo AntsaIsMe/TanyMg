@@ -3,6 +3,8 @@ import TerrainPage from '../pages/TerrainPage';
 import OneParcelle from '../pages/OneParcelle';
 import ParcellesPage from '../pages/ParcellesPage';
 import Layout from '../components/shared/Layout';
+import SellPage from '../pages/SellPage';
+import DossierPage from '../pages/DossierPage';
 
 export const router = createBrowserRouter([
   {
@@ -11,7 +13,10 @@ export const router = createBrowserRouter([
       { path: '/', element: <TerrainPage /> },
       { path: '/carte', element: <TerrainPage /> },
       { path: '/parcelles', element: <ParcellesPage /> },
-      { path: '/parcelle/:id', element: <OneParcelle />}
+      { path: '/parcelle/:id', element: <OneParcelle />},
+      { path: '/vendre', element: <SellPage />},
+      { path: '/dossiers', element: <DossierPage />}
+
     ],
   },
 ]);
