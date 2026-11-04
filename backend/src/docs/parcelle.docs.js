@@ -50,6 +50,16 @@
  *           type: string
  *           example: MG11122001006
  *       - in: query
+ *         name: q
+ *         required: false
+ *         description: |
+ *           Recherche libre, insensible à la casse et aux accents, sur le numéro de
+ *           parcelle et la référence du titre. Un `q` vide est ignoré.
+ *         schema:
+ *           type: string
+ *           maxLength: 100
+ *           example: PARC-VONTO
+ *       - in: query
  *         name: statut
  *         required: false
  *         description: Code de commercialisation existant (`statut.code_statut`).
@@ -379,6 +389,16 @@
  *         schema:
  *           type: string
  *           example: MG11122001006
+ *       - in: query
+ *         name: q
+ *         required: false
+ *         description: |
+ *           Recherche libre, insensible à la casse et aux accents, sur le numéro de
+ *           parcelle et la référence du titre. Un `q` vide est ignoré.
+ *         schema:
+ *           type: string
+ *           maxLength: 100
+ *           example: PARC-VONTO
  *       - in: query
  *         name: statut
  *         required: false

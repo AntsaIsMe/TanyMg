@@ -31,11 +31,15 @@ export class ParcelleFilterError extends Error {
 
 export async function buildParcelleFilters(query) {
   const { region, commune, fokontany } = query;
+  const q = typeof query.q === "string" ? query.q.trim() : "";
   const statut = typeof query.statut === "string" ? query.statut : "";
   const statutJuridique =
     typeof query.statut_juridique === "string" ? query.statut_juridique : "";
   const reseau = typeof query.reseau === "string" ? query.reseau : "";
 
+  if (q.length > 100) {
+    throw new ParcelleFilterError("q must be at most 100 characters");
+  }
   if (statut) {
     const statutRes = await pool.query(
       "SELECT 1 FROM statut WHERE code_statut = $1",
@@ -101,6 +105,13 @@ export async function buildParcelleFilters(query) {
     );
   }
 
+  if (q) {
+    values.push(`%${q}%`);
+    conditions.push(
+      `(f_unaccent(lower(p.numero_parcelle)) LIKE f_unaccent(lower($${values.length}))
+        OR f_unaccent(lower(coalesce(p.reference_titre_parcelle, ''))) LIKE f_unaccent(lower($${values.length})))`
+    );
+  }
   if (statut) {
     values.push(statut);
     conditions.push(`p.code_statut = $${values.length}`);
