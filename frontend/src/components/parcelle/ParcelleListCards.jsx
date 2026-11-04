@@ -72,7 +72,7 @@ export default function ParcelleListCards({ parcelles }) {
               to={`/parcelle/${parcelle.numero_parcelle}`}
               className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-gray-200 px-3 text-sm font-medium text-primary-strong transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
             >
-              Voir les informations
+              Voir
             </Link>
             {parcelle.code_statut === 'disponible' && (
               <>
