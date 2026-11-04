@@ -97,10 +97,9 @@ export default function ParcelleListTable({ parcelles }) {
                       <button
                         type="button"
                         disabled
-                        title="Le parcours d'achat arrive bientôt"
                         className="inline-flex min-h-9 cursor-not-allowed items-center rounded-lg bg-gray-100 px-3 text-xs font-medium text-gray-500"
                       >
-                        Acheter (bientôt)
+                        Acheter
                       </button>
                     </>
                   )}

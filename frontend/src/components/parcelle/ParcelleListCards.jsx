@@ -80,10 +80,9 @@ export default function ParcelleListCards({ parcelles }) {
                 <button
                   type="button"
                   disabled
-                  title="Le parcours d'achat arrive bientôt"
                   className="inline-flex min-h-11 flex-1 cursor-not-allowed items-center justify-center rounded-lg bg-gray-100 px-3 text-sm font-medium text-gray-500"
                 >
-                  Acheter (bientôt)
+                  Acheter
                 </button>
               </>
             )}
