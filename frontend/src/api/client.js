@@ -56,3 +56,17 @@ export async function requestData(path, options) {
 
   return payload.data;
 }
+
+/**
+ * Déballe l'enveloppe paginée `{ message, data, meta }`.
+ * Le `meta` porte la page, la limite et le total nécessaires à la pagination.
+ */
+export async function requestPage(path, options) {
+  const payload = await requestJson(path, options);
+
+  if (!payload || payload.data === undefined || payload.meta === undefined) {
+    throw new ApiError('Réponse API invalide : champs `data` et `meta` attendus.');
+  }
+
+  return { data: payload.data, meta: payload.meta };
+}
