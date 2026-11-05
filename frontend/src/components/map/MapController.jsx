@@ -23,7 +23,11 @@ const MapController = ({ target }) => {
           [minLat, minLon],
           [maxLat, maxLon],
         ],
-        { padding: [40, 40], maxZoom: 16, duration: 1.2 }
+        {
+          padding: target.padding ?? [40, 40],
+          maxZoom: target.maxZoom ?? 16,
+          duration: 1.2,
+        }
       );
       return;
     }

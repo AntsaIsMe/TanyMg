@@ -1,5 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { MapContainer, TileLayer } from 'react-leaflet';
+import L from 'leaflet';
 import { useMapState } from '../../hooks/useMapState';
 import { useParcelleMap } from '../../hooks/useParcelleMap';
 import { useUserLocation } from '../../hooks/useUserLocation';
@@ -50,6 +52,25 @@ const toSelection = (place) => {
   return null;
 };
 
+const toBoundsTarget = (feature) => {
+  if (!feature?.geometry) return null;
+
+  const bounds = L.geoJSON(feature).getBounds();
+  if (!bounds.isValid()) return null;
+
+  return {
+    type: 'bounds',
+    bounds: {
+      minLat: bounds.getSouth(),
+      minLon: bounds.getWest(),
+      maxLat: bounds.getNorth(),
+      maxLon: bounds.getEast(),
+    },
+    padding: [56, 56],
+    maxZoom: 17,
+  };
+};
+
 /**
  * OSMMap component integrates the OpenStreetMap view with search functionality
  * and the colored parcel layer.
@@ -57,27 +78,31 @@ const toSelection = (place) => {
  * The map starts on the user's position when geolocation is granted, and falls
  * back to Vontovorona (where the demo parcelles are) otherwise. A search result
  * keeps priority over the initial position. Selecting an administrative area
- * also filters the displayed parcelles.
+ * also filters the displayed parcelles, and `?parcelle=<ref>` opens the map
+ * directly on one parcel.
  *
  * @returns {JSX.Element} The map container and its overlays.
  */
 const OSMMap = () => {
   const { center, zoom } = useMapState();
   const { location: userLocation } = useUserLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const parcelleCode = searchParams.get('parcelle')?.trim() || null;
   const [mapLayer, setMapLayer] = useState('plan');
   const [selection, setSelection] = useState(null);
   const [searchTarget, setSearchTarget] = useState(null);
-  const focusTarget = useMemo(
-    () =>
-      searchTarget ??
-      (userLocation
-        ? { type: 'point', coords: userLocation, zoom: 15 }
-        : null),
-    [searchTarget, userLocation]
-  );
+
+  const clearParcelleParam = useCallback(() => {
+    if (!searchParams.has('parcelle')) return;
+
+    const params = new URLSearchParams(searchParams);
+    params.delete('parcelle');
+    setSearchParams(params, { replace: true });
+  }, [searchParams, setSearchParams]);
+
   const activeArea = selection?.kind === 'area' ? selection.area : null;
   const selectedParcelleCode =
-    selection?.kind === 'parcelle' ? selection.code : null;
+    selection?.kind === 'parcelle' ? selection.code : parcelleCode;
 
   const filters = useMemo(
     () => (activeArea ? { [activeArea.level]: activeArea.code } : {}),
@@ -87,12 +112,49 @@ const OSMMap = () => {
   const { featureCollection, legend, total, loading, error, reload } =
     useParcelleMap(filters);
 
+  const selectedParcelleFeature = useMemo(() => {
+    if (!parcelleCode) return null;
+
+    return (
+      featureCollection.features.find(
+        (feature) =>
+          feature.properties?.numero_parcelle === parcelleCode
+      ) ?? null
+    );
+  }, [featureCollection, parcelleCode]);
+
+  const parcelleTarget = useMemo(
+    () => toBoundsTarget(selectedParcelleFeature),
+    [selectedParcelleFeature]
+  );
+
+  const focusTarget = useMemo(
+    () =>
+      parcelleTarget ??
+      searchTarget ??
+      (userLocation
+        ? { type: 'point', coords: userLocation, zoom: 15 }
+        : null),
+    [parcelleTarget, searchTarget, userLocation]
+  );
+
   const handlePlaceSelected = (place) => {
+    clearParcelleParam();
     setSearchTarget(toFocusTarget(place));
     setSelection(toSelection(place));
   };
 
   const empty = !loading && !error && total === 0;
+  const parcelleMissing =
+    Boolean(parcelleCode) &&
+    !loading &&
+    !error &&
+    !selectedParcelleFeature;
+  const emptyMessage = parcelleMissing
+    ? "Cette parcelle n'a pas de contour affichable sur la carte."
+    : activeArea
+      ? 'Aucune parcelle dans cette zone.'
+      : undefined;
 
   return (
     <div className="relative h-full w-full">
@@ -125,21 +187,15 @@ const OSMMap = () => {
           featureCollection={featureCollection}
           userLocation={userLocation}
           fallbackCenter={center}
-          disabled={Boolean(searchTarget)}
+          disabled={Boolean(searchTarget) || Boolean(parcelleCode)}
         />
-        <ParcelleLegend
-          featureCollection={featureCollection}
-          legend={legend}
-          total={total}
-        />
+        <ParcelleLegend legend={legend} />
       </MapContainer>
       <MapNotice
         loading={loading}
         error={error}
-        empty={empty}
-        emptyMessage={
-          activeArea ? 'Aucune parcelle dans cette zone.' : undefined
-        }
+        empty={empty || parcelleMissing}
+        emptyMessage={emptyMessage}
         onRetry={reload}
       />
     </div>

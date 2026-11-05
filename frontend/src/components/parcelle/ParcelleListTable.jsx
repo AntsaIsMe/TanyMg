@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { MapPin } from 'lucide-react';
 import { formatPrice, formatSurface } from '../../utils/formatters';
 import { statutJuridiqueLabel } from '../../services/statutJuridique';
 import LocationValue from './LocationValue';
@@ -86,8 +87,16 @@ export default function ParcelleListTable({ parcelles }) {
               <td className="px-4 py-3">
                 <div className="flex justify-end gap-2 whitespace-nowrap">
                   <Link
+                    to={`/carte?parcelle=${encodeURIComponent(parcelle.numero_parcelle)}`}
+                    aria-label={`Localiser ${parcelle.numero_parcelle} sur la carte`}
+                    title="Localiser sur la carte"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gray-200 text-primary-strong transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
+                  >
+                    <MapPin className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                  <Link
                     to={`/parcelle/${parcelle.numero_parcelle}`}
-                    className="inline-flex min-h-9 items-center rounded-lg border border-gray-200 px-3 text-xs font-medium text-primary-strong transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
+                    className="inline-flex min-h-11 items-center rounded-lg border border-gray-200 px-3 text-xs font-medium text-primary-strong transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
                   >
                     Voir
                   </Link>
