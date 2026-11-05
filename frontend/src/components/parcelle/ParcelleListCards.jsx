@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { MapPin } from 'lucide-react';
 import { formatPrice, formatSurface } from '../../utils/formatters';
 import { statutJuridiqueLabel } from '../../services/statutJuridique';
 import LocationValue from './LocationValue';
@@ -68,12 +69,22 @@ export default function ParcelleListCards({ parcelles }) {
           </dl>
 
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <Link
-              to={`/parcelle/${parcelle.numero_parcelle}`}
-              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-gray-200 px-3 text-sm font-medium text-primary-strong transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
-            >
-              Voir
-            </Link>
+            <div className="flex flex-1 gap-2">
+              <Link
+                to={`/parcelle/${parcelle.numero_parcelle}`}
+                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-gray-200 px-3 text-sm font-medium text-primary-strong transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
+              >
+                Voir
+              </Link>
+              <Link
+                to={`/carte?parcelle=${encodeURIComponent(parcelle.numero_parcelle)}`}
+                aria-label={`Localiser ${parcelle.numero_parcelle} sur la carte`}
+                title="Localiser sur la carte"
+                className="inline-flex min-h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-gray-200 text-primary-strong transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
+              >
+                <MapPin className="h-5 w-5" aria-hidden="true" />
+              </Link>
+            </div>
             {parcelle.code_statut === 'disponible' && (
               <>
                 {/* TODO: brancher le parcours d'achat quand il existera. */}

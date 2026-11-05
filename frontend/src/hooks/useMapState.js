@@ -5,6 +5,6 @@ export const FALLBACK_CENTER = [-18.9834508, 47.4221309];
 export const useMapState = () => {
   return {
     center: FALLBACK_CENTER,
-    zoom: 12,
+    zoom: 15,
   };
 };

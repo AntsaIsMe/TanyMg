@@ -7,6 +7,10 @@ import { useMap } from 'react-leaflet';
 // would otherwise zoom the map out to the whole world.
 export const MAX_FIT_DISTANCE_M = 50_000;
 
+// Keep the opening view close enough to read the parcelles, even when the
+// automatic fit would otherwise zoom out to accommodate large parcels.
+export const MIN_FOCUS_ZOOM = 15;
+
 const selectNearbyFeatures = (featureCollection, fallbackCenter) => {
   if (!fallbackCenter) return featureCollection.features;
 
@@ -63,7 +67,16 @@ const FitToParcelles = ({
     }).getBounds();
     if (!bounds.isValid()) return;
 
-    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
+    map.fitBounds(bounds, {
+      padding: [24, 24],
+      maxZoom: 17,
+      animate: false,
+    });
+
+    if (map.getZoom() < MIN_FOCUS_ZOOM) {
+      map.setZoom(MIN_FOCUS_ZOOM);
+    }
+
     hasFitted.current = true;
   }, [featureCollection, userLocation, fallbackCenter, disabled, map]);
 
