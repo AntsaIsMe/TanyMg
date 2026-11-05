@@ -91,6 +91,7 @@ const OSMMap = () => {
   const [mapLayer, setMapLayer] = useState('plan');
   const [selection, setSelection] = useState(null);
   const [searchTarget, setSearchTarget] = useState(null);
+  const [hiddenStatuts, setHiddenStatuts] = useState(() => new Set());
 
   const clearParcelleParam = useCallback(() => {
     if (!searchParams.has('parcelle')) return;
@@ -109,7 +110,7 @@ const OSMMap = () => {
     [activeArea]
   );
 
-  const { featureCollection, legend, total, loading, error, reload } =
+  const { featureCollection, legend, loading, error, reload } =
     useParcelleMap(filters);
 
   const selectedParcelleFeature = useMemo(() => {
@@ -138,13 +139,54 @@ const OSMMap = () => {
     [parcelleTarget, searchTarget, userLocation]
   );
 
+  const visibleFeatureCollection = useMemo(() => {
+    if (hiddenStatuts.size === 0) return featureCollection;
+
+    return {
+      ...featureCollection,
+      features: featureCollection.features.filter(
+        (feature) =>
+          !hiddenStatuts.has(feature.properties?.code_statut)
+      ),
+    };
+  }, [featureCollection, hiddenStatuts]);
+
+  const visibleTotal = visibleFeatureCollection.features.length;
+  const allHidden = legend.length > 0 && visibleTotal === 0;
+
   const handlePlaceSelected = (place) => {
     clearParcelleParam();
     setSearchTarget(toFocusTarget(place));
     setSelection(toSelection(place));
   };
 
-  const empty = !loading && !error && total === 0;
+  const handleClearParcelle = () => {
+    clearParcelleParam();
+    setSelection((current) =>
+      current?.kind === 'parcelle' ? null : current
+    );
+  };
+
+  const handleToggleStatut = (code) => {
+    const hidingSelectedParcelle =
+      Boolean(parcelleCode) &&
+      !hiddenStatuts.has(code) &&
+      selectedParcelleFeature?.properties.code_statut === code;
+
+    setHiddenStatuts((current) => {
+      const next = new Set(current);
+      if (next.has(code)) {
+        next.delete(code);
+      } else {
+        next.add(code);
+      }
+      return next;
+    });
+
+    if (hidingSelectedParcelle) handleClearParcelle();
+  };
+
+  const empty = !loading && !error && visibleTotal === 0;
   const parcelleMissing =
     Boolean(parcelleCode) &&
     !loading &&
@@ -152,9 +194,11 @@ const OSMMap = () => {
     !selectedParcelleFeature;
   const emptyMessage = parcelleMissing
     ? "Cette parcelle n'a pas de contour affichable sur la carte."
-    : activeArea
-      ? 'Aucune parcelle dans cette zone.'
-      : undefined;
+    : allHidden
+      ? 'Tous les statuts sont masqués. Réactivez un statut dans la légende.'
+      : activeArea
+        ? 'Aucune parcelle dans cette zone.'
+        : undefined;
 
   return (
     <div className="relative h-full w-full">
@@ -180,16 +224,20 @@ const OSMMap = () => {
         />
         <MapController target={focusTarget} />
         <ParcelleLayer
-          featureCollection={featureCollection}
+          featureCollection={visibleFeatureCollection}
           selectedCode={selectedParcelleCode}
         />
         <FitToParcelles
-          featureCollection={featureCollection}
+          featureCollection={visibleFeatureCollection}
           userLocation={userLocation}
           fallbackCenter={center}
           disabled={Boolean(searchTarget) || Boolean(parcelleCode)}
         />
-        <ParcelleLegend legend={legend} />
+        <ParcelleLegend
+          legend={legend}
+          hiddenStatuts={hiddenStatuts}
+          onToggleStatut={handleToggleStatut}
+        />
       </MapContainer>
       <MapNotice
         loading={loading}

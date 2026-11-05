@@ -5,7 +5,7 @@ const MapNotice = ({ loading, error, empty, emptyMessage, onRetry }) => {
   if (!loading && !error && !empty) return null;
 
   return (
-    <div className="absolute bottom-6 left-1/2 z-[1000] w-[min(92vw,26rem)] -translate-x-1/2">
+    <div className="absolute bottom-24 left-1/2 z-[1000] w-[min(92vw,26rem)] -translate-x-1/2 sm:bottom-6">
       <div
         className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm shadow-lg ${
           error
