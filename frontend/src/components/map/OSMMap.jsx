@@ -71,7 +71,7 @@ const OSMMap = () => {
     () =>
       searchTarget ??
       (userLocation
-        ? { type: 'point', coords: userLocation, zoom: 13 }
+        ? { type: 'point', coords: userLocation, zoom: 15 }
         : null),
     [searchTarget, userLocation]
   );
