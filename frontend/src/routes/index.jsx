@@ -5,6 +5,7 @@ import ParcellesPage from '../pages/ParcellesPage';
 import Layout from '../components/shared/Layout';
 import SellPage from '../pages/SellPage';
 import DossierPage from '../pages/DossierPage';
+import LoginPage from '../pages/auth/LoginPage';
 
 export const router = createBrowserRouter([
   {
@@ -15,7 +16,9 @@ export const router = createBrowserRouter([
       { path: '/parcelles', element: <ParcellesPage /> },
       { path: '/parcelle/:id', element: <OneParcelle />},
       { path: '/vendre', element: <SellPage />},
-      { path: '/dossiers', element: <DossierPage />}
+      { path: '/dossiers', element: <DossierPage />},
+      { path: '/login', element: <LoginPage />}
+
 
     ],
   },
