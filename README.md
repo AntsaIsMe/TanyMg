@@ -41,6 +41,8 @@ npm install
 | `DB_NAME` | `tany_mg` | base utilisée |
 | `DB_SSL` | – | `true` pour activer TLS |
 | `PUBLIC_API_URL` | – | URL publique de l'API (logs de démarrage, `servers[]` de Swagger UI), ex. `https://api.tany.mg` ; sinon URL relative à la page |
+| `JWT_SECRET` | – | secret HS256 de signature des jetons ; **obligatoire** pour `POST /api/auth/login` |
+| `JWT_EXPIRES_IN` | `7d` | durée de vie du jeton (format `jsonwebtoken` : `15m`, `12h`, `7d`…) |
 | `NOMINATIM_BASE_URL` | `https://nominatim.openstreetmap.org` | instance Nominatim interrogée par `/api/geocode/search` |
 | `NOMINATIM_USER_AGENT` | `TanyMG/1.0 (…)` | `User-Agent` descriptif exigé par Nominatim |
 | `NOMINATIM_EMAIL` | – | contact transmis à Nominatim (facultatif) |
@@ -128,6 +130,7 @@ Les chemins sont préfixés par `/api/<ressource>` (montage automatique depuis l
 | `/api/statut` | idem | clé `code_statut`, couleur `#RRGGBB` |
 | `/api/fournir` | idem, clé composite | `/api/fournir/{numero_parcelle}/{numero_environnement}` |
 | `/api/user` | idem | **stub** : aucune persistance (voir Limites) |
+| `/api/auth` | `POST /login`, `GET /me` | connexion par **numéro de compte** + mot de passe bcrypt, jeton JWT ; `/me` exige `Authorization: Bearer <token>` |
 | `/api/geocode` | `GET /search`, `GET /suggestions` | `/search` interroge Nominatim ; `/suggestions` reste local (PostGIS) |
 
 Sur les listes de `parcelle`, `environnement` et `statut`, deux paramètres de tri sont acceptés :
@@ -149,6 +152,34 @@ Chaque ligne contient `numero_parcelle`, `region`, `commune`, `fokontany`, `prix
 `superficie_calculee_parcelle` et le statut de vente (`code_statut`, `libelle_statut`,
 `couleur_statut`). Quand une parcelle chevauche plusieurs zones administratives, la zone qui
 couvre la plus grande surface est retenue. Hors zones seedées, la localisation vaut `null`.
+
+### Authentification
+
+`POST /api/auth/login` attend `{ "numero": <numero_compte>, "password": "<mot de passe>" }`
+et renvoie `{ message, data: { token, compte } }`. Le jeton est un JWT HS256 à envoyer
+dans `Authorization: Bearer <token>` ; `GET /api/auth/me` renvoie alors le compte courant.
+
+```bash
+curl -s -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"numero": 1, "password": "test1234"}'
+
+curl -s http://localhost:3000/api/auth/me -H "Authorization: Bearer <token>"
+```
+
+L'identifiant est le **numéro de compte**, pas l'e-mail : récupérez-le avec
+`SELECT numero_compte, email_compte, role_compte FROM compte ORDER BY numero_compte`.
+Un numero inconnu et un mot de passe faux renvoient le même `401`.
+
+Les mots de passe sont stockés en bcrypt (`compte.password_compte`). Pour aligner une base
+existante (hash des valeurs encore en clair, ou réinitialisation globale) :
+
+```bash
+cd backend
+npm run passwords:hash                # hache les valeurs en clair, laisse les hashes intacts
+npm run passwords:hash -- --reset     # force test1234 sur tous les comptes
+npm run passwords:hash -- --dry-run   # simulation, rollback en fin de script
+```
 
 ### Géocodage et suggestions
 
@@ -200,6 +231,8 @@ Quatre moyens, détaillés dans [`docs/curl.md`](docs/curl.md) :
 - `backend/src/controllers/userController.js` est un **stub** : les cinq handlers renvoient des réponses
   codées en dur (`data: "res here"`), sans accès à la table `compte`. Ces routes sont marquées
   `x-stub: true` dans la documentation.
+- Seule `GET /api/auth/me` passe par `requireAuth` : les autres routes (parcelles, ventes, comptes)
+  ne sont pas encore protégées par le jeton.
 - Les violations de contraintes (doublon, clé étrangère) remontent en `500` : aucun `409`/`422` n'est géré.
 - Pas de pagination sur les listes CRUD ; seule `GET /api/parcelle/list` est paginée. Les listes acceptent le tri et, pour `/api/parcelle`, les filtres documentés ci-dessus.
 - Les suggestions et les filtres administratifs ne couvrent que les régions seedées

@@ -382,6 +382,15 @@ const geocodeError = {
 };
 
 export const components = {
+  securitySchemes: {
+    bearerAuth: {
+      type: "http",
+      scheme: "bearer",
+      bearerFormat: "JWT",
+      description:
+        "Jeton renvoyé par `POST /api/auth/login`, à envoyer dans l'en-tête `Authorization: Bearer <token>`.",
+    },
+  },
   schemas: {
     Error: {
       type: "object",
@@ -425,6 +434,37 @@ export const components = {
     Statut: statut,
     Fournir: fournir,
     Compte: compte,
+    LoginRequest: {
+      type: "object",
+      required: ["numero", "password"],
+      properties: {
+        numero: {
+          type: "integer",
+          minimum: 1,
+          description: "Numéro de compte (`compte.numero_compte`), pas l'e-mail.",
+          example: 1,
+        },
+        password: {
+          type: "string",
+          format: "password",
+          minLength: 1,
+          example: "test1234",
+        },
+      },
+    },
+    AuthSession: {
+      type: "object",
+      required: ["token", "compte"],
+      properties: {
+        token: {
+          type: "string",
+          description:
+            "Jeton JWT signé en HS256. À envoyer dans `Authorization: Bearer <token>`.",
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+        },
+        compte: ref("Compte"),
+      },
+    },
     GeocodePlace: geocodePlace,
     GeocodeSuggestion: geocodeSuggestion,
     GeocodeError: geocodeError,
@@ -646,6 +686,7 @@ export const components = {
     FournirListEnvelope: envelope(ref("Fournir"), true),
     CompteEnvelope: envelope(ref("Compte")),
     CompteListEnvelope: envelope(ref("Compte"), true),
+    LoginEnvelope: envelope(ref("AuthSession")),
   },
 
   parameters: {
@@ -752,6 +793,16 @@ export const components = {
         "application/json": {
           schema: { $ref: "#/components/schemas/Error" },
           example: { error: "internal server error" },
+        },
+      },
+    },
+    Unauthorized: {
+      description:
+        "Identifiants invalides, jeton absent, invalide ou expiré. Le message reste volontairement identique pour un numero inconnu et un mot de passe faux.",
+      content: {
+        "application/json": {
+          schema: { $ref: "#/components/schemas/Error" },
+          example: { error: "Numéro ou mot de passe incorrect." },
         },
       },
     },
