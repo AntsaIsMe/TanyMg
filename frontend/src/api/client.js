@@ -15,12 +15,37 @@ export class ApiError extends Error {
   }
 }
 
-export async function requestJson(path, { signal } = {}) {
+/**
+ * Reprend le message d'erreur `{ error }` de l'API quand il existe.
+ */
+async function readErrorMessage(response) {
+  try {
+    const payload = await response.json();
+    if (payload && typeof payload.error === 'string') return payload.error;
+    if (payload && typeof payload.message === 'string') return payload.message;
+  } catch {
+    // Corps non JSON : on garde le message générique.
+  }
+
+  return `Requête échouée (HTTP ${response.status}).`;
+}
+
+export async function requestJson(
+  path,
+  { signal, method = 'GET', body, token } = {}
+) {
+  const headers = { Accept: 'application/json' };
+
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
+
   let response;
 
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
-      headers: { Accept: 'application/json' },
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
       signal,
     });
   } catch (error) {
@@ -29,7 +54,7 @@ export async function requestJson(path, { signal } = {}) {
   }
 
   if (!response.ok) {
-    throw new ApiError(`Requête échouée (HTTP ${response.status}).`, {
+    throw new ApiError(await readErrorMessage(response), {
       status: response.status,
     });
   }
