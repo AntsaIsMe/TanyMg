@@ -46,6 +46,73 @@
  *       '500':
  *         $ref: '#/components/responses/InternalError'
  *
+ * /api/auth/register:
+ *   post:
+ *     tags: [Authentification]
+ *     summary: Créer un compte utilisateur ou géomètre
+ *     description: |
+ *       Inscription publique. Le rôle est limité à `USER` (acheteur ou vendeur)
+ *       et `GEOM` (géomètre) : `ADMIN` est refusé. Le mot de passe est haché en
+ *       bcrypt et le compte est créé sans jeton ; le client redirige vers la
+ *       connexion. Les pièces d'identité sont facultatives.
+ *     operationId: registerCompte
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [nom_compte, telephone_compte, password_compte, code_role]
+ *             properties:
+ *               nom_compte:
+ *                 type: string
+ *                 minLength: 2
+ *                 maxLength: 100
+ *               telephone_compte:
+ *                 type: string
+ *                 example: '0344980505'
+ *               password_compte:
+ *                 type: string
+ *                 minLength: 8
+ *                 maxLength: 72
+ *               code_role:
+ *                 type: string
+ *                 enum: [USER, GEOM]
+ *               adresse:
+ *                 type: string
+ *                 maxLength: 255
+ *               cin_recto:
+ *                 type: string
+ *                 format: binary
+ *               cin_verso:
+ *                 type: string
+ *                 format: binary
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/LoginRequest'
+ *     responses:
+ *       '201':
+ *         description: Compte créé.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CompteEnvelope'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '409':
+ *         description: Numéro et rôle déjà utilisés, ou mot de passe déjà associé au numéro.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                 redirect:
+ *                   type: string
+ *       '500':
+ *         $ref: '#/components/responses/InternalError'
+ *
  * /api/auth/me:
  *   get:
  *     tags: [Authentification]

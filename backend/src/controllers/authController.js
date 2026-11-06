@@ -8,11 +8,18 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import pool from "../config/db.js";
+import {
+  RegistrationError,
+  registerCompte,
+} from "../services/compteRegistration.js";
 
 const COMPTE_COLUMNS =
   "c.numero_compte, c.nom_compte, c.telephone_compte, r.libelle as role_compte, c.created_at_compte";
 
 const TELEPHONE_PATTERN = /^0\d{9}$/;
+
+/** Rôles qu'un visiteur peut choisir lui-même. ADMIN en est volontairement exclu. */
+const PUBLIC_REGISTRATION_ROLES = new Set(["USER", "GEOM"]);
 
 // Hash factice : garde un temps de reponse comparable quand le compte n'existe pas.
 const DUMMY_HASH =
@@ -68,6 +75,12 @@ function sendAuthError(res, error) {
     return res.status(error.status).json({ error: error.message });
   }
 
+  if (error instanceof RegistrationError) {
+    const payload = { error: error.message };
+    if (error.redirect) payload.redirect = error.redirect;
+    return res.status(error.status).json(payload);
+  }
+
   console.error(error);
   return res.status(500).json({ error: "internal server error" });
 }
@@ -115,6 +128,36 @@ export const login = async (req, res) => {
         token: signToken(publicCompte),
         compte: publicCompte,
       },
+    });
+  } catch (error) {
+    return sendAuthError(res, error);
+  }
+};
+
+/**
+ * POST /api/auth/register
+ * Corps : multipart ou JSON
+ *   { nom_compte, telephone_compte, password_compte, code_role, adresse? }
+ *   plus `cin_recto` / `cin_verso` en multipart.
+ *
+ * Seuls les rôles USER et GEOM sont acceptés. Le compte est créé sans jeton :
+ * le client redirige ensuite vers la connexion.
+ */
+export const register = async (req, res) => {
+  try {
+    const compte = await registerCompte({
+      nom: req.body?.nom_compte,
+      telephone: req.body?.telephone_compte ?? req.body?.numero,
+      password: req.body?.password_compte ?? req.body?.password,
+      codeRole: req.body?.code_role,
+      adresse: req.body?.adresse,
+      files: req.files,
+      allowedRoles: PUBLIC_REGISTRATION_ROLES,
+    });
+
+    return res.status(201).json({
+      message: "Compte créé avec succès",
+      data: compte,
     });
   } catch (error) {
     return sendAuthError(res, error);
