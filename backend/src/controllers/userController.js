@@ -1,10 +1,9 @@
-import fs from "node:fs/promises";
 import bcrypt from "bcrypt";
 import pool from "../config/db.js";
+import { discardSavedFiles, saveCinFiles } from "../services/compteCin.js";
 import {
   removeCompteCin,
   removeCompteDirectory,
-  saveCompteCin,
 } from "../services/compteStorage.js";
 
 function parseBoolean(value) {
@@ -12,34 +11,6 @@ function parseBoolean(value) {
   if (value === true || value === "true") return true;
   if (value === false || value === "false") return false;
   return null;
-}
-
-async function discardSavedFiles(absolutePaths) {
-  for (const absolutePath of absolutePaths) {
-    await fs.unlink(absolutePath).catch(() => {});
-  }
-}
-
-async function saveCinFiles(files, numeroCompte) {
-  const saved = { recto: null, verso: null, absolutePaths: [] };
-
-  try {
-    for (const [side, field] of [
-      ["recto", "cin_recto"],
-      ["verso", "cin_verso"],
-    ]) {
-      const file = files?.[field]?.[0];
-      if (!file) continue;
-
-      const result = await saveCompteCin(file, numeroCompte, side);
-      saved[side] = result.relativePath;
-      saved.absolutePaths.push(result.absolutePath);
-    }
-    return saved;
-  } catch (error) {
-    await discardSavedFiles(saved.absolutePaths);
-    throw error;
-  }
 }
 
 async function getAccountWithRole(id) {
