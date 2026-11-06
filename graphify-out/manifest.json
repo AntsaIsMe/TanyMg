@@ -1,1 +1,770 @@
-{}
+{
+  "backend/backend/scripts/seed-demo.js": {
+    "mtime": 1793989966.2356894,
+    "seen": 1793990505.4314187,
+    "ast_hash": "2e32dafe9e8583d562287427045e126e",
+    "semantic_hash": ""
+  },
+  "backend/package.json": {
+    "mtime": 1793990444.0104158,
+    "seen": 1793990505.4314275,
+    "ast_hash": "d98c19ed2178c0b062893598a0372a1d",
+    "semantic_hash": ""
+  },
+  "backend/scripts/build-admin-dataset.js": {
+    "mtime": 1793764592.272116,
+    "seen": 1793990505.4314318,
+    "ast_hash": "9f5146d005bd37e0d02836276d570924",
+    "semantic_hash": ""
+  },
+  "backend/scripts/hash-passwords.js": {
+    "mtime": 1793961734.5073366,
+    "seen": 1793990505.4314344,
+    "ast_hash": "7505fbe5c934e50b360f6052e0971540",
+    "semantic_hash": ""
+  },
+  "backend/scripts/init-db.js": {
+    "mtime": 1793764592.272116,
+    "seen": 1793990505.431437,
+    "ast_hash": "e52c4d31c939efd727e0f1ac0e8582a6",
+    "semantic_hash": ""
+  },
+  "backend/scripts/lib/sql.js": {
+    "mtime": 1793764592.2741818,
+    "seen": 1793990505.431439,
+    "ast_hash": "11487ad37f3a03ede588780e238a750c",
+    "semantic_hash": ""
+  },
+  "backend/scripts/migrate-roles.js": {
+    "mtime": 1793990437.4655187,
+    "seen": 1793990505.4314408,
+    "ast_hash": "aa377c7129a10aa5d77d48baed94cf5c",
+    "semantic_hash": ""
+  },
+  "backend/scripts/migrate-telephone.js": {
+    "mtime": 1793961714.741959,
+    "seen": 1793990505.4314427,
+    "ast_hash": "728dde606d0f3c7eae614c13e06e18bf",
+    "semantic_hash": ""
+  },
+  "backend/scripts/migrate-vente.js": {
+    "mtime": 1793900144.0753655,
+    "seen": 1793990505.4314442,
+    "ast_hash": "71cf3fbc334c4eb13576a34ac5c415c0",
+    "semantic_hash": ""
+  },
+  "backend/scripts/seed-admin.js": {
+    "mtime": 1793764592.2751725,
+    "seen": 1793990505.4314458,
+    "ast_hash": "7aadac2620858fc07c70f7a8e36a622d",
+    "semantic_hash": ""
+  },
+  "backend/scripts/seed-demo.js": {
+    "mtime": 1793990472.3936334,
+    "seen": 1793990505.4314473,
+    "ast_hash": "329aaf19db77a00d43bfe3fccc360a8c",
+    "semantic_hash": ""
+  },
+  "backend/scripts/seed-imertsiatosika.js": {
+    "mtime": 1793961782.7803154,
+    "seen": 1793990505.4314494,
+    "ast_hash": "b8c044a74541c5f8fda5c312e86f443c",
+    "semantic_hash": ""
+  },
+  "backend/scripts/smoke-test.js": {
+    "mtime": 1793764592.276155,
+    "seen": 1793990505.431451,
+    "ast_hash": "29c5e23414485902f1031442e9edad17",
+    "semantic_hash": ""
+  },
+  "backend/src/config/db.js": {
+    "mtime": 1793953552.852994,
+    "seen": 1793990505.4314525,
+    "ast_hash": "008fdccfde699d2f33ad488e9dc71bd7",
+    "semantic_hash": ""
+  },
+  "backend/src/controllers/authController.js": {
+    "mtime": 1793990512.6540215,
+    "seen": 1793990594.1412752,
+    "ast_hash": "36d85bd3530fc7420b871c246f494015",
+    "semantic_hash": ""
+  },
+  "backend/src/controllers/environnementController.js": {
+    "mtime": 1793378075.7365973,
+    "seen": 1793990505.4314554,
+    "ast_hash": "82f450d4e367cc32d46d3eb49b222dc6",
+    "semantic_hash": ""
+  },
+  "backend/src/controllers/fournirController.js": {
+    "mtime": 1793378075.7381096,
+    "seen": 1793990505.431457,
+    "ast_hash": "3e48b224a9eb4350812a6a2c9887536b",
+    "semantic_hash": ""
+  },
+  "backend/src/controllers/geocodeController.js": {
+    "mtime": 1793764592.2772512,
+    "seen": 1793990505.4314585,
+    "ast_hash": "38304df4cc7757c9dbb4f3aa915d13d9",
+    "semantic_hash": ""
+  },
+  "backend/src/controllers/parcelleController.js": {
+    "mtime": 1793764592.2772512,
+    "seen": 1793990505.4314601,
+    "ast_hash": "7965104a1b721e269927938b17fd2978",
+    "semantic_hash": ""
+  },
+  "backend/src/controllers/statutController.js": {
+    "mtime": 1793378075.7401495,
+    "seen": 1793990505.4314613,
+    "ast_hash": "8e6ee6b1e5b2df9b1c97a253cdb40d1b",
+    "semantic_hash": ""
+  },
+  "backend/src/controllers/territoireController.js": {
+    "mtime": 1793764592.2772512,
+    "seen": 1793990505.431463,
+    "ast_hash": "563e8c13fd0d45f6836155f8b2b79440",
+    "semantic_hash": ""
+  },
+  "backend/src/controllers/userController.js": {
+    "mtime": 1793990579.3786602,
+    "seen": 1793990594.1417139,
+    "ast_hash": "78717e4e5fce2c80e3456022925dcd4c",
+    "semantic_hash": ""
+  },
+  "backend/src/controllers/venteController.js": {
+    "mtime": 1793961782.7437935,
+    "seen": 1793990505.4314663,
+    "ast_hash": "51532f8a8666cc9f5dd48debc9ed3360",
+    "semantic_hash": ""
+  },
+  "backend/src/docs/auth.docs.js": {
+    "mtime": 1793961756.388938,
+    "seen": 1793990505.4314678,
+    "ast_hash": "8eb05deb7b240e2906a7bb0da99d0a8c",
+    "semantic_hash": ""
+  },
+  "backend/src/docs/components.js": {
+    "mtime": 1793963856.1535628,
+    "seen": 1793990505.431469,
+    "ast_hash": "9e4c83f4778e912da0a55bb149c3d7ab",
+    "semantic_hash": ""
+  },
+  "backend/src/docs/endpoints.docs.js": {
+    "mtime": 1793764592.2788506,
+    "seen": 1793990505.4314704,
+    "ast_hash": "a7b306271823e204f1aa1bec50533cd2",
+    "semantic_hash": ""
+  },
+  "backend/src/docs/environnement.docs.js": {
+    "mtime": 1793764592.2799387,
+    "seen": 1793990505.4314718,
+    "ast_hash": "1b4f780f0886dfe522d34fc5e167d8e9",
+    "semantic_hash": ""
+  },
+  "backend/src/docs/fournir.docs.js": {
+    "mtime": 1793764592.2810516,
+    "seen": 1793990505.4314735,
+    "ast_hash": "894d6a9ce665be7b8b326379ea644262",
+    "semantic_hash": ""
+  },
+  "backend/src/docs/geocode.docs.js": {
+    "mtime": 1793764592.281906,
+    "seen": 1793990505.4314744,
+    "ast_hash": "430d06247ab212a3d3f1c5d863cc79b1",
+    "semantic_hash": ""
+  },
+  "backend/src/docs/parcelle.docs.js": {
+    "mtime": 1793764592.281906,
+    "seen": 1793990505.4314759,
+    "ast_hash": "1785effce5527f249bcdd624da5a7325",
+    "semantic_hash": ""
+  },
+  "backend/src/docs/statut.docs.js": {
+    "mtime": 1793764592.2830145,
+    "seen": 1793990505.4314773,
+    "ast_hash": "d13d0d1598703353bc50c16c1f08e0ec",
+    "semantic_hash": ""
+  },
+  "backend/src/docs/swagger.js": {
+    "mtime": 1793958411.1176841,
+    "seen": 1793990505.4314785,
+    "ast_hash": "48b48de477af3a6a38d874ee35155eea",
+    "semantic_hash": ""
+  },
+  "backend/src/docs/territoire.docs.js": {
+    "mtime": 1793764592.2839694,
+    "seen": 1793990505.4314797,
+    "ast_hash": "62c81942df2cb6eb99b885e2041e9b1d",
+    "semantic_hash": ""
+  },
+  "backend/src/docs/user.docs.js": {
+    "mtime": 1793963858.466013,
+    "seen": 1793990505.4314811,
+    "ast_hash": "a4776ba8dc7acbedd3b25f6522da6bcf",
+    "semantic_hash": ""
+  },
+  "backend/src/docs/vente.docs.js": {
+    "mtime": 1793961790.7920835,
+    "seen": 1793990505.4314826,
+    "ast_hash": "358864f323eeeb6f4d539ce4312eb261",
+    "semantic_hash": ""
+  },
+  "backend/src/index.js": {
+    "mtime": 1793965007.3673048,
+    "seen": 1793990505.431484,
+    "ast_hash": "65ffba2ff003d52c07f543e2532b4c59",
+    "semantic_hash": ""
+  },
+  "backend/src/middlewares/authMiddleware.js": {
+    "mtime": 1793988096.9334164,
+    "seen": 1793990505.4314852,
+    "ast_hash": "da437970eedafecb8f51c814619cf4cb",
+    "semantic_hash": ""
+  },
+  "backend/src/middlewares/upload.js": {
+    "mtime": 1793347046.3651495,
+    "seen": 1793990505.4314866,
+    "ast_hash": "753586b93896f2f1c6b4c33f6caa3ec1",
+    "semantic_hash": ""
+  },
+  "backend/src/middlewares/venteUpload.js": {
+    "mtime": 1793900288.855054,
+    "seen": 1793990505.431488,
+    "ast_hash": "5f528c2961c530779d882304e04efff8",
+    "semantic_hash": ""
+  },
+  "backend/src/routes/authRoutes.js": {
+    "mtime": 1793965553.3341105,
+    "seen": 1793990505.4314907,
+    "ast_hash": "8838be647073b21cbd8352d3bf4cf60d",
+    "semantic_hash": ""
+  },
+  "backend/src/routes/environnementRoutes.js": {
+    "mtime": 1793378075.7411494,
+    "seen": 1793990505.431492,
+    "ast_hash": "8a184b67ee9f1bddd3b93b3cd6fce130",
+    "semantic_hash": ""
+  },
+  "backend/src/routes/fournirRoutes.js": {
+    "mtime": 1793378075.7411494,
+    "seen": 1793990505.4314933,
+    "ast_hash": "afc6194f7d273a630c9505c32cd31cf8",
+    "semantic_hash": ""
+  },
+  "backend/src/routes/geocodeRoutes.js": {
+    "mtime": 1793764592.2850149,
+    "seen": 1793990505.431495,
+    "ast_hash": "8b43129b43d2b8a0ec8f3afecc9cf4ad",
+    "semantic_hash": ""
+  },
+  "backend/src/routes/parcelleRoutes.js": {
+    "mtime": 1793764592.2859242,
+    "seen": 1793990505.431497,
+    "ast_hash": "ba9cf94b6f30514272cc4305f98cbecc",
+    "semantic_hash": ""
+  },
+  "backend/src/routes/statutRoutes.js": {
+    "mtime": 1793378075.742149,
+    "seen": 1793990505.4314988,
+    "ast_hash": "59d41a1d822e8654e1a39c9d9b548887",
+    "semantic_hash": ""
+  },
+  "backend/src/routes/territoireRoutes.js": {
+    "mtime": 1793764592.2859242,
+    "seen": 1793990505.4315,
+    "ast_hash": "5bd500c4b7d5423ece838e9c1a7bb3dc",
+    "semantic_hash": ""
+  },
+  "backend/src/routes/userRoutes.js": {
+    "mtime": 1793347183.5894513,
+    "seen": 1793990505.431502,
+    "ast_hash": "e9bca64f1ee897bae5edd4ea3fdbfe59",
+    "semantic_hash": ""
+  },
+  "backend/src/routes/venteRoutes.js": {
+    "mtime": 1793900434.4445956,
+    "seen": 1793990505.4315033,
+    "ast_hash": "91d54d7d7542074889d40d493e14f20b",
+    "semantic_hash": ""
+  },
+  "backend/src/services/adminAreaResolver.js": {
+    "mtime": 1793764592.2859242,
+    "seen": 1793990505.4315047,
+    "ast_hash": "55ffd084b0cbb765faafd3c59fdc7ac1",
+    "semantic_hash": ""
+  },
+  "backend/src/services/geojsonImport.js": {
+    "mtime": 1793900328.2448447,
+    "seen": 1793990505.431506,
+    "ast_hash": "daa03657941f8ceb0c236e1c17f96067",
+    "semantic_hash": ""
+  },
+  "backend/src/services/nominatimClient.js": {
+    "mtime": 1793764592.2869208,
+    "seen": 1793990505.431507,
+    "ast_hash": "7ee541bc56d1e310ccf46bbec7eddd20",
+    "semantic_hash": ""
+  },
+  "backend/src/services/parcelleQuery.js": {
+    "mtime": 1793764592.2869208,
+    "seen": 1793990505.4315085,
+    "ast_hash": "f54291b1f1b06a501997dabea94ab3e2",
+    "semantic_hash": ""
+  },
+  "backend/src/services/placeSuggestions.js": {
+    "mtime": 1793764592.2869208,
+    "seen": 1793990505.43151,
+    "ast_hash": "3742937900853fed0ce0ea34804c7dea",
+    "semantic_hash": ""
+  },
+  "backend/src/services/venteStorage.js": {
+    "mtime": 1793900360.3816972,
+    "seen": 1793990505.4315114,
+    "ast_hash": "ae850b537124a6a5b6e87aac87d70024",
+    "semantic_hash": ""
+  },
+  "backend/src/utils/publicUrls.js": {
+    "mtime": 1793764592.2885742,
+    "seen": 1793990505.4315126,
+    "ast_hash": "049eb8308fb673468b5d5305849e1e7e",
+    "semantic_hash": ""
+  },
+  "frontend/eslint.config.js": {
+    "mtime": 1793345929.0975623,
+    "seen": 1793990505.4315138,
+    "ast_hash": "3aa4b57d7f08181d86bde52a4dcb7f22",
+    "semantic_hash": ""
+  },
+  "frontend/package.json": {
+    "mtime": 1793764592.3150134,
+    "seen": 1793990505.4315152,
+    "ast_hash": "09224bfd9204a13fbfa1fb78547fa094",
+    "semantic_hash": ""
+  },
+  "frontend/src/App.jsx": {
+    "mtime": 1793959526.8651052,
+    "seen": 1793990505.4315166,
+    "ast_hash": "e4d77055826600944588c9655dad7c7a",
+    "semantic_hash": ""
+  },
+  "frontend/src/api/authApi.js": {
+    "mtime": 1793961800.132018,
+    "seen": 1793990505.4315183,
+    "ast_hash": "044f795b48cef785493b13d315257012",
+    "semantic_hash": ""
+  },
+  "frontend/src/api/client.js": {
+    "mtime": 1793965792.1196027,
+    "seen": 1793990505.4315195,
+    "ast_hash": "83f6beb011260a0744c5e6aa0e48d1d4",
+    "semantic_hash": ""
+  },
+  "frontend/src/api/geocodeApi.js": {
+    "mtime": 1793764592.3163745,
+    "seen": 1793990505.4315207,
+    "ast_hash": "ef2d804a5228c704b49f0a1f53251e9a",
+    "semantic_hash": ""
+  },
+  "frontend/src/api/parcelleApi.js": {
+    "mtime": 1793764592.317388,
+    "seen": 1793990505.4315224,
+    "ast_hash": "6a6f58c003b1e5226c7acfccf03ccd0a",
+    "semantic_hash": ""
+  },
+  "frontend/src/api/statutApi.js": {
+    "mtime": 1793764592.317388,
+    "seen": 1793990505.4315236,
+    "ast_hash": "6bc94e78386ed6e1b5b0e188db783971",
+    "semantic_hash": ""
+  },
+  "frontend/src/api/territoireApi.js": {
+    "mtime": 1793764592.3183913,
+    "seen": 1793990505.4315252,
+    "ast_hash": "0d5ef40cab74ae2a96b583eadc2b512e",
+    "semantic_hash": ""
+  },
+  "frontend/src/auth/AuthProvider.jsx": {
+    "mtime": 1793959526.837057,
+    "seen": 1793990505.4315264,
+    "ast_hash": "905b0806717578a4fa2614e20d322659",
+    "semantic_hash": ""
+  },
+  "frontend/src/auth/authContext.js": {
+    "mtime": 1793959526.837057,
+    "seen": 1793990505.4315276,
+    "ast_hash": "fcd7abf089f08269c39c1368c60a29a1",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/map/FitToParcelles.jsx": {
+    "mtime": 1793953552.8558552,
+    "seen": 1793990505.431529,
+    "ast_hash": "48cb20a502ce340fd9240e3d10ae17b8",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/map/MapController.jsx": {
+    "mtime": 1793953552.8568416,
+    "seen": 1793990505.4315302,
+    "ast_hash": "ca109f01526cb4e37354b0244e7e6aef",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/map/MapNotice.jsx": {
+    "mtime": 1793953552.8578413,
+    "seen": 1793990505.4315314,
+    "ast_hash": "b995fed4dd2299f3cd5bd0bce0236710",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/map/OSMMap.jsx": {
+    "mtime": 1793953552.8578413,
+    "seen": 1793990505.4315329,
+    "ast_hash": "15bdb95acb52c0d929f6a40222f15ae5",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/map/ParcelleDetailView.jsx": {
+    "mtime": 1793764592.3327775,
+    "seen": 1793990505.431534,
+    "ast_hash": "48d686dee6a8d2a6a2520de4781dc905",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/map/ParcelleLayer.jsx": {
+    "mtime": 1793764592.3337772,
+    "seen": 1793990505.4315357,
+    "ast_hash": "0a7d3ee5c8c342b1555a9f20338bfe99",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/map/ParcelleLegend.jsx": {
+    "mtime": 1793953552.8588421,
+    "seen": 1793990505.431537,
+    "ast_hash": "29f498b7dd6f7bcddbbd63c9d8deddb4",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/map/SearchBox.jsx": {
+    "mtime": 1793764592.3347726,
+    "seen": 1793990505.431538,
+    "ast_hash": "7db746efa6d9a2ea694ab096af1e503d",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/map/SearchSkeleton.jsx": {
+    "mtime": 1793764592.3357742,
+    "seen": 1793990505.4315395,
+    "ast_hash": "7ec7fdfa7e5fe1f5e4d0929e8322fca1",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/map/SearchSuggestions.jsx": {
+    "mtime": 1793764592.3357742,
+    "seen": 1793990505.4315407,
+    "ast_hash": "6bccb0b1566a52f0ed8a52316f6a35a5",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/parcelle/FilterCombobox.jsx": {
+    "mtime": 1793764592.3367739,
+    "seen": 1793990505.431542,
+    "ast_hash": "27976552913f0ba9fedf4324d39395de",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/parcelle/LocationValue.jsx": {
+    "mtime": 1793764592.3367739,
+    "seen": 1793990505.4315434,
+    "ast_hash": "b21dc361ab5ff4e6344a68760fc59f63",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/parcelle/ParcelleFilters.jsx": {
+    "mtime": 1793764592.337775,
+    "seen": 1793990505.431545,
+    "ast_hash": "8497dd9a721383a31317bdc5c02274e1",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/parcelle/ParcelleListCards.jsx": {
+    "mtime": 1793953552.8598392,
+    "seen": 1793990505.4315464,
+    "ast_hash": "e01c18ad69970ab86dc5b7df73150e0b",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/parcelle/ParcelleListStates.jsx": {
+    "mtime": 1793764592.338775,
+    "seen": 1793990505.4315479,
+    "ast_hash": "73d91a29acf0bd0ea92ac337078984ec",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/parcelle/ParcelleListTable.jsx": {
+    "mtime": 1793953552.8608432,
+    "seen": 1793990505.4315495,
+    "ast_hash": "3a1215de102014c9cf75700001a636ae",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/parcelle/ParcellePagination.jsx": {
+    "mtime": 1793764592.3392844,
+    "seen": 1793990505.431551,
+    "ast_hash": "b1e85b269abbfe9eb52a9cfdbbb43fab",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/parcelle/ParcelleStatusBadge.jsx": {
+    "mtime": 1793764592.3392844,
+    "seen": 1793990505.4315522,
+    "ast_hash": "5685cafae57f01d83360ccb1288fee16",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/shared/BackButton.jsx": {
+    "mtime": 1793764592.3403027,
+    "seen": 1793990505.4315538,
+    "ast_hash": "bfc34bcf928197be08a52fcd163f2df5",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/shared/Footer.jsx": {
+    "mtime": 1793764592.3403027,
+    "seen": 1793990505.4315553,
+    "ast_hash": "4e702110045ed93129c0e43de5e1c33a",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/shared/Header.jsx": {
+    "mtime": 1793966068.828272,
+    "seen": 1793990505.4315586,
+    "ast_hash": "f7e634c1c6ec0143a1cba271fab2dc48",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/shared/Layout.jsx": {
+    "mtime": 1793965985.326059,
+    "seen": 1793990505.4315603,
+    "ast_hash": "40adb0a2a48fd34471b02c537d1b1f60",
+    "semantic_hash": ""
+  },
+  "frontend/src/hooks/useGeocoding.js": {
+    "mtime": 1793764592.3423138,
+    "seen": 1793990505.4315617,
+    "ast_hash": "972db4ff62834de5055b205ed957ad4c",
+    "semantic_hash": ""
+  },
+  "frontend/src/hooks/useMapState.js": {
+    "mtime": 1793953552.8618536,
+    "seen": 1793990505.4315634,
+    "ast_hash": "e99a55030d37b755d1a85656d3eb319c",
+    "semantic_hash": ""
+  },
+  "frontend/src/hooks/useParcelle.js": {
+    "mtime": 1793764592.3423138,
+    "seen": 1793990505.4315648,
+    "ast_hash": "735e4261dfe09ede667712ca2c7726e7",
+    "semantic_hash": ""
+  },
+  "frontend/src/hooks/useParcelleList.js": {
+    "mtime": 1793764592.3433132,
+    "seen": 1793990505.4315662,
+    "ast_hash": "fdd9900c6c9f684ca0add651589b85eb",
+    "semantic_hash": ""
+  },
+  "frontend/src/hooks/useParcelleMap.js": {
+    "mtime": 1793764592.344313,
+    "seen": 1793990505.431568,
+    "ast_hash": "cc7e8288b3f63f3011c72c00d9836bd7",
+    "semantic_hash": ""
+  },
+  "frontend/src/hooks/useStatuts.js": {
+    "mtime": 1793764592.344313,
+    "seen": 1793990505.4315693,
+    "ast_hash": "42d7c098b69077564e4732dd388c4d3b",
+    "semantic_hash": ""
+  },
+  "frontend/src/hooks/useTerritoire.js": {
+    "mtime": 1793764592.344313,
+    "seen": 1793990505.4315708,
+    "ast_hash": "1f37c22b8cb5d8f6541e0e4c8a7c3d8d",
+    "semantic_hash": ""
+  },
+  "frontend/src/hooks/useUserLocation.js": {
+    "mtime": 1793764592.3453133,
+    "seen": 1793990505.4315722,
+    "ast_hash": "e89e496d6370efb05c8fb4bc61a4d91e",
+    "semantic_hash": ""
+  },
+  "frontend/src/main.jsx": {
+    "mtime": 1793764592.3463135,
+    "seen": 1793990505.4315739,
+    "ast_hash": "b9f9d50d8cc4c3d0bc0bd8128e2907fd",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/DossierPage.jsx": {
+    "mtime": 1793953552.8623643,
+    "seen": 1793990505.431575,
+    "ast_hash": "5d9265967ee4d5f63e40966a42024ba3",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/OneParcelle.jsx": {
+    "mtime": 1793764592.3463135,
+    "seen": 1793990505.4315765,
+    "ast_hash": "cf47c1e2ea45b8205a19b545aecb307b",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/ParcellesPage.jsx": {
+    "mtime": 1793764592.3473144,
+    "seen": 1793990505.4315782,
+    "ast_hash": "667e1c122abd45f5be785ac910662f70",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/SellPage.jsx": {
+    "mtime": 1793953552.8634188,
+    "seen": 1793990505.4315794,
+    "ast_hash": "288f734e259ef492c4f4e7055b6ecbf5",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/TerrainPage.jsx": {
+    "mtime": 1793764592.3473144,
+    "seen": 1793990505.431581,
+    "ast_hash": "aee5e37273c3b760b76c77a22239b6ed",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/auth/LoginPage.jsx": {
+    "mtime": 1793964636.0017908,
+    "seen": 1793990505.4315822,
+    "ast_hash": "685d32653f711787d36a340c36e162b0",
+    "semantic_hash": ""
+  },
+  "frontend/src/routes/index.jsx": {
+    "mtime": 1793965977.5945826,
+    "seen": 1793990505.4315836,
+    "ast_hash": "e5b42b2c114a2ec8fd43ec70e826a718",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/geocodeService.js": {
+    "mtime": 1793764592.3488257,
+    "seen": 1793990505.4315853,
+    "ast_hash": "460c143bbf915e49a5d951986d3f8fab",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/parcelleMapService.js": {
+    "mtime": 1793764592.3488257,
+    "seen": 1793990505.4315865,
+    "ast_hash": "08174dbe9fbd86b4e33d530853e44e9c",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/parcelleMapper.js": {
+    "mtime": 1793764592.349844,
+    "seen": 1793990505.4315882,
+    "ast_hash": "0d5918c92394b4427279a8edc48ee52c",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/parcelleService.js": {
+    "mtime": 1793764592.349844,
+    "seen": 1793990505.4315894,
+    "ast_hash": "4feada087972a15e814751749f1a8711",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/statutColor.js": {
+    "mtime": 1793764592.350861,
+    "seen": 1793990505.4315908,
+    "ast_hash": "a083b26b0a07c3c54664d018bcbe3287",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/statutJuridique.js": {
+    "mtime": 1793764592.350861,
+    "seen": 1793990505.4315925,
+    "ast_hash": "4f0f50374b406f55b434a483bfe9c324",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/statutService.js": {
+    "mtime": 1793764592.350861,
+    "seen": 1793990505.431594,
+    "ast_hash": "2750b1483600f72060bc62b5360c5e6e",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/territoireService.js": {
+    "mtime": 1793764592.350861,
+    "seen": 1793990505.4315956,
+    "ast_hash": "fd4bda5df087f6ca97020c56eee04932",
+    "semantic_hash": ""
+  },
+  "frontend/src/utils/formatters.js": {
+    "mtime": 1793764592.3518562,
+    "seen": 1793990505.431597,
+    "ast_hash": "fc2db89e2a19281b26a4147631c5e168",
+    "semantic_hash": ""
+  },
+  "frontend/vite.config.js": {
+    "mtime": 1793764592.3518562,
+    "seen": 1793990505.4315987,
+    "ast_hash": "27cf567bfe807bd1cb3370c140369e20",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/git-commit/SKILL.md": {
+    "mtime": 1793764592.2658303,
+    "seen": 1793990505.4316003,
+    "ast_hash": "c455c01557346922638aac06b81e7221",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/nodibranch/SKILL.md": {
+    "mtime": 1793764592.2668307,
+    "seen": 1793990505.431602,
+    "ast_hash": "022f190c953273887787330c4c4e6ce1",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1793967230.5250142,
+    "seen": 1793990505.4316034,
+    "ast_hash": "53e12972a10452b96449074d7906aa44",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1793963854.2526414,
+    "seen": 1793990505.431605,
+    "ast_hash": "8fb69f224d627ebdc9935c064d2c0651",
+    "semantic_hash": ""
+  },
+  "docs/curl.md": {
+    "mtime": 1793961821.3658571,
+    "seen": 1793990505.4316065,
+    "ast_hash": "f40db19042af21b58c7f7e3e4225449e",
+    "semantic_hash": ""
+  },
+  "docs/parcelle-coloration.md": {
+    "mtime": 1793764592.3108346,
+    "seen": 1793990505.431608,
+    "ast_hash": "4262dc741e5e316b1125dbf767aa8498",
+    "semantic_hash": ""
+  },
+  "frontend/README.md": {
+    "mtime": 1793345929.1257684,
+    "seen": 1793990505.4316096,
+    "ast_hash": "a28dc4cb878325f3e9e5649f3e1469ac",
+    "semantic_hash": ""
+  },
+  "frontend/index.html": {
+    "mtime": 1793959557.1120398,
+    "seen": 1793990505.431611,
+    "ast_hash": "57947e733be19a9c5e5436df4483a7d3",
+    "semantic_hash": ""
+  },
+  "frontend/src/plans/search-suggestions.md": {
+    "mtime": 1793764592.3473144,
+    "seen": 1793990505.4316127,
+    "ast_hash": "2d3a1c8dc1f8629c03a9a55316a73a98",
+    "semantic_hash": ""
+  },
+  "frontend/public/favicon.svg": {
+    "mtime": 1793345851.4554634,
+    "seen": 1793990505.4316142,
+    "ast_hash": "7e840862161341271697daa99a40d76b",
+    "semantic_hash": ""
+  },
+  "frontend/public/icons.svg": {
+    "mtime": 1793345851.5001278,
+    "seen": 1793990505.4316158,
+    "ast_hash": "3b4fcfcf393eca4d264dca4a4663bc37",
+    "semantic_hash": ""
+  },
+  "frontend/src/assets/Logo.png": {
+    "mtime": 1793764592.3272364,
+    "seen": 1793990505.4316173,
+    "ast_hash": "804d89e8ba1e2eea2805b48dbe0fb9b4",
+    "semantic_hash": ""
+  },
+  "backend/package-lock.json": {
+    "mtime": 1793956225.0999274,
+    "seen": 1793990505.431619,
+    "ast_hash": "26c25226590af45d9631ad2331035192",
+    "semantic_hash": ""
+  },
+  "frontend/package-lock.json": {
+    "mtime": 1793764592.3150134,
+    "seen": 1793990505.4316201,
+    "ast_hash": "149b9c976fd996e5b9e38df279c4ec0f",
+    "semantic_hash": ""
+  }
+}

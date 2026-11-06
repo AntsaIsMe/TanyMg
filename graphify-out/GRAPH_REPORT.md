@@ -1,197 +1,206 @@
 # Graph Report - tanyMG  (2026-11-06)
 
 ## Corpus Check
-- 129 files · ~52,803 words
+- 127 files · ~55,049 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: (none) 7, .css 2, .example 1)
 
 ## Summary
-- 642 nodes · 1269 edges · 40 communities (26 shown, 14 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 9 edges (avg confidence: 0.85)
+- 735 nodes · 1382 edges · 40 communities (27 shown, 13 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 17 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
+## Graph Freshness
+- Built from commit: `c6c3e568`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
+
 ## Community Hubs (Navigation)
-- Community 0
-- Community 1
-- Community 2
-- Community 3
-- Community 4
-- Community 5
-- Community 6
-- Community 7
-- Community 8
-- Community 9
-- Community 10
-- Community 11
-- Community 12
-- Community 13
-- Community 14
-- Community 15
-- Community 16
-- Community 17
-- Community 18
-- Community 19
-- Community 20
-- Community 21
-- Community 22
-- Community 23
-- Community 24
-- Community 25
-- Community 26
-- Community 27
-- Community 28
-- Community 29
+- venteController.js
+- ParcellesPage.jsx
+- requestData
+- frontend/package.json
+- OSMMap.jsx
+- Coloration des parcelles sur la carte
+- seed-imertsiatosika.js
+- backend/package.json
+- adminAreaResolver.js
+- geocodeService.js
+- backend/backend/scripts/seed-demo.js
+- hash-passwords.js
+- smoke-test.js
+- backend/scripts/seed-demo.js
+- venteUpload.js
+- fournirController.js
+- index.js
+- AGENTS.md
+- build-admin-dataset.js
+- seed-admin.js
+- Nodibranch (`nb`)
+- express
+- components.js
+- init-db.js
+- React + Vite
+- environnementController.js
+- statutController.js
+- territoireController.js
+- userController.js
+- upload.js
 
 ## God Nodes (most connected - your core abstractions)
 1. `react` - 23 edges
 2. `create()` - 19 edges
 3. `requestData()` - 18 edges
-4. `VenteError` - 15 edges
-5. `OSMMap()` - 15 edges
-6. `dotenv` - 14 edges
-7. `react-router-dom` - 14 edges
+4. `dotenv` - 16 edges
+5. `VenteError` - 15 edges
+6. `OSMMap()` - 15 edges
+7. `scripts` - 15 edges
 8. `ParcellesPage()` - 14 edges
-9. `scripts` - 13 edges
+9. `react-router-dom` - 14 edges
 10. `express` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `initSchemaAndData()` --calls--> `seedAdmin()`  [EXTRACTED]
-  backend/scripts/init-db.js → backend/scripts/seed-admin.js
-- `initSchemaAndData()` --calls--> `seedDemo()`  [EXTRACTED]
-  backend/scripts/init-db.js → backend/scripts/seed-demo.js
-- `seedAdmin()` --calls--> `applySqlFile()`  [EXTRACTED]
-  backend/scripts/seed-admin.js → backend/scripts/lib/sql.js
-- `search()` --calls--> `resolveCommune()`  [EXTRACTED]
-  backend/src/controllers/geocodeController.js → backend/src/services/adminAreaResolver.js
-- `search()` --calls--> `resolveRegion()`  [EXTRACTED]
-  backend/src/controllers/geocodeController.js → backend/src/services/adminAreaResolver.js
+- `Limites connues` --references--> `requireAuth()`  [INFERRED]
+  README.md → backend/src/middlewares/authMiddleware.js
+- `Atomic commits` --references--> `build()`  [INFERRED]
+  .opencode/skills/git-commit/SKILL.md → backend/scripts/build-admin-dataset.js
+- `Message format` --references--> `build()`  [INFERRED]
+  .opencode/skills/git-commit/SKILL.md → backend/scripts/build-admin-dataset.js
+- `Type chooser` --references--> `build()`  [INFERRED]
+  .opencode/skills/git-commit/SKILL.md → backend/scripts/build-admin-dataset.js
+- `Backend` --references--> `requireAuth()`  [INFERRED]
+  AGENTS.md → backend/src/middlewares/authMiddleware.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (40 total, 14 thin omitted)
+## Communities (40 total, 13 thin omitted)
 
-### Community 0 - "Community 0"
+### Community 0 - "venteController.js"
 Cohesion: 0.07
 Nodes (56): computeAreas(), create(), DOCUMENT_TYPES, enumValue(), fileFor(), getAll(), getDocument(), getOne() (+48 more)
 
-### Community 1 - "Community 1"
+### Community 1 - "ParcellesPage.jsx"
 Cohesion: 0.08
-Nodes (41): getStatuts(), ParcelleDetailView(), addDetail(), BASE_STYLE, createPopupContent(), ParcelleLayer(), styleFeature(), styleSelected() (+33 more)
+Nodes (43): getStatuts(), ParcelleDetailView(), addDetail(), BASE_STYLE, createPopupContent(), ParcelleLayer(), styleFeature(), styleSelected() (+35 more)
 
-### Community 2 - "Community 2"
-Cohesion: 0.10
-Nodes (33): getMe(), login(), ApiError, readErrorMessage(), requestData(), requestJson(), requestPage(), appendFilters() (+25 more)
-
-### Community 3 - "Community 3"
-Cohesion: 0.07
-Nodes (40): dependencies, leaflet@^1.9.4, lucide-react@^1.65.0, react@^19.3.1, react-dom@^19.3.1, react-leaflet@^5.0.0, react-router-dom@^7.18.5, tailwindcss@^4.3.3 (+32 more)
-
-### Community 4 - "Community 4"
-Cohesion: 0.13
-Nodes (19): App(), AuthContext, useAuth(), AuthProvider(), clearStoredSession(), readStoredSession(), writeStoredSession(), Footer() (+11 more)
-
-### Community 5 - "Community 5"
-Cohesion: 0.13
-Nodes (22): FitToParcelles(), MAX_FIT_DISTANCE_M, MIN_FOCUS_ZOOM, selectNearbyFeatures(), MapController(), MapNotice(), AREA_LEVELS, LAYERS (+14 more)
-
-### Community 6 - "Community 6"
-Cohesion: 0.09
-Nodes (23): backendRoot, clientConfig(), columnExists(), DEMO_PHONES, __dirname, main(), backendRoot, clientConfig() (+15 more)
-
-### Community 7 - "Community 7"
+### Community 2 - "requestData"
 Cohesion: 0.11
-Nodes (24): dependencies, adm-zip@^0.6.1, cors@^2.8.5, morgan@^1.10.0, multer@^1.4.5-lts.1, node-unrar-js@^2.0.2, nodibranch@^1.1.3, swagger-jsdoc@^6.3.0 (+16 more)
+Nodes (30): getMe(), login(), ApiError, readErrorMessage(), requestData(), requestJson(), requestPage(), appendFilters() (+22 more)
 
-### Community 8 - "Community 8"
-Cohesion: 0.16
-Nodes (22): ADMIN_LEVELS, AdminAreaError, CODE_COLUMN, configFor(), findByCode(), findByName(), findByNameUnaccented(), GEOM_COLUMN (+14 more)
+### Community 3 - "frontend/package.json"
+Cohesion: 0.08
+Nodes (32): tailwindcss@^4.3.3, @tailwindcss/vite@^4.3.3, devDependencies, eslint@^10.13.0, @eslint/js@^10.0.1, eslint-plugin-react-hooks@^7.1.1, eslint-plugin-react-refresh@^0.5.7, globals@^17.13.0 (+24 more)
 
-### Community 9 - "Community 9"
-Cohesion: 0.18
-Nodes (18): buildPath(), getPlaceSuggestions(), searchPlaces(), AREA_LABELS, SearchBox(), SearchSkeleton(), badgeClass(), LEVEL_LABELS (+10 more)
+### Community 4 - "OSMMap.jsx"
+Cohesion: 0.06
+Nodes (50): dependencies, leaflet@^1.9.4, lucide-react@^1.65.0, react@^19.3.1, react-dom@^19.3.1, react-leaflet@^5.0.0, react-router-dom@^7.18.5, App() (+42 more)
 
-### Community 10 - "Community 10"
-Cohesion: 0.13
-Nodes (19): ATTRIBUTION, BASE_URL, buildUrl(), cache, CACHE_MAX_ENTRIES, CACHE_TTL_MS, fetchJson(), inFlight (+11 more)
+### Community 5 - "Coloration des parcelles sur la carte"
+Cohesion: 0.07
+Nodes (26): Cas d'erreur à connaître, curl (bash, macOS, Linux, Git Bash, WSL), Géocodage et filtres de parcelles, Pièges fréquents, TanyMG API — tester les routes en ligne de commande, Voir le code HTTP et les en-têtes, Vérification globale en une commande, Windows PowerShell (+18 more)
 
-### Community 11 - "Community 11"
-Cohesion: 0.19
-Nodes (16): bcrypt@^6.0.0, backendRoot, clientConfig(), __dirname, hashPasswords(), main(), needsReset(), readOptions() (+8 more)
+### Community 6 - "seed-imertsiatosika.js"
+Cohesion: 0.08
+Nodes (27): pg@^8.23.1, backendRoot, clientConfig(), columnExists(), __dirname, main(), ROLE_CODES, backendRoot (+19 more)
 
-### Community 12 - "Community 12"
-Cohesion: 0.19
-Nodes (18): assert(), BASE_URL, call(), check(), cleanup(), created, expectBbox(), expectStatus() (+10 more)
+### Community 7 - "backend/package.json"
+Cohesion: 0.05
+Nodes (52): dependencies, adm-zip@^0.6.1, bcrypt@^6.0.0, cors@^2.8.5, jsonwebtoken@^9.0.3, morgan@^1.10.0, multer@^1.4.5-lts.1, node-unrar-js@^2.0.2 (+44 more)
 
-### Community 13 - "Community 13"
+### Community 8 - "adminAreaResolver.js"
+Cohesion: 0.05
+Nodes (64): pool, parseLimit(), parseQuery(), search(), sendGeocodeError(), suggestions(), toPlace(), toViewbox() (+56 more)
+
+### Community 9 - "geocodeService.js"
+Cohesion: 0.10
+Nodes (28): buildPath(), getPlaceSuggestions(), searchPlaces(), AREA_LABELS, SearchBox(), SearchSkeleton(), badgeClass(), LEVEL_LABELS (+20 more)
+
+### Community 10 - "backend/backend/scripts/seed-demo.js"
 Cohesion: 0.20
 Nodes (14): ACCOUNTS, backendRoot, buildVontovoronaLayout(), clientConfig(), __dirname, ENVIRONNEMENTS, geometryFor(), main() (+6 more)
 
-### Community 14 - "Community 14"
-Cohesion: 0.25
-Nodes (11): create(), getAll(), getList(), getParcelleGeoJson(), parseLimit(), parsePage(), sendParcelleQueryError(), update() (+3 more)
+### Community 11 - "hash-passwords.js"
+Cohesion: 0.39
+Nodes (7): backendRoot, clientConfig(), __dirname, hashPasswords(), main(), needsReset(), readOptions()
 
-### Community 15 - "Community 15"
-Cohesion: 0.18
-Nodes (4): pool, checkExists(), create(), router
+### Community 12 - "smoke-test.js"
+Cohesion: 0.19
+Nodes (18): assert(), BASE_URL, call(), check(), cleanup(), created, expectBbox(), expectStatus() (+10 more)
 
-### Community 16 - "Community 16"
+### Community 13 - "backend/scripts/seed-demo.js"
 Cohesion: 0.20
-Nodes (10): components, definition, __dirname, swaggerSpec, app, BASE_URL, __dirname, routesDir (+2 more)
+Nodes (14): ACCOUNTS, backendRoot, buildVontovoronaLayout(), clientConfig(), __dirname, ENVIRONNEMENTS, geometryFor(), main() (+6 more)
 
-### Community 17 - "Community 17"
-Cohesion: 0.15
-Nodes (13): scripts, build:admin, dev, migrate:telephone, migrate:vente, nb, nodibranch, passwords:hash (+5 more)
-
-### Community 18 - "Community 18"
-Cohesion: 0.23
-Nodes (12): build(), __dirname, inScope(), OUTPUT_FILE, readFeatures(), REGION_CODES, repoRoot, SOURCE_DIR (+4 more)
-
-### Community 19 - "Community 19"
+### Community 14 - "venteUpload.js"
 Cohesion: 0.22
-Nodes (11): backendRoot, clientConfig(), DATASET_PATH, __dirname, GEOM(), main(), readDataset(), repoRoot (+3 more)
+Nodes (9): DOCUMENT_EXTENSIONS, DOCUMENT_FIELDS, fields, MAX_VENTE_FILE_SIZE, runVenteUpload(), storage, TERRAIN_EXTENSIONS, upload (+1 more)
 
-### Community 20 - "Community 20"
-Cohesion: 0.31
-Nodes (11): parseLimit(), parseQuery(), search(), sendGeocodeError(), suggestions(), toPlace(), toViewbox(), filterPointsInsideArea() (+3 more)
+### Community 15 - "fournirController.js"
+Cohesion: 0.25
+Nodes (3): checkExists(), create(), router
 
-### Community 21 - "Community 21"
+### Community 16 - "index.js"
 Cohesion: 0.18
-Nodes (8): express@^4.19.2, jsonwebtoken@^9.0.3, requireAuth(), router, router, router, express, jsonwebtoken
+Nodes (11): dotenv@^16.6.1, definition, __dirname, swaggerSpec, app, BASE_URL, __dirname, routesDir (+3 more)
 
-### Community 22 - "Community 22"
-Cohesion: 0.17
-Nodes (9): compte, environnement, fournir, geocodeError, geocodePlace, geocodeSuggestion, geometry, parcelle (+1 more)
-
-### Community 23 - "Community 23"
+### Community 17 - "AGENTS.md"
 Cohesion: 0.22
-Nodes (10): dotenv@^16.6.1, pg@^8.23.1, backendRoot, createDatabaseIfMissing(), dbRoot, __dirname, getConfig(), initSchemaAndData() (+2 more)
+Nodes (7): antislop, DB, Frontend, Gotchas, graphify, Routes + controllers → nodibranch, Structure
 
-### Community 24 - "Community 24"
+### Community 18 - "build-admin-dataset.js"
+Cohesion: 0.14
+Nodes (18): build(), __dirname, inScope(), OUTPUT_FILE, readFeatures(), REGION_CODES, repoRoot, SOURCE_DIR (+10 more)
+
+### Community 19 - "seed-admin.js"
+Cohesion: 0.17
+Nodes (14): Backend, applySqlFile(), splitSqlStatements(), backendRoot, clientConfig(), DATASET_PATH, __dirname, GEOM() (+6 more)
+
+### Community 20 - "Nodibranch (`nb`)"
 Cohesion: 0.29
-Nodes (7): applySqlFile(), splitSqlStatements(), backendRoot, clientConfig(), dbRoot, __dirname, main()
+Nodes (6): Commands (run from `backend/`), Constraints to respect, Generated files, Mounting, Nodibranch (`nb`), Workflow for a new resource
 
-### Community 27 - "Community 27"
-Cohesion: 0.36
-Nodes (7): firstString(), getCommunes(), getFokontany(), getRegions(), sendAreas(), router, listAdminAreas()
+### Community 21 - "express"
+Cohesion: 0.25
+Nodes (5): express@^4.19.2, router, router, router, express
+
+### Community 22 - "components.js"
+Cohesion: 0.15
+Nodes (10): components, compte, environnement, fournir, geocodeError, geocodePlace, geocodeSuggestion, geometry (+2 more)
+
+### Community 23 - "init-db.js"
+Cohesion: 0.38
+Nodes (6): backendRoot, createDatabaseIfMissing(), dbRoot, __dirname, getConfig(), initSchemaAndData()
+
+### Community 24 - "React + Vite"
+Cohesion: 0.50
+Nodes (3): Expanding the ESLint configuration, React Compiler, React + Vite
+
+### Community 27 - "territoireController.js"
+Cohesion: 0.52
+Nodes (6): firstString(), getCommunes(), getFokontany(), getRegions(), sendAreas(), listAdminAreas()
+
+### Community 28 - "userController.js"
+Cohesion: 0.25
+Nodes (3): getAccountWithRole(), getOne(), router
 
 ## Knowledge Gaps
-- **14 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `dotenv` connect `Community 23` to `Community 6`, `Community 7`, `Community 10`, `Community 11`, `Community 12`, `Community 13`, `Community 15`, `Community 16`, `Community 19`, `Community 24`?**
-  _High betweenness centrality (0.143) - this node is a cross-community bridge._
-- **Should `Community 0` be split into smaller, more focused modules?**
+- **Why does `3. SearchBox Integration` connect `geocodeService.js` to `adminAreaResolver.js`?**
+  _High betweenness centrality (0.436) - this node is a cross-community bridge._
+- **Should `venteController.js` be split into smaller, more focused modules?**
   _Cohesion score 0.07350608143839238 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `Community 5` to `Community 1`, `Community 2`, `Community 3`, `Community 4`, `Community 9`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
-- **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.08022598870056497 - nodes in this community are weakly interconnected._
-- **Why does `express` connect `Community 21` to `Community 6`, `Community 7`, `Community 15`, `Community 16`, `Community 25`, `Community 26`, `Community 27`, `Community 28`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
-- **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.09696969696969697 - nodes in this community are weakly interconnected._
-- **Should `Community 3` be split into smaller, more focused modules?**
-  _Cohesion score 0.0664451827242525 - nodes in this community are weakly interconnected._
+- **Why does `suggestions()` connect `adminAreaResolver.js` to `geocodeService.js`?**
+  _High betweenness centrality (0.428) - this node is a cross-community bridge._
+- **Should `ParcellesPage.jsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.07526881720430108 - nodes in this community are weakly interconnected._
+- **Should `requestData` be split into smaller, more focused modules?**
+  _Cohesion score 0.11336032388663968 - nodes in this community are weakly interconnected._
+- **Should `frontend/package.json` be split into smaller, more focused modules?**
+  _Cohesion score 0.08235294117647059 - nodes in this community are weakly interconnected._
+- **Should `OSMMap.jsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.056576576576576575 - nodes in this community are weakly interconnected._
