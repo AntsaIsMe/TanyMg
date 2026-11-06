@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router-dom';
 import TerrainPage from '../pages/TerrainPage';
 import OneParcelle from '../pages/OneParcelle';
 import ParcellesPage from '../pages/ParcellesPage';
@@ -6,7 +6,7 @@ import Layout from '../components/shared/Layout';
 import SellPage from '../pages/SellPage';
 import DossierPage from '../pages/DossierPage';
 import LoginPage from '../pages/auth/LoginPage';
-import { useAuth } from '../auth/authContext';
+import RegisterPage from '../pages/auth/RegisterPage';
 
 export const router = createBrowserRouter([
   {
@@ -19,6 +19,7 @@ export const router = createBrowserRouter([
       { path: '/vendre', element: <SellPage />},
       { path: '/dossiers', element: <DossierPage />},
       { path: '/login', element: <LoginPage />},
+      { path: '/register', element: <RegisterPage />},
     ],
   },
 ]);

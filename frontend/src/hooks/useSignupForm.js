@@ -1,0 +1,118 @@
+/**
+ * État et soumission du formulaire d'inscription.
+ *
+ * Le hook ne connaît ni le rôle imposé (admin) ni la navigation : il reçoit un
+ * code de rôle fixe ou le résout depuis le choix du visiteur, puis délègue la
+ * suite à `onSuccess`.
+ */
+import { useCallback, useState } from 'react';
+import { register } from '../api/authApi';
+import {
+  buildSignupFormData,
+  findSignupRole,
+  validateSignup,
+} from '../services/signupService';
+
+const INITIAL_VALUES = {
+  nom: '',
+  telephone: '',
+  adresse: '',
+  password: '',
+  confirmPassword: '',
+  role: '',
+  cinRecto: null,
+  cinVerso: null,
+};
+
+/**
+ * @param {object} [options]
+ * @param {string|null} [options.fixedRole] Code de rôle imposé (ex. `ADMIN`).
+ * @param {(compte: object) => void} [options.onSuccess] Appelé après création.
+ * @returns {object} Valeurs, erreurs et actions du formulaire.
+ */
+export const useSignupForm = ({ fixedRole = null, onSuccess } = {}) => {
+  const [values, setValues] = useState(INITIAL_VALUES);
+  const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  /**
+   * Met à jour un champ texte et efface son erreur.
+   *
+   * @param {string} name Nom du champ.
+   * @param {string} value Nouvelle valeur.
+   */
+  const setField = useCallback((name, value) => {
+    setValues((current) => ({ ...current, [name]: value }));
+    setErrors((current) => {
+      if (!current[name]) return current;
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
+  }, []);
+
+  /**
+   * Met à jour un fichier et efface son erreur.
+   *
+   * @param {string} name Nom du champ.
+   * @param {File|null} file Fichier choisi.
+   */
+  const setFile = useCallback((name, file) => {
+    setValues((current) => ({ ...current, [name]: file }));
+    setErrors((current) => {
+      if (!current[name]) return current;
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
+  }, []);
+
+  /**
+   * Valide puis envoie le formulaire.
+   *
+   * @param {React.FormEvent<HTMLFormElement>} event
+   */
+  const handleSubmit = useCallback(
+    async (event) => {
+      event.preventDefault();
+
+      const nextErrors = validateSignup(values, {
+        requireRole: !fixedRole,
+      });
+
+      if (Object.keys(nextErrors).length > 0) {
+        setErrors(nextErrors);
+        setSubmitError('');
+        return;
+      }
+
+      setErrors({});
+      setSubmitError('');
+      setSubmitting(true);
+
+      try {
+        const codeRole = fixedRole ?? findSignupRole(values.role).codeRole;
+        const compte = await register(buildSignupFormData(values, codeRole));
+        onSuccess?.(compte);
+      } catch (error) {
+        setSubmitError(
+          error?.message || "Inscription impossible. Réessayez."
+        );
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [values, fixedRole, onSuccess]
+  );
+
+  return {
+    values,
+    errors,
+    submitError,
+    submitting,
+    setField,
+    setFile,
+    handleSubmit,
+  };
+};

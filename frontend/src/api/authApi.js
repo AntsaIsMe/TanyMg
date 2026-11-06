@@ -11,6 +11,16 @@ export const login = ({ numero, password }) =>
   });
 
 /**
+ * Crée un compte public (utilisateur ou géomètre).
+ * Reponse : le compte cree, sans jeton.
+ */
+export const register = (formData) =>
+  requestData('/api/auth/register', {
+    method: 'POST',
+    body: formData,
+  });
+
+/**
  * Revalide un jeton stocke et renvoie le compte courant.
  */
 export const getMe = (token) => requestData('/api/auth/me', { token });

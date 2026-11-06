@@ -3,11 +3,14 @@ import Header from './Header';
 import Footer from './Footer';
 import { useAuth } from '../../auth/authContext';
 
+/** Pages accessibles sans session. */
+const PUBLIC_PATHS = new Set(['/login', '/register']);
+
 export default function Layout() {
   const { compte } = useAuth();
   const location = useLocation();
 
-  if (!compte && location.pathname !== '/login') {
+  if (!compte && !PUBLIC_PATHS.has(location.pathname)) {
     return <Navigate to="/login" replace />;
   }
 

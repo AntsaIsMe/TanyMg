@@ -36,7 +36,10 @@ export async function requestJson(
 ) {
   const headers = { Accept: 'application/json' };
 
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  // FormData porte son propre Content-Type (avec le boundary) : le laisser au navigateur.
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
+
+  if (body !== undefined && !isFormData) headers['Content-Type'] = 'application/json';
 
   // ponytail: auto-inject token from sessionStorage if not explicitly provided
   const session = sessionStorage.getItem('tany.session');
@@ -50,7 +53,7 @@ export async function requestJson(
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
       signal,
     });
   } catch (error) {
