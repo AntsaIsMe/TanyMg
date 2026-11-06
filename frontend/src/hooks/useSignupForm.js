@@ -10,7 +10,9 @@ import { register } from '../api/authApi';
 import {
   buildSignupFormData,
   findSignupRole,
+  STEP_FIELDS,
   validateSignup,
+  validateSignupStep,
 } from '../services/signupService';
 
 const INITIAL_VALUES = {
@@ -69,6 +71,27 @@ export const useSignupForm = ({ fixedRole = null, onSuccess } = {}) => {
   }, []);
 
   /**
+   * Valide une étape du carrousel et remplace uniquement ses erreurs.
+   *
+   * @param {string} stepKey Clé de l'étape.
+   * @returns {boolean} `true` si l'étape est valide.
+   */
+  const validateStep = useCallback(
+    (stepKey) => {
+      const stepErrors = validateSignupStep(stepKey, values);
+
+      setErrors((current) => {
+        const next = { ...current };
+        for (const field of STEP_FIELDS[stepKey]) delete next[field];
+        return { ...next, ...stepErrors };
+      });
+
+      return Object.keys(stepErrors).length === 0;
+    },
+    [values]
+  );
+
+  /**
    * Valide puis envoie le formulaire.
    *
    * @param {React.FormEvent<HTMLFormElement>} event
@@ -113,6 +136,7 @@ export const useSignupForm = ({ fixedRole = null, onSuccess } = {}) => {
     submitting,
     setField,
     setFile,
+    validateStep,
     handleSubmit,
   };
 };

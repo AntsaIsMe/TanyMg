@@ -1,10 +1,11 @@
 /**
- * Inscription publique.
+ * Inscription publique, présentée en carrousel d'étapes.
  *
- * Le visiteur crée un compte utilisateur (acheteur ou vendeur) ou géomètre.
- * Le compte est créé sans jeton : on redirige vers la connexion.
+ * Chaque étape est validée avant de passer à la suivante ; la dernière
+ * soumet le formulaire. Le compte est créé sans jeton : on redirige ensuite
+ * vers la connexion.
  */
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../../components/auth/AuthLayout';
 import FileField from '../../components/auth/FileField';
@@ -14,9 +15,17 @@ import PasswordField from '../../components/auth/PasswordField';
 import RoleChoice from '../../components/auth/RoleChoice';
 import { useSignupForm } from '../../hooks/useSignupForm';
 import { formatPhone } from '../../services/phoneService';
+import { SIGNUP_STEPS } from '../../services/signupService';
+
+const LAST_STEP_INDEX = SIGNUP_STEPS.length - 1;
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const [stepIndex, setStepIndex] = useState(0);
+  const step = SIGNUP_STEPS[stepIndex];
+  const isLastStep = stepIndex === LAST_STEP_INDEX;
+  const stepTitleRef = useRef(null);
+  const hasMounted = useRef(false);
 
   const handleSuccess = useCallback(() => {
     navigate('/login', {
@@ -25,116 +34,203 @@ export default function RegisterPage() {
     });
   }, [navigate]);
 
-  const { values, errors, submitError, submitting, setField, setFile, handleSubmit } =
+  const { values, errors, submitError, submitting, setField, setFile, validateStep, handleSubmit } =
     useSignupForm({ onSuccess: handleSuccess });
 
+  // Place le focus sur le titre de l'étape, sans le voler au premier rendu.
+  useEffect(() => {
+    if (!hasMounted.current) {
+      hasMounted.current = true;
+      return;
+    }
+    stepTitleRef.current?.focus();
+  }, [stepIndex]);
+
+  const goToNextStep = () => {
+    if (validateStep(step.key)) {
+      setStepIndex((current) => Math.min(current + 1, LAST_STEP_INDEX));
+    }
+  };
+
+  const goToPreviousStep = () => {
+    setStepIndex((current) => Math.max(current - 1, 0));
+  };
+
+  const handleFormSubmit = (event) => {
+    if (isLastStep) {
+      // Si une étape précédente n'est plus valide (retour arrière), on y ramène
+      // l'utilisateur au lieu de lui montrer une erreur invisible.
+      const firstInvalidStep = SIGNUP_STEPS.findIndex(
+        (item) => !validateStep(item.key)
+      );
+
+      if (firstInvalidStep !== -1) {
+        event.preventDefault();
+        setStepIndex(firstInvalidStep);
+        return;
+      }
+
+      handleSubmit(event);
+      return;
+    }
+
+    event.preventDefault();
+    goToNextStep();
+  };
+
   return (
-    <AuthLayout asideTitle="Un compte pour acheter, vendre ou relever.">
+    <AuthLayout asideTitle="Tany MG">
       <h1 className="text-3xl font-semibold text-primary-strong lg:text-4xl">
         Créer un compte
       </h1>
-      <p className="mt-2 text-sm text-gray-600">
-        Choisissez votre profil, puis renseignez vos coordonnées.
+
+      <p aria-live="polite" className="mt-3 text-sm text-gray-600">
+        Étape {stepIndex + 1} sur {SIGNUP_STEPS.length} · {step.title}
       </p>
+      <div aria-hidden="true" className="mt-2 flex gap-1.5">
+        {SIGNUP_STEPS.map((item, index) => (
+          <span
+            key={item.key}
+            className={`h-1.5 flex-1 rounded-full ${
+              index <= stepIndex ? 'bg-primary-strong' : 'bg-primary/20'
+            }`}
+          />
+        ))}
+      </div>
 
       <FormAlert>{submitError}</FormAlert>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
-        <RoleChoice
-          value={values.role}
-          onChange={(role) => setField('role', role)}
-          error={errors.role}
-        />
+      <form onSubmit={handleFormSubmit} noValidate className="mt-6">
+        <div key={step.key} className="auth-step min-h-[19rem] space-y-5 sm:min-h-[21rem]">
+          <h2
+            ref={stepTitleRef}
+            tabIndex={-1}
+            className="rounded text-lg font-semibold text-primary-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-strong"
+          >
+            {step.title}
+          </h2>
 
-        <FormField
-          id="nom"
-          label="Nom complet"
-          required
-          value={values.nom}
-          onChange={(event) => setField('nom', event.target.value)}
-          error={errors.nom}
-          autoComplete="name"
-          placeholder="Nom et prénoms"
-          maxLength={100}
-        />
+          {step.key === 'profil' && (
+            <RoleChoice
+              value={values.role}
+              onChange={(role) => setField('role', role)}
+              error={errors.role}
+            />
+          )}
 
-        <FormField
-          id="telephone"
-          type="tel"
-          inputMode="tel"
-          label="Numéro de téléphone"
-          required
-          value={values.telephone}
-          onChange={(event) => setField('telephone', formatPhone(event.target.value))}
-          error={errors.telephone}
-          hint="Format mobile malgache, ex. 034 12 345 67."
-          autoComplete="tel-national"
-          spellCheck={false}
-          placeholder="034 12 345 67"
-        />
+          {step.key === 'identite' && (
+            <>
+              <FormField
+                id="nom"
+                label="Nom complet"
+                required
+                value={values.nom}
+                onChange={(event) => setField('nom', event.target.value)}
+                error={errors.nom}
+                autoComplete="name"
+                placeholder="Nom et prénoms"
+                maxLength={100}
+              />
 
-        <FormField
-          id="adresse"
-          label="Adresse"
-          value={values.adresse}
-          onChange={(event) => setField('adresse', event.target.value)}
-          error={errors.adresse}
-          hint="Facultatif. Commune ou quartier suffit."
-          autoComplete="street-address"
-          maxLength={255}
-        />
+              <FormField
+                id="telephone"
+                type="tel"
+                inputMode="tel"
+                label="Numéro de téléphone"
+                required
+                value={values.telephone}
+                onChange={(event) =>
+                  setField('telephone', formatPhone(event.target.value))
+                }
+                error={errors.telephone}
+                autoComplete="tel-national"
+                spellCheck={false}
+                placeholder="034 12 345 67"
+              />
 
-        <PasswordField
-          id="password"
-          label="Mot de passe"
-          required
-          value={values.password}
-          onChange={(event) => setField('password', event.target.value)}
-          error={errors.password}
-          hint="8 caractères minimum."
-          autoComplete="new-password"
-        />
+              <FormField
+                id="adresse"
+                label="Adresse"
+                value={values.adresse}
+                onChange={(event) => setField('adresse', event.target.value)}
+                error={errors.adresse}
+                autoComplete="street-address"
+                maxLength={255}
+              />
+            </>
+          )}
 
-        <PasswordField
-          id="confirmPassword"
-          label="Confirmer le mot de passe"
-          required
-          value={values.confirmPassword}
-          onChange={(event) => setField('confirmPassword', event.target.value)}
-          error={errors.confirmPassword}
-          autoComplete="new-password"
-        />
+          {step.key === 'compte' && (
+            <>
+              <PasswordField
+                id="password"
+                label="Mot de passe"
+                required
+                value={values.password}
+                onChange={(event) => setField('password', event.target.value)}
+                error={errors.password}
+                autoComplete="new-password"
+              />
 
-        <fieldset className="space-y-4 border-t border-primary/15 pt-4">
-          <legend className="text-sm font-medium text-gray-800">
-            Pièce d'identité
-            <span className="ml-1 font-normal text-gray-600">(facultatif)</span>
-          </legend>
-          <FileField
-            id="cinRecto"
-            label="Recto"
-            file={values.cinRecto}
-            onChange={(file) => setFile('cinRecto', file)}
-            error={errors.cinRecto}
-          />
-          <FileField
-            id="cinVerso"
-            label="Verso"
-            file={values.cinVerso}
-            onChange={(file) => setFile('cinVerso', file)}
-            error={errors.cinVerso}
-            hint="JPEG, PNG, WebP ou PDF, 10 Mo maximum par fichier."
-          />
-        </fieldset>
+              <PasswordField
+                id="confirmPassword"
+                label="Confirmer le mot de passe"
+                required
+                value={values.confirmPassword}
+                onChange={(event) =>
+                  setField('confirmPassword', event.target.value)
+                }
+                error={errors.confirmPassword}
+                autoComplete="new-password"
+              />
 
-        <button
-          type="submit"
-          disabled={submitting}
-          aria-busy={submitting}
-          className="w-full cursor-pointer rounded-lg bg-primary-strong px-4 py-3.5 text-base font-semibold text-white transition-colors hover:bg-primary-strong/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {submitting ? 'Création du compte…' : 'Créer mon compte'}
-        </button>
+              <fieldset className="space-y-4 border-t border-primary/15 pt-4">
+                <legend className="text-sm font-medium text-gray-800">
+                  Pièce d'identité
+                </legend>
+                <FileField
+                  id="cinRecto"
+                  label="Face"
+                  file={values.cinRecto}
+                  onChange={(file) => setFile('cinRecto', file)}
+                  error={errors.cinRecto}
+                />
+                <FileField
+                  id="cinVerso"
+                  label="Dos"
+                  file={values.cinVerso}
+                  onChange={(file) => setFile('cinVerso', file)}
+                  error={errors.cinVerso}
+                />
+              </fieldset>
+            </>
+          )}
+        </div>
+
+        <div className="mt-6 flex gap-3">
+          {stepIndex > 0 && (
+            <button
+              type="button"
+              onClick={goToPreviousStep}
+              className="cursor-pointer rounded-lg border border-primary/30 px-4 py-3.5 text-base font-semibold text-primary-strong transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
+            >
+              Précédent
+            </button>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            aria-busy={submitting}
+            className="flex-1 cursor-pointer rounded-lg bg-primary-strong px-4 py-3.5 text-base font-semibold text-white transition-colors hover:bg-primary-strong/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            {isLastStep
+              ? submitting
+                ? 'Création du compte…'
+                : 'Créer mon compte'
+              : 'Suivant'}
+          </button>
+        </div>
       </form>
 
       <p className="mt-6 text-center text-sm text-gray-600">

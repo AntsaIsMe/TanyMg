@@ -1,6 +1,7 @@
 /**
- * Règles de l'auto-inscription : rôles proposés, validation du formulaire et
- * construction du corps multipart attendu par `POST /api/auth/register`.
+ * Règles de l'auto-inscription : rôles proposés, étapes du carrousel,
+ * validation et construction du corps multipart attendu par
+ * `POST /api/auth/register`.
  */
 import { isValidPhone, normalizePhone } from './phoneService';
 
@@ -24,35 +25,35 @@ const PASSWORD_MAX_LENGTH = 72;
 const ADRESSE_MAX_LENGTH = 255;
 
 /**
- * Choix proposés au visiteur. "Acheteur" et "Vendeur" partagent le code
- * `USER` : la base distingue les capacités, pas l'intention déclarée.
+ * Choix proposés au visiteur.
+ *
+ * Acheteur et vendeur partagent le même compte `USER` en base : les présenter
+ * comme une seule option évite deux comptes pour la même personne.
  */
 export const SIGNUP_ROLES = [
-  {
-    value: 'acheteur',
-    codeRole: 'USER',
-    label: 'Acheteur',
-    description: 'Je cherche une parcelle à acheter.',
-  },
-  {
-    value: 'vendeur',
-    codeRole: 'USER',
-    label: 'Vendeur',
-    description: 'Je mets une parcelle en vente.',
-  },
-  {
-    value: 'geometre',
-    codeRole: 'GEOM',
-    label: 'Géomètre',
-    description: 'Je réalise des relevés et des plans.',
-  },
+  { value: 'user', codeRole: 'USER', label: 'Acheteur / Vendeur' },
+  { value: 'geometre', codeRole: 'GEOM', label: 'Géomètre' },
 ];
+
+/** Étapes du carrousel d'inscription, dans l'ordre d'affichage. */
+export const SIGNUP_STEPS = [
+  { key: 'profil', title: 'Profil' },
+  { key: 'identite', title: 'Identité' },
+  { key: 'compte', title: 'Compte' },
+];
+
+/** Champs validés par étape, utilisés pour ne remplacer que leurs erreurs. */
+export const STEP_FIELDS = {
+  profil: ['role'],
+  identite: ['nom', 'telephone', 'adresse'],
+  compte: ['password', 'confirmPassword', 'cinRecto', 'cinVerso'],
+};
 
 /**
  * Retrouve un choix de rôle par sa valeur.
  *
  * @param {string} value
- * @returns {{ value: string, codeRole: string, label: string, description: string }|null}
+ * @returns {{ value: string, codeRole: string, label: string }|null}
  */
 export const findSignupRole = (value) =>
   SIGNUP_ROLES.find((role) => role.value === value) ?? null;
@@ -62,17 +63,84 @@ export const findSignupRole = (value) =>
  *
  * @param {File|null} file
  * @param {string} label Nom du champ, pour le message d'erreur.
- * @returns {string|null} Message d'erreur, ou null.
+ * @returns {string|undefined}
  */
 const validateCinFile = (file, label) => {
-  if (!file) return null;
-  if (file.size > MAX_CIN_FILE_SIZE) {
-    return `${label} dépasse 10 Mo.`;
-  }
+  if (!file) return undefined;
+  if (file.size > MAX_CIN_FILE_SIZE) return `${label} dépasse 10 Mo.`;
   if (!CIN_MIME_TYPES.has(file.type)) {
     return `${label} doit être une image JPEG, PNG, WebP ou un PDF.`;
   }
-  return null;
+  return undefined;
+};
+
+/**
+ * Supprime les entrées indéfinies d'un objet d'erreurs.
+ *
+ * @param {Record<string, string|undefined>} errors
+ * @returns {Record<string, string>}
+ */
+const compact = (errors) =>
+  Object.fromEntries(
+    Object.entries(errors).filter(([, message]) => Boolean(message))
+  );
+
+const validateNom = (nom) =>
+  nom.length < NOM_MIN_LENGTH || nom.length > NOM_MAX_LENGTH
+    ? `Le nom doit contenir entre ${NOM_MIN_LENGTH} et ${NOM_MAX_LENGTH} caractères.`
+    : undefined;
+
+const validateTelephone = (telephone) =>
+  isValidPhone(normalizePhone(telephone))
+    ? undefined
+    : 'Entrez un numéro valide (ex. 034 12 345 67).';
+
+const validateAdresse = (adresse) =>
+  adresse.length > ADRESSE_MAX_LENGTH
+    ? `L'adresse ne peut pas dépasser ${ADRESSE_MAX_LENGTH} caractères.`
+    : undefined;
+
+const validatePassword = (password) =>
+  password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH
+    ? `Le mot de passe doit contenir entre ${PASSWORD_MIN_LENGTH} et ${PASSWORD_MAX_LENGTH} caractères.`
+    : undefined;
+
+const validateConfirmation = (password, confirmPassword) =>
+  password === confirmPassword
+    ? undefined
+    : 'Les deux mots de passe ne correspondent pas.';
+
+/**
+ * Valide les champs d'une seule étape du carrousel.
+ *
+ * @param {string} stepKey Clé de l'étape (`profil`, `identite`, `compte`).
+ * @param {object} values Valeurs du formulaire.
+ * @returns {Record<string, string>} Erreurs des champs de l'étape.
+ */
+export const validateSignupStep = (stepKey, values) => {
+  if (stepKey === 'profil') {
+    return compact({
+      role: findSignupRole(values.role) ? undefined : 'Choisissez votre profil.',
+    });
+  }
+
+  if (stepKey === 'identite') {
+    return compact({
+      nom: validateNom(values.nom.trim()),
+      telephone: validateTelephone(values.telephone),
+      adresse: validateAdresse(values.adresse.trim()),
+    });
+  }
+
+  return compact({
+    password: validatePassword(values.password),
+    confirmPassword: validateConfirmation(
+      values.password,
+      values.confirmPassword
+    ),
+    cinRecto: validateCinFile(values.cinRecto, 'La face'),
+    cinVerso: validateCinFile(values.cinVerso, 'Le dos'),
+  });
 };
 
 /**
@@ -83,42 +151,12 @@ const validateCinFile = (file, label) => {
  * @returns {Record<string, string>} Erreurs indexées par champ.
  */
 export const validateSignup = (values, { requireRole = true } = {}) => {
-  const errors = {};
-  const nom = values.nom.trim();
-  const telephone = normalizePhone(values.telephone);
+  const errors = {
+    ...validateSignupStep('identite', values),
+    ...validateSignupStep('compte', values),
+  };
 
-  if (nom.length < NOM_MIN_LENGTH || nom.length > NOM_MAX_LENGTH) {
-    errors.nom = `Le nom doit contenir entre ${NOM_MIN_LENGTH} et ${NOM_MAX_LENGTH} caractères.`;
-  }
-
-  if (!isValidPhone(telephone)) {
-    errors.telephone = 'Entrez un numéro valide (ex. 034 12 345 67).';
-  }
-
-  if (values.adresse.trim().length > ADRESSE_MAX_LENGTH) {
-    errors.adresse = `L'adresse ne peut pas dépasser ${ADRESSE_MAX_LENGTH} caractères.`;
-  }
-
-  if (
-    values.password.length < PASSWORD_MIN_LENGTH ||
-    values.password.length > PASSWORD_MAX_LENGTH
-  ) {
-    errors.password = `Le mot de passe doit contenir entre ${PASSWORD_MIN_LENGTH} et ${PASSWORD_MAX_LENGTH} caractères.`;
-  }
-
-  if (values.confirmPassword !== values.password) {
-    errors.confirmPassword = 'Les deux mots de passe ne correspondent pas.';
-  }
-
-  if (requireRole && !findSignupRole(values.role)) {
-    errors.role = 'Choisissez votre profil.';
-  }
-
-  const rectoError = validateCinFile(values.cinRecto, "La pièce recto");
-  if (rectoError) errors.cinRecto = rectoError;
-
-  const versoError = validateCinFile(values.cinVerso, "La pièce verso");
-  if (versoError) errors.cinVerso = versoError;
+  if (requireRole) Object.assign(errors, validateSignupStep('profil', values));
 
   return errors;
 };
