@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/auth/RoleChoice.jsx": {
-    "mtime": 1793992378.1714733,
-    "seen": 1793992521.6468675,
-    "ast_hash": "14efa1eeb29348edb1ac858e709d52e9",
+    "mtime": 1793992694.8840582,
+    "seen": 1793992749.295212,
+    "ast_hash": "95dff903ab00d60752197dcbfccd09ff",
     "semantic_hash": ""
   },
   "frontend/src/components/auth/formStyles.js": {
@@ -822,15 +822,15 @@
     "semantic_hash": ""
   },
   "frontend/src/hooks/useSignupForm.js": {
-    "mtime": 1793992338.8380332,
-    "seen": 1793992521.648929,
-    "ast_hash": "d6769e6f11eadff460898219954e94d7",
+    "mtime": 1793992689.7574475,
+    "seen": 1793992749.2975922,
+    "ast_hash": "0b2197bf5bb6e08a6b8be4d0fa0b89d1",
     "semantic_hash": ""
   },
   "frontend/src/pages/auth/RegisterPage.jsx": {
-    "mtime": 1793992401.1431036,
-    "seen": 1793992521.6495569,
-    "ast_hash": "152237d1310db092f81e8c88c2c0ddc9",
+    "mtime": 1793992732.6379857,
+    "seen": 1793992749.2983067,
+    "ast_hash": "b8c543481c8bf55f24d2dc1e2baf1177",
     "semantic_hash": ""
   },
   "frontend/src/services/phoneService.js": {
@@ -840,9 +840,9 @@
     "semantic_hash": ""
   },
   "frontend/src/services/signupService.js": {
-    "mtime": 1793992325.3395228,
-    "seen": 1793992521.6500218,
-    "ast_hash": "61f2b85ffe24a64801fc3ed2fcb1f03e",
+    "mtime": 1793992676.6693425,
+    "seen": 1793992749.2987292,
+    "ast_hash": "7f154b58ad7c475cdf829fa7403dda62",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {
