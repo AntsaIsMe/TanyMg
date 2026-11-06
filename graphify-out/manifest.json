@@ -828,9 +828,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/auth/RegisterPage.jsx": {
-    "mtime": 1793992732.6379857,
-    "seen": 1793992749.2983067,
-    "ast_hash": "b8c543481c8bf55f24d2dc1e2baf1177",
+    "mtime": 1793992923.9046957,
+    "seen": 1793992958.7204103,
+    "ast_hash": "1a42315bcbe890ed01f60277d5281b87",
     "semantic_hash": ""
   },
   "frontend/src/services/phoneService.js": {
@@ -840,9 +840,9 @@
     "semantic_hash": ""
   },
   "frontend/src/services/signupService.js": {
-    "mtime": 1793992676.6693425,
-    "seen": 1793992749.2987292,
-    "ast_hash": "7f154b58ad7c475cdf829fa7403dda62",
+    "mtime": 1793992939.3289528,
+    "seen": 1793992958.7213516,
+    "ast_hash": "de4e2a802928c4d872ee7c1daf9d81c3",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

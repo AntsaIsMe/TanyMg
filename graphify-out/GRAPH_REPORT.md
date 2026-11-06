@@ -1,17 +1,17 @@
 # Graph Report - tanyMG  (2026-11-06)
 
 ## Corpus Check
-- 142 files · ~59,595 words
+- 142 files · ~59,642 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: (none) 7, .css 2, .example 1)
 
 ## Summary
-- 810 nodes · 1582 edges · 39 communities (28 shown, 11 thin omitted)
+- 810 nodes · 1582 edges · 43 communities (31 shown, 12 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3dd5d5b4`
+- Built from commit: `d9a87056`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,6 +22,7 @@
 - frontend/package.json
 - OSMMap.jsx
 - Coloration des parcelles sur la carte
+- index.jsx
 - backend/package.json
 - nominatimClient.js
 - geocodeService.js
@@ -29,15 +30,18 @@
 - hash-passwords.js
 - smoke-test.js
 - backend/scripts/seed-demo.js
+- dotenv
+- territoireController.js
 - index.js
 - compteStorage.js
 - build-admin-dataset.js
 - seed-admin.js
 - Nodibranch (`nb`)
+- authMiddleware.js
 - components.js
 - init-db.js
 - React + Vite
-- statutController.js
+- pg
 - parcelleController.js
 - authController.js
 - scripts
@@ -73,7 +77,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (39 total, 11 thin omitted)
+## Communities (43 total, 12 thin omitted)
 
 ### Community 0 - "venteController.js"
 Cohesion: 0.10
@@ -84,8 +88,8 @@ Cohesion: 0.09
 Nodes (36): getStatuts(), ParcelleDetailView(), FilterCombobox(), normalize(), LocationValue(), ParcelleFilters(), ParcelleListCards(), ParcelleListEmpty() (+28 more)
 
 ### Community 2 - "requestData"
-Cohesion: 0.09
-Nodes (34): getMe(), login(), register(), ApiError, readErrorMessage(), requestData(), requestJson(), requestPage() (+26 more)
+Cohesion: 0.11
+Nodes (30): getMe(), login(), register(), ApiError, readErrorMessage(), requestData(), requestJson(), requestPage() (+22 more)
 
 ### Community 3 - "frontend/package.json"
 Cohesion: 0.07
@@ -99,9 +103,13 @@ Nodes (28): FitToParcelles(), MAX_FIT_DISTANCE_M, MIN_FOCUS_ZOOM, selectNearbyFe
 Cohesion: 0.05
 Nodes (35): antislop, Backend, DB, Frontend, Gotchas, graphify, Routes + controllers → nodibranch, Structure (+27 more)
 
+### Community 6 - "index.jsx"
+Cohesion: 0.10
+Nodes (18): App(), AuthContext, useAuth(), AuthProvider(), clearStoredSession(), readStoredSession(), writeStoredSession(), BackButton() (+10 more)
+
 ### Community 7 - "backend/package.json"
 Cohesion: 0.10
-Nodes (26): dependencies, adm-zip@^0.6.1, cors@^2.8.5, jsonwebtoken@^9.0.3, morgan@^1.10.0, multer@^1.4.5-lts.1, node-unrar-js@^2.0.2, nodibranch@^1.1.3 (+18 more)
+Nodes (25): dependencies, adm-zip@^0.6.1, cors@^2.8.5, dotenv@^16.6.1, morgan@^1.10.0, multer@^1.4.5-lts.1, node-unrar-js@^2.0.2, nodibranch@^1.1.3 (+17 more)
 
 ### Community 8 - "nominatimClient.js"
 Cohesion: 0.13
@@ -116,8 +124,8 @@ Cohesion: 0.20
 Nodes (14): ACCOUNTS, backendRoot, buildVontovoronaLayout(), clientConfig(), __dirname, ENVIRONNEMENTS, geometryFor(), main() (+6 more)
 
 ### Community 11 - "hash-passwords.js"
-Cohesion: 0.29
-Nodes (9): pg@^8.23.1, backendRoot, clientConfig(), __dirname, hashPasswords(), main(), needsReset(), readOptions() (+1 more)
+Cohesion: 0.39
+Nodes (7): backendRoot, clientConfig(), __dirname, hashPasswords(), main(), needsReset(), readOptions()
 
 ### Community 12 - "smoke-test.js"
 Cohesion: 0.19
@@ -127,32 +135,40 @@ Nodes (18): assert(), BASE_URL, call(), check(), cleanup(), created, expectBbox(
 Cohesion: 0.20
 Nodes (14): ACCOUNTS, backendRoot, buildVontovoronaLayout(), clientConfig(), __dirname, ENVIRONNEMENTS, geometryFor(), main() (+6 more)
 
+### Community 14 - "dotenv"
+Cohesion: 0.25
+Nodes (8): applySqlFile(), splitSqlStatements(), backendRoot, clientConfig(), dbRoot, __dirname, main(), dotenv
+
+### Community 15 - "territoireController.js"
+Cohesion: 0.52
+Nodes (6): firstString(), getCommunes(), getFokontany(), getRegions(), sendAreas(), listAdminAreas()
+
 ### Community 16 - "index.js"
-Cohesion: 0.18
-Nodes (11): dotenv@^16.6.1, definition, __dirname, swaggerSpec, app, BASE_URL, __dirname, routesDir (+3 more)
+Cohesion: 0.20
+Nodes (10): components, definition, __dirname, swaggerSpec, app, BASE_URL, __dirname, routesDir (+2 more)
 
 ### Community 17 - "compteStorage.js"
 Cohesion: 0.07
 Nodes (29): backendRoot, clientConfig(), columnExists(), __dirname, main(), ROLE_CODES, backendRoot, clientConfig() (+21 more)
 
 ### Community 18 - "build-admin-dataset.js"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (18): build(), __dirname, inScope(), OUTPUT_FILE, readFeatures(), REGION_CODES, repoRoot, SOURCE_DIR (+10 more)
 
 ### Community 19 - "seed-admin.js"
-Cohesion: 0.13
-Nodes (18): applySqlFile(), splitSqlStatements(), backendRoot, clientConfig(), dbRoot, __dirname, main(), backendRoot (+10 more)
+Cohesion: 0.24
+Nodes (11): backendRoot, clientConfig(), DATASET_PATH, __dirname, GEOM(), main(), readDataset(), repoRoot (+3 more)
 
 ### Community 20 - "Nodibranch (`nb`)"
 Cohesion: 0.29
 Nodes (6): Commands (run from `backend/`), Constraints to respect, Generated files, Mounting, Nodibranch (`nb`), Workflow for a new resource
 
 ### Community 22 - "components.js"
-Cohesion: 0.15
-Nodes (10): components, compte, environnement, fournir, geocodeError, geocodePlace, geocodeSuggestion, geometry (+2 more)
+Cohesion: 0.17
+Nodes (9): compte, environnement, fournir, geocodeError, geocodePlace, geocodeSuggestion, geometry, parcelle (+1 more)
 
 ### Community 23 - "init-db.js"
-Cohesion: 0.38
+Cohesion: 0.32
 Nodes (6): backendRoot, createDatabaseIfMissing(), dbRoot, __dirname, getConfig(), initSchemaAndData()
 
 ### Community 24 - "React + Vite"
@@ -160,8 +176,8 @@ Cohesion: 0.50
 Nodes (3): Expanding the ESLint configuration, React Compiler, React + Vite
 
 ### Community 27 - "parcelleController.js"
-Cohesion: 0.25
-Nodes (11): create(), getAll(), getList(), getParcelleGeoJson(), parseLimit(), parsePage(), sendParcelleQueryError(), update() (+3 more)
+Cohesion: 0.15
+Nodes (17): pool, create(), getAll(), getList(), getParcelleGeoJson(), parseLimit(), parsePage(), sendParcelleQueryError() (+9 more)
 
 ### Community 28 - "authController.js"
 Cohesion: 0.07
@@ -173,22 +189,22 @@ Nodes (15): scripts, build:admin, dev, init-db, migrate:roles, migrate:telephone
 
 ### Community 41 - "express"
 Cohesion: 0.05
-Nodes (26): express@^4.19.2, ALLOWED_ORDER_COLUMNS, checkExists(), create(), firstString(), getCommunes(), getFokontany(), getRegions() (+18 more)
+Nodes (21): express@^4.19.2, ALLOWED_ORDER_COLUMNS, checkExists(), create(), ALLOWED_ORDER_COLUMNS, ALLOWED_EXTENSIONS, ALLOWED_MIME_TYPES, CIN_FIELDS (+13 more)
 
 ### Community 42 - "signupService.js"
-Cohesion: 0.06
-Nodes (47): App(), AuthContext, useAuth(), AuthProvider(), clearStoredSession(), readStoredSession(), writeStoredSession(), AuthLayout() (+39 more)
+Cohesion: 0.11
+Nodes (33): AuthLayout(), FileField(), FormAlert(), TONES, FormField(), INPUT_BASE, inputBorderClass(), PasswordField() (+25 more)
 
 ### Community 43 - "adminAreaResolver.js"
-Cohesion: 0.16
-Nodes (22): ADMIN_LEVELS, AdminAreaError, CODE_COLUMN, configFor(), findByCode(), findByName(), findByNameUnaccented(), GEOM_COLUMN (+14 more)
+Cohesion: 0.23
+Nodes (15): ADMIN_LEVELS, AdminAreaError, CODE_COLUMN, configFor(), findByCode(), findByName(), findByNameUnaccented(), GEOM_COLUMN (+7 more)
 
 ### Community 44 - "geocodeController.js"
-Cohesion: 0.31
-Nodes (11): parseLimit(), parseQuery(), search(), sendGeocodeError(), suggestions(), toPlace(), toViewbox(), filterPointsInsideArea() (+3 more)
+Cohesion: 0.27
+Nodes (13): parseLimit(), parseQuery(), search(), sendGeocodeError(), suggestions(), toPlace(), toViewbox(), filterPointsInsideArea() (+5 more)
 
 ## Knowledge Gaps
-- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **12 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -202,7 +218,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `ParcellesPage.jsx` be split into smaller, more focused modules?**
   _Cohesion score 0.09224318658280922 - nodes in this community are weakly interconnected._
 - **Should `requestData` be split into smaller, more focused modules?**
-  _Cohesion score 0.09468599033816426 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11336032388663968 - nodes in this community are weakly interconnected._
 - **Should `frontend/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.0664451827242525 - nodes in this community are weakly interconnected._
 - **Should `OSMMap.jsx` be split into smaller, more focused modules?**
