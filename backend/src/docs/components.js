@@ -232,14 +232,14 @@ const fournir = {
 
 const compte = {
   type: "object",
-  description:
-    "Contrat cible du compte utilisateur. `userController` est actuellement un stub : aucune donnée n'est persistée.",
-  required: ["nom_compte", "telephone_compte", "password_compte", "role_compte"],
+  description: "Compte utilisateur persisté dans la table `compte`.",
+  required: ["nom_compte", "telephone_compte", "code_role"],
   properties: {
     numero_compte: {
-      type: "integer",
+      type: "string",
+      format: "uuid",
       readOnly: true,
-      example: 1,
+      example: "22dffaf2-1c7c-44ef-aeef-32f2fa9f8748",
     },
     nom_compte: {
       type: "string",
@@ -251,7 +251,7 @@ const compte = {
       pattern: "^0[0-9]{9}$",
       maxLength: 20,
       example: "0344980505",
-      description: "Numéro de téléphone à 10 chiffres, unique. Identifiant de connexion.",
+      description: "Numéro de téléphone à 10 chiffres, identifiant de connexion.",
     },
     password_compte: {
       type: "string",
@@ -261,10 +261,35 @@ const compte = {
       example: "password",
       description: "Jamais renvoyé par l'API.",
     },
-    role_compte: {
+    code_role: {
       type: "string",
-      enum: ["vendeur", "acheteur", "admin", "geometre"],
-      example: "vendeur",
+      enum: ["ADMIN", "USER", "GEOM"],
+      example: "USER",
+    },
+    cin_recto: {
+      type: "string",
+      nullable: true,
+      readOnly: true,
+      example: "uploads/comptes/22dffaf2-1c7c-44ef-aeef-32f2fa9f8748/recto-1793990000000-a1b2c3d4e5f6a7b8.jpg",
+      description:
+        "Chemin relatif du fichier sous `UPLOADS_DIR`. Rempli uniquement via un fichier multipart `cin_recto`.",
+    },
+    cin_verso: {
+      type: "string",
+      nullable: true,
+      readOnly: true,
+      example: "uploads/comptes/22dffaf2-1c7c-44ef-aeef-32f2fa9f8748/verso-1793990000001-b1c2d3e4f5a6b7c8.pdf",
+      description:
+        "Chemin relatif du fichier sous `UPLOADS_DIR`. Rempli uniquement via un fichier multipart `cin_verso`.",
+    },
+    adresse: {
+      type: "string",
+      nullable: true,
+      example: "Rue 1, Tana",
+    },
+    verifie: {
+      type: "boolean",
+      example: true,
     },
     created_at_compte: {
       type: "string",
@@ -1031,8 +1056,8 @@ export const components = {
       in: "path",
       name: "id",
       required: true,
-      description: "Identifiant du compte.",
-      schema: { type: "integer", example: 1 },
+      description: "Identifiant UUID du compte.",
+      schema: { type: "string", format: "uuid", example: "22dffaf2-1c7c-44ef-aeef-32f2fa9f8748" },
     },
     FournirParcelle: {
       in: "path",

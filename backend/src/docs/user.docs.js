@@ -1,9 +1,9 @@
 /**
  * Annotations OpenAPI des endpoints /api/user.
  *
- * À lire avant intégration : `userController.js` ne contient aucune requête SQL.
- * Les cinq handlers renvoient des valeurs d'exemple (dont `data: "res here"`) et
- * n'écrivent rien en base. Chaque opération est marquée `x-stub: true`.
+ * Les routes sont protegees par `requireAuth`. Les images du CIN sont
+ * optionnelles et envoyees en multipart sous `cin_recto` / `cin_verso`.
+ * Elles sont stockees sous `UPLOADS_DIR/comptes/<numero_compte>/`.
  */
 
 /**
@@ -11,135 +11,148 @@
  * /api/user:
  *   get:
  *     tags: [Utilisateur]
- *     summary: Lister les utilisateurs (stub)
- *     description: |
- *       **Non implémenté.** Renvoie toujours `200` avec `data: "res here"`.
- *       Aucune requête n'est faite sur la table `compte`.
+ *     summary: Lister les comptes
  *     operationId: getAllUsers
- *     x-stub: true
  *     responses:
  *       '200':
- *         description: Réponse factice, indépendante du contenu de la base.
+ *         description: Liste des comptes, sans mot de passe.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/CompteListEnvelope'
- *             example:
- *               message: Fetch all datas successful
- *               data: res here
  *       '500':
  *         $ref: '#/components/responses/InternalError'
  *
  *   post:
  *     tags: [Utilisateur]
- *     summary: Créer un utilisateur (stub)
+ *     summary: Créer un compte
  *     description: |
- *       **Non implémenté.** Renvoie `201` en recopiant le corps de la requête dans `data`.
- *       Le mot de passe n'est ni haché ni stocké.
+ *       Les champs `cin_recto` et `cin_verso` sont optionnels. Formats acceptés :
+ *       JPEG, PNG, WebP ou PDF, 10 Mo maximum par fichier. Les fichiers sont
+ *       renommés (horodatage + aléatoire) et stockés sous
+ *       `UPLOADS_DIR/comptes/<numero_compte>/`.
  *     operationId: createUser
- *     x-stub: true
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
- *             $ref: '#/components/schemas/Compte'
- *           example:
- *             nom_compte: Vendeur Test
- *             telephone_compte: '0344980505'
- *             password_compte: password
- *             role_compte: vendeur
+ *             type: object
+ *             required: [nom_compte, telephone_compte, password_compte, code_role]
+ *             properties:
+ *               nom_compte:
+ *                 type: string
+ *                 example: Vendeur Test
+ *               telephone_compte:
+ *                 type: string
+ *                 pattern: '^0[0-9]{9}$'
+ *                 example: '0344980505'
+ *               password_compte:
+ *                 type: string
+ *                 format: password
+ *                 example: password
+ *               code_role:
+ *                 type: string
+ *                 enum: [ADMIN, USER, GEOM]
+ *                 example: USER
+ *               adresse:
+ *                 type: string
+ *                 example: Rue 1, Tana
+ *               cin_recto:
+ *                 type: string
+ *                 format: binary
+ *               cin_verso:
+ *                 type: string
+ *                 format: binary
  *     responses:
  *       '201':
- *         description: Écho du corps reçu.
+ *         description: Compte créé.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/CompteEnvelope'
- *             example:
- *               message: smthng created successfully
- *               data:
- *                 nom_compte: Vendeur Test
- *                 telephone_compte: '0344980505'
- *                 role_compte: vendeur
+ *       '400':
+ *         description: Champs requis manquants, doublon ou fichier invalide.
+ *       '409':
+ *         description: Mot de passe déjà utilisé pour ce numéro.
+ *       '413':
+ *         description: Fichier trop volumineux.
  *       '500':
  *         $ref: '#/components/responses/InternalError'
  *
  * /api/user/{id}:
  *   get:
  *     tags: [Utilisateur]
- *     summary: Récupérer un utilisateur (stub)
- *     description: |
- *       **Non implémenté.** L'identifiant n'est pas utilisé : la réponse est constante.
+ *     summary: Récupérer un compte
  *     operationId: getUserById
- *     x-stub: true
  *     parameters:
  *       - $ref: '#/components/parameters/CompteId'
  *     responses:
  *       '200':
- *         description: Réponse factice.
+ *         description: Compte trouvé.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/CompteEnvelope'
- *             example:
- *               message: Fetch ... with ID successful
- *               data: res here
+ *       '404':
+ *         description: Compte introuvable.
  *       '500':
  *         $ref: '#/components/responses/InternalError'
  *
  *   put:
  *     tags: [Utilisateur]
- *     summary: Mettre à jour un utilisateur (stub)
+ *     summary: Mettre à jour un compte
  *     description: |
- *       **Non implémenté.** Aucune écriture : `{ message: "Update successful " }` est renvoyé.
+ *       Met à jour `adresse`, `verifie` et, si fournis, les fichiers `cin_recto`
+ *       et `cin_verso`. Les anciens fichiers remplacés sont supprimés du disque.
  *     operationId: updateUser
- *     x-stub: true
  *     parameters:
  *       - $ref: '#/components/parameters/CompteId'
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
- *             $ref: '#/components/schemas/Compte'
- *           example:
- *             nom_compte: Vendeur Test 2
- *             role_compte: geometre
+ *             type: object
+ *             properties:
+ *               adresse:
+ *                 type: string
+ *               verifie:
+ *                 type: boolean
+ *               cin_recto:
+ *                 type: string
+ *                 format: binary
+ *               cin_verso:
+ *                 type: string
+ *                 format: binary
  *     responses:
  *       '200':
- *         description: Réponse factice.
+ *         description: Compte mis à jour.
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: 'Update successful '
+ *               $ref: '#/components/schemas/CompteEnvelope'
+ *       '400':
+ *         description: Aucun champ fourni, valeur invalide ou fichier invalide.
+ *       '404':
+ *         description: Compte introuvable.
+ *       '413':
+ *         description: Fichier trop volumineux.
  *       '500':
  *         $ref: '#/components/responses/InternalError'
  *
  *   delete:
  *     tags: [Utilisateur]
- *     summary: Supprimer un utilisateur (stub)
- *     description: |
- *       **Non implémenté.** Aucune suppression : `{ message: "Delete successful" }` est renvoyé.
+ *     summary: Supprimer un compte
+ *     description: Supprime le compte et son dossier de fichiers CIN.
  *     operationId: removeUser
- *     x-stub: true
  *     parameters:
  *       - $ref: '#/components/parameters/CompteId'
  *     responses:
  *       '200':
- *         description: Réponse factice.
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: Delete successful
+ *         description: Compte supprimé.
+ *       '404':
+ *         description: Compte introuvable.
  *       '500':
  *         $ref: '#/components/responses/InternalError'
  */

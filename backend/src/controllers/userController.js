@@ -1,5 +1,46 @@
+import fs from "node:fs/promises";
 import bcrypt from "bcrypt";
 import pool from "../config/db.js";
+import {
+  removeCompteCin,
+  removeCompteDirectory,
+  saveCompteCin,
+} from "../services/compteStorage.js";
+
+function parseBoolean(value) {
+  if (value === undefined) return undefined;
+  if (value === true || value === "true") return true;
+  if (value === false || value === "false") return false;
+  return null;
+}
+
+async function discardSavedFiles(absolutePaths) {
+  for (const absolutePath of absolutePaths) {
+    await fs.unlink(absolutePath).catch(() => {});
+  }
+}
+
+async function saveCinFiles(files, numeroCompte) {
+  const saved = { recto: null, verso: null, absolutePaths: [] };
+
+  try {
+    for (const [side, field] of [
+      ["recto", "cin_recto"],
+      ["verso", "cin_verso"],
+    ]) {
+      const file = files?.[field]?.[0];
+      if (!file) continue;
+
+      const result = await saveCompteCin(file, numeroCompte, side);
+      saved[side] = result.relativePath;
+      saved.absolutePaths.push(result.absolutePath);
+    }
+    return saved;
+  } catch (error) {
+    await discardSavedFiles(saved.absolutePaths);
+    throw error;
+  }
+}
 
 async function getAccountWithRole(id) {
   const result = await pool.query(
@@ -13,8 +54,12 @@ async function getAccountWithRole(id) {
 }
 
 export const create = async (req, res) => {
+  let client;
+  let saved = null;
+  let committed = false;
+
   try {
-    const { nom_compte, telephone_compte, password_compte, code_role, adresse, cin_recto, cin_verso } = req.body;
+    const { nom_compte, telephone_compte, password_compte, code_role, adresse } = req.body;
 
     if (!nom_compte || !telephone_compte || !password_compte || !code_role) {
       return res.status(400).json({ error: "Missing required fields: nom_compte, telephone_compte, password_compte, code_role" });
@@ -46,20 +91,46 @@ export const create = async (req, res) => {
 
     const hash = await bcrypt.hash(password_compte, 10);
 
-    const result = await pool.query(
+    client = await pool.connect();
+    await client.query("BEGIN");
+
+    const result = await client.query(
       `INSERT INTO compte (nom_compte, telephone_compte, password_compte, code_role, adresse, cin_recto, cin_verso)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       VALUES ($1, $2, $3, $4, $5, NULL, NULL)
        RETURNING *`,
-      [nom_compte, telephone_compte, hash, code_role, adresse, cin_recto, cin_verso]
+      [nom_compte, telephone_compte, hash, code_role, adresse]
     );
 
-    const { password_compte: _, ...publicCompte } = result.rows[0];
-    res.status(201).json({
+    const compte = result.rows[0];
+    saved = await saveCinFiles(req.files, compte.numero_compte);
+
+    if (saved.recto || saved.verso) {
+      await client.query(
+        `UPDATE compte SET cin_recto = $1, cin_verso = $2 WHERE numero_compte = $3`,
+        [saved.recto, saved.verso, compte.numero_compte]
+      );
+      compte.cin_recto = saved.recto;
+      compte.cin_verso = saved.verso;
+    }
+
+    await client.query("COMMIT");
+    committed = true;
+
+    const { password_compte: _, ...publicCompte } = compte;
+    return res.status(201).json({
       message: "Compte créé avec succès",
       data: publicCompte
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    if (client) {
+      await client.query("ROLLBACK").catch(() => {});
+    }
+    if (!committed && saved) {
+      await discardSavedFiles(saved.absolutePaths);
+    }
+    return res.status(500).json({ error: error.message });
+  } finally {
+    client?.release();
   }
 };
 
@@ -102,31 +173,66 @@ export const getAll = async (req, res) => {
 };
 
 export const update = async (req, res) => {
+  let saved = null;
+  let updated = false;
+
   try {
     const { id } = req.params;
-    const { adresse, cin_recto, cin_verso, verifie } = req.body;
+    const { adresse, verifie } = req.body;
 
     if (!id) return res.status(400).json({ error: "ID requis" });
+
+    const parsedVerifie = parseBoolean(verifie);
+    if (parsedVerifie === null) {
+      return res.status(400).json({ error: "verifie doit valoir true ou false" });
+    }
+
+    const existing = await pool.query(
+      `SELECT cin_recto, cin_verso FROM compte WHERE numero_compte = $1`,
+      [id]
+    );
+
+    if (existing.rowCount === 0) {
+      return res.status(404).json({ error: "Compte introuvable" });
+    }
+
+    const hasFiles = Boolean(
+      req.files?.cin_recto?.[0] || req.files?.cin_verso?.[0]
+    );
+
+    if (adresse === undefined && verifie === undefined && !hasFiles) {
+      return res.status(400).json({ error: "Aucun champ à mettre à jour" });
+    }
+
+    saved = await saveCinFiles(req.files, id);
 
     const updates = [];
     const values = [];
     let idx = 1;
 
     if (adresse !== undefined) { updates.push(`adresse = $${idx++}`); values.push(adresse); }
-    if (cin_recto !== undefined) { updates.push(`cin_recto = $${idx++}`); values.push(cin_recto); }
-    if (cin_verso !== undefined) { updates.push(`cin_verso = $${idx++}`); values.push(cin_verso); }
-    if (verifie !== undefined) { updates.push(`verifie = $${idx++}`); values.push(verifie); }
-
-    if (updates.length === 0) {
-      return res.status(400).json({ error: "Aucun champ à mettre à jour" });
-    }
+    if (parsedVerifie !== undefined) { updates.push(`verifie = $${idx++}`); values.push(parsedVerifie); }
+    if (saved.recto) { updates.push(`cin_recto = $${idx++}`); values.push(saved.recto); }
+    if (saved.verso) { updates.push(`cin_verso = $${idx++}`); values.push(saved.verso); }
 
     values.push(id);
-    const query = `UPDATE compte SET ${updates.join(", ")} WHERE numero_compte = $${idx} RETURNING *`;
+    const result = await pool.query(
+      `UPDATE compte SET ${updates.join(", ")} WHERE numero_compte = $${idx} RETURNING *`,
+      values
+    );
 
-    const result = await pool.query(query, values);
     if (result.rows.length === 0) {
+      await discardSavedFiles(saved.absolutePaths);
       return res.status(404).json({ error: "Compte introuvable" });
+    }
+
+    updated = true;
+
+    if (saved.recto && existing.rows[0].cin_recto) {
+      await removeCompteCin(existing.rows[0].cin_recto);
+    }
+    if (saved.verso && existing.rows[0].cin_verso) {
+      await removeCompteCin(existing.rows[0].cin_verso);
     }
 
     const { password_compte, ...publicCompte } = result.rows[0];
@@ -135,6 +241,9 @@ export const update = async (req, res) => {
       data: publicCompte
     });
   } catch (error) {
+    if (saved && !updated) {
+      await discardSavedFiles(saved.absolutePaths);
+    }
     res.status(500).json({ error: error.message });
   }
 };
@@ -142,11 +251,16 @@ export const update = async (req, res) => {
 export const remove = async (req, res) => {
   try {
     const { id } = req.params;
-    const result = await pool.query("DELETE FROM compte WHERE numero_compte = $1 RETURNING *", [id]);
+    const result = await pool.query(
+      "DELETE FROM compte WHERE numero_compte = $1 RETURNING numero_compte",
+      [id]
+    );
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: "Compte introuvable" });
     }
+
+    await removeCompteDirectory(id);
 
     res.status(200).json({ message: "Compte supprimé avec succès" });
   } catch (error) {

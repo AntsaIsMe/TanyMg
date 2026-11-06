@@ -9,5 +9,5 @@ db/mdg_admin_boundaries.geojson.zip
 db/sauvegarde.sql
 db/Tany.mg.rar
 
-# Vente : documents téléversés par les vendeurs
-backend/uploads/ventes/
+# Fichiers téléversés (CIN, documents de vente)
+backend/uploads/
