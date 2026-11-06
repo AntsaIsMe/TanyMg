@@ -10,7 +10,7 @@
  *     summary: Ouvrir une session
  *     description: |
  *       Vérifie le mot de passe bcrypt du compte `numero` et renvoie un jeton JWT.
- *       `numero` est le numero de compte (`compte.numero_compte`), pas l'e-mail.
+ *       `numero` est le numéro de téléphone (`compte.telephone_compte`) ; les espaces sont ignorés.
  *       Les comptes de demonstration (`npm run seed:demo`) utilisent le mot de passe `test1234`.
  *     operationId: loginCompte
  *     requestBody:
@@ -20,7 +20,7 @@
  *           schema:
  *             $ref: '#/components/schemas/LoginRequest'
  *           example:
- *             numero: 1
+ *             numero: '0344980505'
  *             password: test1234
  *     responses:
  *       '200':
@@ -36,7 +36,7 @@
  *                 compte:
  *                   numero_compte: 1
  *                   nom_compte: Vendeur Test
- *                   email_compte: vendeur.test@tany.mg
+ *                   telephone_compte: '0344980505'
  *                   role_compte: vendeur
  *                   created_at_compte: '2026-10-30T14:40:01.670Z'
  *       '400':
@@ -68,7 +68,7 @@
  *               data:
  *                 numero_compte: 1
  *                 nom_compte: Vendeur Test
- *                 email_compte: vendeur.test@tany.mg
+ *                 telephone_compte: '0344980505'
  *                 role_compte: vendeur
  *                 created_at_compte: '2026-10-30T14:40:01.670Z'
  *       '401':

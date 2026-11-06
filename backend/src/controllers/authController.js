@@ -1,16 +1,18 @@
 /**
  * Controller d'authentification des comptes.
  *
- * Le numéro de compte (`numero_compte`) remplace l'e-mail comme identifiant :
- * c'est la cle primaire exposee au client. Le mot de passe est stocke hashe
- * en bcrypt dans `compte.password_compte` et compare avec `bcrypt.compare`.
+ * Le numéro de téléphone (`compte.telephone_compte`) est l'identifiant de
+ * connexion. Le mot de passe est stocké hashé en bcrypt dans
+ * `compte.password_compte` et comparé avec `bcrypt.compare`.
  */
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import pool from "../config/db.js";
 
 const COMPTE_COLUMNS =
-  "numero_compte, nom_compte, email_compte, role_compte, created_at_compte";
+  "numero_compte, nom_compte, telephone_compte, role_compte, created_at_compte";
+
+const TELEPHONE_PATTERN = /^0\d{9}$/;
 
 // Hash factice : garde un temps de reponse comparable quand le compte n'existe pas.
 const DUMMY_HASH =
@@ -24,17 +26,17 @@ class AuthError extends Error {
   }
 }
 
-function readNumero(body) {
-  const raw = body?.numero ?? body?.numero_compte;
-  const isNumber = typeof raw === "number" && Number.isInteger(raw);
-  const isDigits = typeof raw === "string" && /^\d+$/.test(raw);
-  const numero = isNumber || isDigits ? Number(raw) : NaN;
+function readTelephone(body) {
+  const raw = body?.numero;
+  const telephone = typeof raw === "string" ? raw.replace(/\s+/g, "") : "";
 
-  if (!Number.isInteger(numero) || numero <= 0) {
-    throw new AuthError("Le numéro de compte est requis (entier positif).");
+  if (!TELEPHONE_PATTERN.test(telephone)) {
+    throw new AuthError(
+      "Le numéro de téléphone est requis (10 chiffres, ex. 0344980505)."
+    );
   }
 
-  return numero;
+  return telephone;
 }
 
 function readPassword(body) {
@@ -76,14 +78,14 @@ function sendAuthError(res, error) {
  */
 export const login = async (req, res) => {
   try {
-    const numero = readNumero(req.body);
+    const telephone = readTelephone(req.body);
     const password = readPassword(req.body);
 
     const result = await pool.query(
       `SELECT ${COMPTE_COLUMNS}, password_compte
          FROM compte
-        WHERE numero_compte = $1`,
-      [numero]
+        WHERE telephone_compte = $1`,
+      [telephone]
     );
 
     const compte = result.rows[0];

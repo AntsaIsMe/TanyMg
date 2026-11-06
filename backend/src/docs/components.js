@@ -234,7 +234,7 @@ const compte = {
   type: "object",
   description:
     "Contrat cible du compte utilisateur. `userController` est actuellement un stub : aucune donnée n'est persistée.",
-  required: ["nom_compte", "email_compte", "password_compte", "role_compte"],
+  required: ["nom_compte", "telephone_compte", "password_compte", "role_compte"],
   properties: {
     numero_compte: {
       type: "integer",
@@ -246,19 +246,19 @@ const compte = {
       maxLength: 100,
       example: "Vendeur Test",
     },
-    email_compte: {
+    telephone_compte: {
       type: "string",
-      format: "email",
-      maxLength: 150,
-      example: "vendeur.test@tany.mg",
-      description: "Unique.",
+      pattern: "^0[0-9]{9}$",
+      maxLength: 20,
+      example: "0344980505",
+      description: "Numéro de téléphone à 10 chiffres, unique. Identifiant de connexion.",
     },
     password_compte: {
       type: "string",
       format: "password",
       writeOnly: true,
       minLength: 8,
-      example: "test1234",
+      example: "password",
       description: "Jamais renvoyé par l'API.",
     },
     role_compte: {
@@ -439,16 +439,17 @@ export const components = {
       required: ["numero", "password"],
       properties: {
         numero: {
-          type: "integer",
-          minimum: 1,
-          description: "Numéro de compte (`compte.numero_compte`), pas l'e-mail.",
-          example: 1,
+          type: "string",
+          pattern: "^0[0-9]{9}$",
+          description:
+            "Numéro de téléphone (`compte.telephone_compte`). Les espaces sont ignorés.",
+          example: "0344980505",
         },
         password: {
           type: "string",
           format: "password",
           minLength: 1,
-          example: "test1234",
+          example: "password",
         },
       },
     },
@@ -598,6 +599,321 @@ export const components = {
       },
     },
 
+    VenteStatut: {
+      type: "object",
+      required: ["code", "libelle", "couleur"],
+      properties: {
+        code: {
+          type: "string",
+          enum: ["en_attente", "approuvee", "refusee", "terminee"],
+          example: "en_attente",
+        },
+        libelle: { type: "string", example: "En attente" },
+        couleur: { type: "string", example: "#b45309" },
+      },
+    },
+    VenteDocument: {
+      type: "object",
+      required: ["type_document", "nom_original_document", "url"],
+      properties: {
+        type_document: {
+          type: "string",
+          enum: ["notoriete", "cin_recto", "cin_verso"],
+          example: "notoriete",
+        },
+        nom_original_document: {
+          type: "string",
+          maxLength: 255,
+          example: "notoriete.pdf",
+        },
+        mime_document: {
+          type: "string",
+          example: "application/pdf",
+        },
+        taille_document: {
+          type: "integer",
+          minimum: 0,
+          example: 245760,
+        },
+        created_at_document: {
+          type: "string",
+          format: "date-time",
+          example: "2026-11-05T09:30:00.000Z",
+        },
+        url: {
+          type: "string",
+          example: "/api/vente/12/documents/notoriete",
+          description: "Route de lecture du document (image ou PDF).",
+        },
+      },
+    },
+    VenteParcelle: {
+      type: "object",
+      required: ["numero_parcelle", "code_statut", "geom_parcelle"],
+      properties: {
+        numero_parcelle: {
+          $ref: "#/components/schemas/Parcelle/properties/numero_parcelle",
+        },
+        prix_parcelle: {
+          $ref: "#/components/schemas/Parcelle/properties/prix_parcelle",
+        },
+        superficie_calculee_parcelle: {
+          $ref: "#/components/schemas/Parcelle/properties/superficie_calculee_parcelle",
+        },
+        superficie_declaree_parcelle: {
+          $ref: "#/components/schemas/Parcelle/properties/superficie_declaree_parcelle",
+        },
+        statut_juridique_parcelle: {
+          $ref: "#/components/schemas/Parcelle/properties/statut_juridique_parcelle",
+        },
+        reference_titre_parcelle: {
+          $ref: "#/components/schemas/Parcelle/properties/reference_titre_parcelle",
+        },
+        methode_leve_parcelle: {
+          $ref: "#/components/schemas/Parcelle/properties/methode_leve_parcelle",
+        },
+        precision_cm_parcelle: {
+          $ref: "#/components/schemas/Parcelle/properties/precision_cm_parcelle",
+        },
+        date_leve_parcelle: {
+          $ref: "#/components/schemas/Parcelle/properties/date_leve_parcelle",
+        },
+        litige_parcelle: {
+          $ref: "#/components/schemas/Parcelle/properties/litige_parcelle",
+        },
+        code_statut: {
+          $ref: "#/components/schemas/Parcelle/properties/code_statut",
+        },
+        libelle_statut: {
+          $ref: "#/components/schemas/Statut/properties/libelle_statut",
+        },
+        couleur_statut: {
+          $ref: "#/components/schemas/Statut/properties/couleur_statut",
+        },
+        geom_parcelle: { $ref: "#/components/schemas/GeoJsonMultiPolygon" },
+      },
+    },
+    Vente: {
+      type: "object",
+      required: [
+        "numero_vente",
+        "numero_parcelle",
+        "numero_compte",
+        "statut",
+        "parcelle",
+        "documents",
+      ],
+      properties: {
+        numero_vente: {
+          type: "integer",
+          example: 12,
+          description: "Identifiant du dossier de vente.",
+        },
+        numero_parcelle: {
+          $ref: "#/components/schemas/Parcelle/properties/numero_parcelle",
+        },
+        numero_compte: {
+          $ref: "#/components/schemas/Parcelle/properties/numero_compte",
+        },
+        statut: ref("VenteStatut"),
+        created_at_vente: {
+          type: "string",
+          format: "date-time",
+          example: "2026-11-05T09:30:00.000Z",
+        },
+        updated_at_vente: {
+          type: "string",
+          format: "date-time",
+          example: "2026-11-05T09:30:00.000Z",
+        },
+        parcelle: ref("VenteParcelle"),
+        documents: {
+          type: "array",
+          items: ref("VenteDocument"),
+          minItems: 3,
+          maxItems: 3,
+        },
+      },
+    },
+    VenteListItem: {
+      type: "object",
+      required: ["numero_vente", "numero_parcelle", "statut", "parcelle"],
+      properties: {
+        numero_vente: { type: "integer", example: 12 },
+        numero_parcelle: {
+          $ref: "#/components/schemas/Parcelle/properties/numero_parcelle",
+        },
+        numero_compte: {
+          $ref: "#/components/schemas/Parcelle/properties/numero_compte",
+        },
+        statut: ref("VenteStatut"),
+        created_at_vente: {
+          type: "string",
+          format: "date-time",
+          example: "2026-11-05T09:30:00.000Z",
+        },
+        parcelle: {
+          type: "object",
+          properties: {
+            numero_parcelle: {
+              $ref: "#/components/schemas/Parcelle/properties/numero_parcelle",
+            },
+            prix_parcelle: {
+              $ref: "#/components/schemas/Parcelle/properties/prix_parcelle",
+            },
+            superficie_calculee_parcelle: {
+              $ref: "#/components/schemas/Parcelle/properties/superficie_calculee_parcelle",
+            },
+            superficie_declaree_parcelle: {
+              $ref: "#/components/schemas/Parcelle/properties/superficie_declaree_parcelle",
+            },
+            code_statut: {
+              $ref: "#/components/schemas/Parcelle/properties/code_statut",
+            },
+            libelle_statut: {
+              $ref: "#/components/schemas/Statut/properties/libelle_statut",
+            },
+            couleur_statut: {
+              $ref: "#/components/schemas/Statut/properties/couleur_statut",
+            },
+          },
+        },
+      },
+    },
+    TerrainPreviewFeature: {
+      type: "object",
+      required: ["index", "label", "geometry"],
+      properties: {
+        index: {
+          type: "integer",
+          minimum: 0,
+          example: 0,
+          description: "Index a renvoyer dans `feature_index` a la creation.",
+        },
+        label: { type: "string", example: "Parcelle 1" },
+        geometry: { $ref: "#/components/schemas/GeoJsonMultiPolygon" },
+        properties: {
+          type: "object",
+          additionalProperties: true,
+          description: "Proprietes GeoJSON d'origine, conservees telles quelles.",
+        },
+        superficie_calculee: {
+          type: "number",
+          nullable: true,
+          example: 1487.32,
+          description: "Surface en m2, calculee par PostGIS en EPSG:29702.",
+        },
+        superficie_declaree: {
+          type: "number",
+          nullable: true,
+          example: 1500,
+          description: "Valeur trouvee dans les proprietes (`Superficie`, `surface`, `area`).",
+        },
+        prix_suggere: {
+          type: "number",
+          nullable: true,
+          example: 35000000,
+          description: "Valeur trouvee dans les proprietes (`Prix`, `price`).",
+        },
+        nombre_points: { type: "integer", minimum: 0, example: 5 },
+      },
+    },
+    TerrainPreview: {
+      type: "object",
+      required: ["source", "featureCount", "features"],
+      properties: {
+        source: {
+          type: "string",
+          example: "Tany.mg/qgis2web/data/Terrain.js",
+          description: "Fichier ou entree d'archive effectivement lu.",
+        },
+        featureCount: { type: "integer", minimum: 1, example: 10 },
+        features: {
+          type: "array",
+          items: ref("TerrainPreviewFeature"),
+        },
+      },
+    },
+    VenteCreateRequest: {
+      type: "object",
+      required: [
+        "document_terrain",
+        "document_notoriete",
+        "cin_recto",
+        "cin_verso",
+        "prix_parcelle",
+      ],
+      properties: {
+        document_terrain: {
+          type: "string",
+          format: "binary",
+          description:
+            "GeoJSON, JSON, fichier .js qgis2web, ZIP ou RAR. Analyse en memoire et jamais stocke.",
+        },
+        document_notoriete: { type: "string", format: "binary" },
+        cin_recto: { type: "string", format: "binary" },
+        cin_verso: { type: "string", format: "binary" },
+        feature_index: {
+          type: "integer",
+          minimum: 0,
+          default: 0,
+          description: "Parcelle choisie dans l'apercu (0 pour la premiere).",
+        },
+        prix_parcelle: {
+          type: "number",
+          minimum: 0,
+          example: 35000000,
+        },
+        superficie_declaree_parcelle: {
+          type: "number",
+          minimum: 0,
+          nullable: true,
+          example: 1500,
+        },
+        statut_juridique_parcelle: {
+          type: "string",
+          enum: ["titre", "certificat_foncier", "non_titre"],
+          default: "non_titre",
+        },
+        reference_titre_parcelle: {
+          type: "string",
+          maxLength: 100,
+          nullable: true,
+          example: "TIT-2026-001",
+        },
+        methode_leve_parcelle: {
+          type: "string",
+          enum: ["gnss", "digitalisation", "plan_existant"],
+          default: "digitalisation",
+        },
+        precision_cm_parcelle: {
+          type: "integer",
+          minimum: 0,
+          nullable: true,
+          example: 5,
+        },
+        date_leve_parcelle: {
+          type: "string",
+          format: "date",
+          nullable: true,
+          example: "2026-11-05",
+        },
+        litige_parcelle: { type: "boolean", default: false },
+        reference_parcelle: {
+          type: "string",
+          maxLength: 30,
+          pattern: "^[A-Za-z0-9_-]+$",
+          nullable: true,
+          example: "PARC-VENTE-042",
+          description:
+            "Reference personnalisee. Laisser vide pour la reference automatique `PARC-VENTE-001`.",
+        },
+      },
+    },
+    VenteEnvelope: envelope(ref("Vente")),
+    VenteListEnvelope: envelope(ref("VenteListItem"), true),
+    TerrainPreviewEnvelope: envelope(ref("TerrainPreview")),
+
     ParcelleEnvelope: envelope(ref("Parcelle")),
     ParcelleListEnvelope: envelope(ref("Parcelle"), true),
     ParcelleListItem: {
@@ -731,6 +1047,23 @@ export const components = {
       required: true,
       description: "Identifiant de l'environnement (seconde moitié de la clé).",
       schema: { type: "integer", example: 1 },
+    },
+    VenteId: {
+      in: "path",
+      name: "id",
+      required: true,
+      description: "Identifiant du dossier de vente.",
+      schema: { type: "integer", example: 12 },
+    },
+    VenteDocumentType: {
+      in: "path",
+      name: "type",
+      required: true,
+      description: "Type de document de vente.",
+      schema: {
+        type: "string",
+        enum: ["notoriete", "cin_recto", "cin_verso"],
+      },
     },
     OrderDir: {
       in: "query",

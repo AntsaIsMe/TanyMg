@@ -66,7 +66,7 @@ async function needsReset(hash, password) {
 
 export async function hashPasswords(client, { reset = false, dryRun = false, password = DEFAULT_PASSWORD } = {}) {
   const { rows } = await client.query(
-    "SELECT numero_compte, email_compte, password_compte FROM compte ORDER BY numero_compte"
+    "SELECT numero_compte, telephone_compte, password_compte FROM compte ORDER BY numero_compte"
   );
 
   let updated = 0;
@@ -92,7 +92,7 @@ export async function hashPasswords(client, { reset = false, dryRun = false, pas
     }
 
     console.log(
-      `${dryRun ? "[dry-run] " : ""}compte ${row.numero_compte} (${row.email_compte}) : ` +
+      `${dryRun ? "[dry-run] " : ""}compte ${row.numero_compte} (${row.telephone_compte}) : ` +
         (plaintext ? "clair -> bcrypt" : "hash remplace")
     );
     updated += 1;
