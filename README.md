@@ -86,7 +86,7 @@ Données de démonstration disponibles pour les tests :
 | Parcelle Vontovorona | `PARC-VONTO-001` (vendu, certificat foncier, plan existant, 1 km²), `PARC-VONTO-002` (disponible, titre, GNSS, 10 km²), `PARC-VONTO-003` (réservé, non-titre, digitalisation, 20 km²) |
 | Environnement | `Route principale`, `Réseau électrique`, `Point d'eau`, `Zone inondable`, `Zone d'érosion` (les 5 types, 2 catégories et 3 niveaux) |
 | Statut | `disponible`, `reserve`, `vendu` |
-| Comptes | `vendeur.test@`, `acheteur.test@`, `admin.test@`, `geometre.test@` (tous `@tany.mg`) / `test1234` |
+| Comptes | `vendeur.test@`, `acheteur.test@`, `admin.test@`, `geometre.test@` (tous `@tany.mg`) / `password` |
 | Zones | Analamanga `MG11` (Vontovorona : commune `MG11117312`, fokontany `MG11117312005`), Itasy `MG13` ; Ivandry : commune `MG11122001`, fokontany `MG11122001006` |
 
 Les parcelles Vontovorona sont générées en carrés métriques (EPSG:29702) de 1, 10 et 20 km²,
@@ -97,6 +97,20 @@ Pour réappliquer uniquement les données de démonstration (sans recréer la ba
 ```bash
 cd backend
 npm run seed:demo    # idempotent : ignore les lignes déjà présentes
+```
+
+Le relevé Imeritsiatosika (10 parcelles dans `db/terrain-imertsiatosika.geojson`) s'importe
+séparément, sur le compte `0344980505` :
+
+```bash
+cd backend
+npm run seed:imertsiatosika   # idempotent : PARC-IMERI-001 à PARC-IMERI-010
+```
+
+Équivalent en SQL pur (depuis la racine) :
+
+```bash
+psql -U postgres -d tany_mg -f db/seed-imertsiatosika.sql
 ```
 
 ### Lancement
@@ -130,7 +144,7 @@ Les chemins sont préfixés par `/api/<ressource>` (montage automatique depuis l
 | `/api/statut` | idem | clé `code_statut`, couleur `#RRGGBB` |
 | `/api/fournir` | idem, clé composite | `/api/fournir/{numero_parcelle}/{numero_environnement}` |
 | `/api/user` | idem | **stub** : aucune persistance (voir Limites) |
-| `/api/auth` | `POST /login`, `GET /me` | connexion par **numéro de compte** + mot de passe bcrypt, jeton JWT ; `/me` exige `Authorization: Bearer <token>` |
+| `/api/auth` | `POST /login`, `GET /me` | connexion par **numéro de téléphone** + mot de passe bcrypt, jeton JWT ; `/me` exige `Authorization: Bearer <token>` |
 | `/api/geocode` | `GET /search`, `GET /suggestions` | `/search` interroge Nominatim ; `/suggestions` reste local (PostGIS) |
 
 Sur les listes de `parcelle`, `environnement` et `statut`, deux paramètres de tri sont acceptés :
@@ -155,21 +169,29 @@ couvre la plus grande surface est retenue. Hors zones seedées, la localisation 
 
 ### Authentification
 
-`POST /api/auth/login` attend `{ "numero": <numero_compte>, "password": "<mot de passe>" }`
+`POST /api/auth/login` attend `{ "numero": "<numéro de téléphone>", "password": "<mot de passe>" }`
 et renvoie `{ message, data: { token, compte } }`. Le jeton est un JWT HS256 à envoyer
 dans `Authorization: Bearer <token>` ; `GET /api/auth/me` renvoie alors le compte courant.
 
 ```bash
 curl -s -X POST http://localhost:3000/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"numero": 1, "password": "test1234"}'
+  -d '{"numero": "0344980505", "password": "password"}'
 
 curl -s http://localhost:3000/api/auth/me -H "Authorization: Bearer <token>"
 ```
 
-L'identifiant est le **numéro de compte**, pas l'e-mail : récupérez-le avec
-`SELECT numero_compte, email_compte, role_compte FROM compte ORDER BY numero_compte`.
-Un numero inconnu et un mot de passe faux renvoient le même `401`.
+L'identifiant est le **numéro de téléphone** (`compte.telephone_compte`, 10 chiffres
+commençant par 0) ; les espaces envoyés sont ignorés. Les comptes de démo utilisent
+`0344980505` (vendeur), `0344980506` (acheteur), `0344980507` (admin) et `0344980508`
+(géomètre). Un numéro inconnu et un mot de passe faux renvoient le même `401`.
+
+Sur une base existante, la migration renomme `email_compte` et applique ces numéros :
+
+```bash
+cd backend
+npm run migrate:telephone
+```
 
 Les mots de passe sont stockés en bcrypt (`compte.password_compte`). Pour aligner une base
 existante (hash des valeurs encore en clair, ou réinitialisation globale) :
@@ -177,7 +199,7 @@ existante (hash des valeurs encore en clair, ou réinitialisation globale) :
 ```bash
 cd backend
 npm run passwords:hash                # hache les valeurs en clair, laisse les hashes intacts
-npm run passwords:hash -- --reset     # force test1234 sur tous les comptes
+npm run passwords:hash -- --reset     # force password sur tous les comptes
 npm run passwords:hash -- --dry-run   # simulation, rollback en fin de script
 ```
 

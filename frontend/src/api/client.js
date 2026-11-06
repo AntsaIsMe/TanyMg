@@ -37,7 +37,12 @@ export async function requestJson(
   const headers = { Accept: 'application/json' };
 
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  if (token) headers.Authorization = `Bearer ${token}`;
+
+  // ponytail: auto-inject token from sessionStorage if not explicitly provided
+  const session = sessionStorage.getItem('tany.session');
+  const activeToken = token || (session ? JSON.parse(session).token : null);
+
+  if (activeToken) headers.Authorization = `Bearer ${activeToken}`;
 
   let response;
 

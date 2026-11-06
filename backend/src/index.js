@@ -8,6 +8,7 @@ import path from 'path';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './docs/swagger.js';
 import { getPublicBaseUrl } from './utils/publicUrls.js';
+import { requireAuth } from './middlewares/authMiddleware.js';
 
 // Chargement des variables d'environnement
 dotenv.config();
@@ -18,7 +19,7 @@ const PORT = process.env.PORT || 3000;
 const BASE_URL = getPublicBaseUrl({ port: PORT });
 
 // --- Middlewares de Sécurité et Utilitaires ---
-app.use(cors());   
+app.use(cors());
 app.use(morgan('dev')); // Affiche les logs des requêtes dans le terminal
 app.use(express.json()); // Permet de lire le format JSON dans req.body
 
@@ -36,7 +37,10 @@ if (fs.existsSync(routesDir)) {
         const route = await import(`./routes/${file}`)
         const routeName = file.replace('Routes.js', '').toLocaleLowerCase()
 
-        app.use(`/api/${routeName}`, route.default)
+        // ponytail: exclude authRoutes from requireAuth to avoid circular dependency/lockout
+        const middleware = routeName === 'auth' ? (req, res, next) => next() : requireAuth;
+
+        app.use(`/api/${routeName}`, middleware, route.default)
     }
   })
 }

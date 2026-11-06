@@ -25,8 +25,8 @@ npm run dev               # http://localhost:3000
 > Valeurs utiles : `PARC-TEST-001` (hors Madagascar), `PARC-TEST-002` (Ivandry, `reserve`),
 > `PARC-VONTO-001/002/003` (Vontovorona, 1/10/20 km², `vendu`/`disponible`/`reserve`),
 > environnements `Route principale`, `Réseau électrique`, `Point d'eau`, `Zone inondable`,
-> `Zone d'érosion`, statuts `disponible`/`reserve`/`vendu`, comptes `vendeur.test@tany.mg`,
-> `acheteur.test@tany.mg`, `admin.test@tany.mg`, `geometre.test@tany.mg` (mot de passe `test1234`).
+> `Zone d'érosion`, statuts `disponible`/`reserve`/`vendu`, comptes `0344980505`,
+> `0344980506`, `0344980507`, `0344980508` (mot de passe `test1234`).
 
 ---
 

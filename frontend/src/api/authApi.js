@@ -1,7 +1,7 @@
 import { requestData } from './client';
 
 /**
- * Ouvre une session. `numero` est le numero de compte (`numero_compte`).
+ * Ouvre une session. `numero` est le numéro de téléphone (`telephone_compte`).
  * Reponse : `{ token, compte }`.
  */
 export const login = ({ numero, password }) =>

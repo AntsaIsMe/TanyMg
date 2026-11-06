@@ -1,7 +1,20 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../../auth/authContext";
+
+// Affiche "034 12 345 67" (un numéro collé en +261 est converti en 0XX)
+const formatPhone = (value) => {
+  let d = value.replace(/\D/g, "");
+  if (d.startsWith("261")) d = `0${d.slice(3)}`;
+  d = d.slice(0, 10);
+  return [d.slice(0, 3), d.slice(3, 5), d.slice(5, 8), d.slice(8, 10)]
+    .filter(Boolean)
+    .join(" ");
+};
+
+// Mobiles : 032/037 (Orange), 033 (Airtel), 034/038 (Telma)
+const isValidPhone = (digits) => /^03[23478]\d{7}$/.test(digits);
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -15,8 +28,8 @@ export default function LoginPage() {
 
   const validate = () => {
     const next = {};
-    if (!/^\d+$/.test(numero)) {
-      next.numero = "Entrez votre numéro de compte, chiffres uniquement.";
+    if (!isValidPhone(numero.replace(/\s/g, ""))) {
+      next.numero = "Entrez un numéro valide (ex. 034 12 345 67).";
     }
     if (password.length < 6) {
       next.password = "Le mot de passe doit contenir au moins 6 caractères.";
@@ -34,7 +47,7 @@ export default function LoginPage() {
 
     setLoading(true);
     try {
-      await signIn({ numero: Number(numero), password });
+      await signIn({ numero: numero.replace(/\s/g, ""), password });
       navigate("/", { replace: true });
     } catch (error) {
       setSubmitError(
@@ -48,7 +61,7 @@ export default function LoginPage() {
   };
 
   const inputBase =
-    "w-full rounded-lg border bg-bg px-4 py-3 text-base text-gray-900 transition placeholder:text-gray-500 focus-visible:border-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong";
+    "w-full rounded-lg border bg-bg px-4 py-3 text-base text-gray-900 outline-none transition placeholder:text-gray-500 focus:border-primary-strong";
 
   return (
     <div className="grid min-h-full bg-bg lg:grid-cols-[3fr_7fr]">
@@ -59,12 +72,12 @@ export default function LoginPage() {
       </aside>
 
       <div className="flex items-start justify-center px-5 pb-8 pt-4 sm:px-8 md:items-center md:py-10">
-        <div className="w-full max-w-sm">
-          <h1 className="text-3xl font-semibold text-primary-strong">
+        <div className="w-full max-w-sm lg:max-w-md">
+          <h1 className="text-3xl font-semibold text-primary-strong lg:text-4xl">
             Connexion
           </h1>
-          <p className="mt-2 text-sm text-gray-600">
-            Utilisez le numéro de votre compte et votre mot de passe.
+          <p className="mt-2 text-sm text-gray-600 lg:hidden">
+            Utilisez votre numéro de téléphone et votre mot de passe.
           </p>
 
           {submitError && (
@@ -82,16 +95,17 @@ export default function LoginPage() {
                 htmlFor="numero"
                 className="mb-1.5 block text-sm font-medium text-gray-700"
               >
-                Numéro de compte
+                Numéro de téléphone
               </label>
               <input
                 id="numero"
-                type="text"
-                inputMode="numeric"
-                autoComplete="username"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel-national"
                 spellCheck={false}
                 value={numero}
-                onChange={(event) => setNumero(event.target.value.trim())}
+                onChange={(event) => setNumero(formatPhone(event.target.value))}
+                placeholder="034 12 345 67"
                 aria-invalid={Boolean(errors.numero)}
                 aria-describedby={errors.numero ? "numero-error" : undefined}
                 className={`${inputBase} ${
@@ -119,7 +133,7 @@ export default function LoginPage() {
                   autoComplete="current-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  placeholder="••••••••"
+                  placeholder="mot de passe"
                   aria-invalid={Boolean(errors.password)}
                   aria-describedby={errors.password ? "password-error" : undefined}
                   className={`${inputBase} pr-12 ${
@@ -159,6 +173,16 @@ export default function LoginPage() {
               {loading ? "Connexion…" : "Se connecter"}
             </button>
           </form>
+
+          <p className="mt-6 text-center text-sm text-gray-600">
+            Pas encore de compte ?{" "}
+            <Link
+              to="/register"
+              className="rounded font-medium text-primary-strong underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
+            >
+              Créer un compte
+            </Link>
+          </p>
         </div>
       </div>
     </div>

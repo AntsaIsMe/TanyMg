@@ -4,3 +4,10 @@ AGENTS.md
 # Raw OCHA boundary dataset (200+ MB): only the filtered extract is versioned
 db/mdg_admin_boundaries.geojson/
 db/mdg_admin_boundaries.geojson.zip
+
+# Dumps et archives de la base : sauvegardes locales, jamais versionnées
+db/sauvegarde.sql
+db/Tany.mg.rar
+
+# Vente : documents téléversés par les vendeurs
+backend/uploads/ventes/
