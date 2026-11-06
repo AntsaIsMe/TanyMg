@@ -238,7 +238,7 @@ Content-Type: application/json
 
 {
   "nom_compte": "Stub",
-  "email_compte": "stub@tany.mg",
+  "telephone_compte": "0344980505",
   "password_compte": "test1234",
   "role_compte": "vendeur"
 }

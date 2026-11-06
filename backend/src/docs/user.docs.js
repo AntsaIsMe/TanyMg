@@ -46,8 +46,8 @@
  *             $ref: '#/components/schemas/Compte'
  *           example:
  *             nom_compte: Vendeur Test
- *             email_compte: vendeur.test@tany.mg
- *             password_compte: test1234
+ *             telephone_compte: '0344980505'
+ *             password_compte: password
  *             role_compte: vendeur
  *     responses:
  *       '201':
@@ -60,7 +60,7 @@
  *               message: smthng created successfully
  *               data:
  *                 nom_compte: Vendeur Test
- *                 email_compte: vendeur.test@tany.mg
+ *                 telephone_compte: '0344980505'
  *                 role_compte: vendeur
  *       '500':
  *         $ref: '#/components/responses/InternalError'

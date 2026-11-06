@@ -10,6 +10,7 @@
 - DB: `backend/src/config/db.js` uses a `pg` (node-postgres) `Pool` against PostgreSQL/PostGIS. Env: see `backend/.env` (`PORT`, `DB_HOST`, `DB_PORT` default 5432, `DB_USER`, `DB_PASSWORD`, `DB_NAME=tany_mg`, `DB_SSL=true` to enable TLS, `ROUTE=`). Queries use `$1`-style placeholders with `pool.query`/`pool.connect`.
 - DB init/seed: `backend/scripts/init-db.js` creates the database if missing, applies `db/schema.sql`, imports the administrative boundaries via `db/admin_schema.sql` + `seedAdmin()`, then calls `seedDemo()` from `backend/scripts/seed-demo.js`. The demo seed inserts 4 accounts (one per role, password `test1234`, hashed with `bcrypt`), 5 environnements (all 5 types, 2 categories, 3 levels), 5 parcelles (`PARC-TEST-001` outside Madagascar, `PARC-TEST-002` in Ivandry/Analamanga, and `PARC-VONTO-001/002/003` near Vontovorona with 1/10/20 km² surfaces and `vendu`/`disponible`/`reserve` statuts) and their `fournir` rows. `init-db.js` is destructive for existing data.
 - Demo data can be re-applied alone (idempotent, `ON CONFLICT DO NOTHING`) with `npm run seed:demo`; `seed-demo.js` runs inside the caller's transaction and also exports `seedDemo(client)`.
+- Auth: `authRoutes.js` mounts `/api/auth` (`POST /login` with `{ numero, password }`, `GET /me` behind `requireAuth`). Login identifies the account by `compte.numero_compte`, compares `password_compte` with `bcrypt.compare` and returns a JWT signed with `JWT_SECRET` (`JWT_EXPIRES_IN`, default `7d`). `npm run passwords:hash` hydrates plaintext `password_compte` values to bcrypt (`-- --reset` forces `test1234`, `--dry-run` simulates). Demo accounts use `test1234`.
 - Admin boundaries can be reloaded alone (idempotent) with `npm run seed:admin`; the versioned extract is `db/admin/analamanga-itasy.geojson.gz` (Analamanga `MG11` + Itasy `MG13`), rebuilt with `npm run build:admin` from the gitignored `db/mdg_admin_boundaries.geojson/`.
 - The Vontovorona parcelles are metric squares generated in EPSG:29702 (`ST_MakeEnvelope` → `ST_Transform` 4326 → `ST_Multi`), laid out north of the village to stay within Analamanga (`MG11`) despite the nearby Itasy (`MG13`) boundary.
 - Routes/controllers: `backend/src/routes/*Routes.js` map to `backend/src/controllers/*Controller.js` (REST: GET/POST/PUT/DELETE). Parcelle controller expects/returns GeoJSON (uses `ST_AsGeoJSON`, `ST_GeomFromGeoJSON`, SRID 4326), supports `orderBy`/`orderDir` on allowed columns, auto-sets `superficie_calculee_parcelle` via trigger in schema.
@@ -55,3 +56,17 @@ Only an explicit choice of antislop during or after selects a session mode. A re
 If the mode is unresolved, ask during/after and end the response; wait for the answer before any UI review, planning, or concept. For read-only tasks, put the active-mode notice only at the start of the final answer, never in progress messages. For editing tasks, announce before the first edit and omit it from the final answer.
 To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` and pick Overwrite them.
 <!-- antislop:end -->
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
+
+Rules:
+- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.

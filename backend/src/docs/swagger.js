@@ -50,8 +50,18 @@ const definition = {
       description: "Association parcelle ↔ environnement avec une distance.",
     },
     {
+      name: "Vente",
+      description:
+        "Depot d'un terrain a la vente : import du levé, documents obligatoires, parcelle et dossier en attente.",
+    },
+    {
       name: "Utilisateur",
       description: "Comptes utilisateurs. Contrôleur actuellement à l'état de stub.",
+    },
+    {
+      name: "Authentification",
+      description:
+        "Connexion par numero de compte et mot de passe bcrypt, jeton JWT et session courante.",
     },
     {
       name: "Géocodage",

@@ -18,7 +18,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const backendRoot = path.resolve(__dirname, "..");
 
 // Shared password of every demo account (documented in the README).
-const DEMO_PASSWORD = "test1234";
+const DEMO_PASSWORD = "password";
 
 // Reference point of the Vontovorona test parcelles: village of Vontovorona,
 // commune Alakamisy Fenoarivo (MG11117312), fokontany Antanety II
@@ -29,10 +29,10 @@ const VONTOVORONA = { lat: -18.9834508, lon: 47.4221309 };
 const VONTOVORONA_GAP_M = 500;
 
 const ACCOUNTS = [
-  { nom: "Vendeur Test", email: "vendeur.test@tany.mg", role: "vendeur" },
-  { nom: "Acheteur Test", email: "acheteur.test@tany.mg", role: "acheteur" },
-  { nom: "Admin Test", email: "admin.test@tany.mg", role: "admin" },
-  { nom: "Géomètre Test", email: "geometre.test@tany.mg", role: "geometre" },
+  { nom: "Vendeur Test", telephone: "0344980505", role: "vendeur" },
+  { nom: "Acheteur Test", telephone: "0344980506", role: "acheteur" },
+  { nom: "Admin Test", telephone: "0344980507", role: "admin" },
+  { nom: "Géomètre Test", telephone: "0344980508", role: "geometre" },
 ];
 
 const ENVIRONNEMENTS = [
@@ -71,7 +71,7 @@ const ENVIRONNEMENTS = [
 const PARCELLES = [
   {
     numero: "PARC-TEST-001",
-    ownerEmail: "vendeur.test@tany.mg",
+    ownerTelephone: "0344980505",
     // Deliberately outside the seeded administrative areas (Tasman Sea).
     geoJson: {
       type: "MultiPolygon",
@@ -102,7 +102,7 @@ const PARCELLES = [
   },
   {
     numero: "PARC-TEST-002",
-    ownerEmail: "vendeur.test@tany.mg",
+    ownerTelephone: "0344980505",
     // Ivandry (Analamanga, MG11) so that the administrative filters have data.
     geoJson: {
       type: "MultiPolygon",
@@ -139,7 +139,7 @@ const PARCELLES = [
   // 1, 10 and 20 km².
   {
     numero: "PARC-VONTO-001",
-    ownerEmail: "acheteur.test@tany.mg",
+    ownerTelephone: "0344980506",
     areaKm2: 1,
     superficieDeclaree: 1000000,
     prix: 5000000000,
@@ -161,7 +161,7 @@ const PARCELLES = [
   },
   {
     numero: "PARC-VONTO-002",
-    ownerEmail: "vendeur.test@tany.mg",
+    ownerTelephone: "0344980505",
     areaKm2: 10,
     superficieDeclaree: 10000000,
     prix: 25000000000,
@@ -182,7 +182,7 @@ const PARCELLES = [
   },
   {
     numero: "PARC-VONTO-003",
-    ownerEmail: "vendeur.test@tany.mg",
+    ownerTelephone: "0344980505",
     areaKm2: 20,
     superficieDeclaree: 20000000,
     prix: 40000000000,
@@ -212,19 +212,19 @@ async function seedAccounts(client) {
 
   for (const account of ACCOUNTS) {
     await client.query(
-      `INSERT INTO compte (nom_compte, email_compte, password_compte, role_compte)
+      `INSERT INTO compte (nom_compte, telephone_compte, password_compte, role_compte)
        VALUES ($1, $2, $3, $4)
-       ON CONFLICT (email_compte) DO NOTHING`,
-      [account.nom, account.email, passwordHash, account.role]
+       ON CONFLICT (telephone_compte) DO UPDATE SET password_compte = EXCLUDED.password_compte`,
+      [account.nom, account.telephone, passwordHash, account.role]
     );
     const res = await client.query(
-      "SELECT numero_compte FROM compte WHERE email_compte = $1",
-      [account.email]
+      "SELECT numero_compte FROM compte WHERE telephone_compte = $1",
+      [account.telephone]
     );
     if (res.rowCount === 0) {
-      throw new Error(`compte introuvable après insertion: ${account.email}`);
+      throw new Error(`compte introuvable après insertion: ${account.telephone}`);
     }
-    ids.set(account.email, res.rows[0].numero_compte);
+    ids.set(account.telephone, res.rows[0].numero_compte);
   }
 
   return ids;
@@ -313,10 +313,10 @@ async function seedParcelles(client, compteIds, environnementIds) {
   let inserted = 0;
 
   for (const parcelle of PARCELLES) {
-    const numeroCompte = compteIds.get(parcelle.ownerEmail);
+    const numeroCompte = compteIds.get(parcelle.ownerTelephone);
     if (!numeroCompte) {
       throw new Error(
-        `compte inconnu pour ${parcelle.numero}: ${parcelle.ownerEmail}`
+        `compte inconnu pour ${parcelle.numero}: ${parcelle.ownerTelephone}`
       );
     }
     const geoJson = await geometryFor(client, parcelle, layout);
