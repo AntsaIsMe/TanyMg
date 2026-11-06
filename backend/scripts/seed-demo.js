@@ -29,10 +29,10 @@ const VONTOVORONA = { lat: -18.9834508, lon: 47.4221309 };
 const VONTOVORONA_GAP_M = 500;
 
 const ACCOUNTS = [
-  { nom: "Vendeur Test", telephone: "0344980505", role: "vendeur" },
-  { nom: "Acheteur Test", telephone: "0344980506", role: "acheteur" },
-  { nom: "Admin Test", telephone: "0344980507", role: "admin" },
-  { nom: "Géomètre Test", telephone: "0344980508", role: "geometre" },
+  { nom: "Vendeur Test", telephone: "0344980505", role: "USER", adresse: "Rue 1, Tana", verifie: true },
+  { nom: "Acheteur Test", telephone: "0344980506", role: "USER", adresse: "Rue 2, Tana", verifie: false },
+  { nom: "Admin Test", telephone: "0344980507", role: "ADMIN", adresse: "Rue 3, Tana", verifie: true },
+  { nom: "Géomètre Test", telephone: "0344980508", role: "GEOM", adresse: "Rue 4, Tana", verifie: false },
 ];
 
 const ENVIRONNEMENTS = [
@@ -72,7 +72,6 @@ const PARCELLES = [
   {
     numero: "PARC-TEST-001",
     ownerTelephone: "0344980505",
-    // Deliberately outside the seeded administrative areas (Tasman Sea).
     geoJson: {
       type: "MultiPolygon",
       coordinates: [
@@ -103,7 +102,6 @@ const PARCELLES = [
   {
     numero: "PARC-TEST-002",
     ownerTelephone: "0344980505",
-    // Ivandry (Analamanga, MG11) so that the administrative filters have data.
     geoJson: {
       type: "MultiPolygon",
       coordinates: [
@@ -133,10 +131,6 @@ const PARCELLES = [
       { environnement: "Réseau électrique", distance: 120 },
     ],
   },
-  // Vontovorona demo parcelles: one per statut, covering the three legal
-  // statuses and the three survey methods. Their geometry is generated as
-  // metric squares (EPSG:29702) so that the computed areas are exactly
-  // 1, 10 and 20 km².
   {
     numero: "PARC-VONTO-001",
     ownerTelephone: "0344980506",
@@ -203,71 +197,68 @@ const PARCELLES = [
   },
 ];
 
-/**
- * Returns the `numero_compte` of the demo vendeur account, creating it first.
- */
 async function seedAccounts(client) {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
   const ids = new Map();
 
   for (const account of ACCOUNTS) {
-    await client.query(
-      `INSERT INTO compte (nom_compte, telephone_compte, password_compte, role_compte)
-       VALUES ($1, $2, $3, $4)
-       ON CONFLICT (telephone_compte) DO UPDATE SET password_compte = EXCLUDED.password_compte`,
-      [account.nom, account.telephone, passwordHash, account.role]
-    );
-    const res = await client.query(
-      "SELECT numero_compte FROM compte WHERE telephone_compte = $1",
+    const existing = await client.query(
+      `SELECT numero_compte
+         FROM compte
+        WHERE telephone_compte = $1
+        ORDER BY created_at_compte
+        LIMIT 1`,
       [account.telephone]
     );
-    if (res.rowCount === 0) {
-      throw new Error(`compte introuvable après insertion: ${account.telephone}`);
-    }
-    ids.set(account.telephone, res.rows[0].numero_compte);
-  }
 
+    if (existing.rowCount > 0) {
+      const numeroCompte = existing.rows[0].numero_compte;
+      await client.query(
+        `UPDATE compte
+            SET nom_compte = $1,
+                password_compte = $2,
+                code_role = $3,
+                adresse = $4,
+                verifie = $5
+          WHERE numero_compte = $6`,
+        [
+          account.nom,
+          passwordHash,
+          account.role,
+          account.adresse,
+          account.verifie,
+          numeroCompte,
+        ]
+      );
+      ids.set(account.telephone, numeroCompte);
+      continue;
+    }
+
+    const inserted = await client.query(
+      `INSERT INTO compte (nom_compte, telephone_compte, password_compte, code_role, adresse, verifie)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING numero_compte`,
+      [account.nom, account.telephone, passwordHash, account.role, account.adresse, account.verifie]
+    );
+    ids.set(account.telephone, inserted.rows[0].numero_compte);
+  }
   return ids;
 }
 
-/**
- * Returns the `numero_environnement` of each demo environnement, by name.
- */
 async function seedEnvironnements(client) {
   const ids = new Map();
-
-  for (const environnement of ENVIRONNEMENTS) {
+  for (const env of ENVIRONNEMENTS) {
     await client.query(
       `INSERT INTO environnement (nom_environnement, categorie_environnement, type_environnement, niveau_environnement)
-       VALUES ($1, $2, $3, $4)
-       ON CONFLICT (nom_environnement) DO NOTHING`,
-      [
-        environnement.nom,
-        environnement.categorie,
-        environnement.type,
-        environnement.niveau,
-      ]
+       VALUES ($1, $2, $3, $4) ON CONFLICT (nom_environnement) DO NOTHING`,
+      [env.nom, env.categorie, env.type, env.niveau]
     );
-    const res = await client.query(
-      "SELECT numero_environnement FROM environnement WHERE nom_environnement = $1",
-      [environnement.nom]
-    );
-    if (res.rowCount === 0) {
-      throw new Error(
-        `environnement introuvable après insertion: ${environnement.nom}`
-      );
-    }
-    ids.set(environnement.nom, res.rows[0].numero_environnement);
+    const res = await client.query("SELECT numero_environnement FROM environnement WHERE nom_environnement = $1", [env.nom]);
+    ids.set(env.nom, res.rows[0].numero_environnement);
   }
-
   return ids;
 }
 
-/**
- * Lays the generated parcelles out in a north-to-south column just north-east of
- * Vontovorona (metric EPSG:29702), so all of them stay within Analamanga (MG11)
- * despite the nearby Itasy (MG13) boundary. Returns a Map keyed by parcelle number.
- */
 async function buildVontovoronaLayout(client) {
   const res = await client.query(
     `SELECT ST_X(ST_Transform(ST_SetSRID(ST_Point($1, $2), 4326), 29702)) AS x,
@@ -275,34 +266,22 @@ async function buildVontovoronaLayout(client) {
     [VONTOVORONA.lon, VONTOVORONA.lat]
   );
   const center = { x: Number(res.rows[0].x), y: Number(res.rows[0].y) };
-
   const layout = new Map();
   let cursorY = center.y + VONTOVORONA_GAP_M;
   for (const parcelle of PARCELLES) {
     if (!parcelle.areaKm2) continue;
     const side = Math.sqrt(parcelle.areaKm2) * 1000;
-    // Anchor the west edge on the village meridian to avoid crossing into MG13.
     layout.set(parcelle.numero, { x: center.x, y: cursorY, side });
     cursorY += side + VONTOVORONA_GAP_M;
   }
   return layout;
 }
 
-/**
- * Returns the GeoJSON of a demo parcelle: either the hard-coded geometry, or a
- * metric square generated around Vontovorona.
- */
 async function geometryFor(client, parcelle, layout) {
   if (parcelle.geoJson) return parcelle.geoJson;
-
   const box = layout.get(parcelle.numero);
-  if (!box) {
-    throw new Error(`géométrie absente pour ${parcelle.numero}`);
-  }
   const res = await client.query(
-    `SELECT ST_AsGeoJSON(
-              ST_Multi(ST_Transform(ST_MakeEnvelope($1, $2, $3, $4, 29702), 4326))
-            ) AS geom`,
+    `SELECT ST_AsGeoJSON(ST_Multi(ST_Transform(ST_MakeEnvelope($1, $2, $3, $4, 29702), 4326))) AS geom`,
     [box.x, box.y, box.x + box.side, box.y + box.side]
   );
   return JSON.parse(res.rows[0].geom);
@@ -311,14 +290,8 @@ async function geometryFor(client, parcelle, layout) {
 async function seedParcelles(client, compteIds, environnementIds) {
   const layout = await buildVontovoronaLayout(client);
   let inserted = 0;
-
   for (const parcelle of PARCELLES) {
     const numeroCompte = compteIds.get(parcelle.ownerTelephone);
-    if (!numeroCompte) {
-      throw new Error(
-        `compte inconnu pour ${parcelle.numero}: ${parcelle.ownerTelephone}`
-      );
-    }
     const geoJson = await geometryFor(client, parcelle, layout);
     const res = await client.query(
       `INSERT INTO parcelle (
@@ -326,67 +299,34 @@ async function seedParcelles(client, compteIds, environnementIds) {
          statut_juridique_parcelle, reference_titre_parcelle, methode_leve_parcelle,
          precision_cm_parcelle, date_leve_parcelle, litige_parcelle, score_securite_parcelle,
          code_statut, numero_compte
-       ) VALUES (
-         $1, ST_SetSRID(ST_GeomFromGeoJSON($2), 4326), $3, $4,
-         $5, $6, $7,
-         $8, $9, $10, $11,
-         $12, $13
-       )
+       ) VALUES ($1, ST_SetSRID(ST_GeomFromGeoJSON($2), 4326), $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
        ON CONFLICT (numero_parcelle) DO NOTHING`,
       [
-        parcelle.numero,
-        JSON.stringify(geoJson),
-        parcelle.superficieDeclaree,
-        parcelle.prix,
-        parcelle.statutJuridique,
-        parcelle.referenceTitre,
-        parcelle.methodeLeve,
-        parcelle.precisionCm,
-        parcelle.dateLeve,
-        parcelle.litige,
-        parcelle.scoreSecurite,
-        parcelle.statut,
-        numeroCompte,
+        parcelle.numero, JSON.stringify(geoJson), parcelle.superficieDeclaree, parcelle.prix,
+        parcelle.statutJuridique, parcelle.referenceTitre, parcelle.methodeLeve,
+        parcelle.precisionCm, parcelle.dateLeve, parcelle.litige, parcelle.scoreSecurite,
+        parcelle.statut, numeroCompte,
       ]
     );
     inserted += res.rowCount;
-
     for (const lien of parcelle.fournir) {
       await client.query(
         `INSERT INTO fournir (numero_parcelle, numero_environnement, distance_fournir)
-         VALUES ($1, $2, $3)
-         ON CONFLICT (numero_parcelle, numero_environnement) DO NOTHING`,
+         VALUES ($1, $2, $3) ON CONFLICT (numero_parcelle, numero_environnement) DO NOTHING`,
         [parcelle.numero, environnementIds.get(lien.environnement), lien.distance]
       );
     }
   }
-
   return inserted;
 }
 
-/**
- * Seeds the demo dataset. Runs inside the caller's transaction.
- */
 export async function seedDemo(client, { log = console.log } = {}) {
   const compteIds = await seedAccounts(client);
   const environnementIds = await seedEnvironnements(client);
   const parcelles = await seedParcelles(client, compteIds, environnementIds);
-
-  const liens = PARCELLES.reduce(
-    (total, parcelle) => total + parcelle.fournir.length,
-    0
-  );
-  log(
-    `demo seeded: ${ACCOUNTS.length} compte(s), ${ENVIRONNEMENTS.length} environnement(s), ` +
-      `${PARCELLES.length} parcelle(s) (${parcelles} nouvelle(s)), ${liens} lien(s) fournir`
-  );
-
-  return {
-    comptes: ACCOUNTS.length,
-    environnements: ENVIRONNEMENTS.length,
-    parcelles: PARCELLES.length,
-    liens,
-  };
+  const liens = PARCELLES.reduce((total, p) => total + p.fournir.length, 0);
+  log(`demo seeded: ${ACCOUNTS.length} compte(s), ${ENVIRONNEMENTS.length} env(s), ${PARCELLES.length} parcelle(s) (${parcelles} nouv), ${liens} lien fournir`);
+  return { comptes: ACCOUNTS.length, environnements: ENVIRONNEMENTS.length, parcelles: PARCELLES.length, liens };
 }
 
 function clientConfig() {
@@ -416,10 +356,7 @@ async function main() {
   }
 }
 
-const invokedDirectly =
-  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-
-if (invokedDirectly) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((error) => {
     console.error(error.message);
     process.exit(1);

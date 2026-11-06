@@ -25,9 +25,9 @@ export function requireAuth(req, res, next) {
 
   try {
     const payload = jwt.verify(token, secret);
-    const numero = Number(payload.sub);
+    const numero = payload.sub;
 
-    if (!Number.isInteger(numero) || numero <= 0) {
+    if (!numero || typeof numero !== "string") {
       return res.status(401).json({ error: "Jeton invalide." });
     }
 

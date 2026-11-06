@@ -10,7 +10,7 @@ import jwt from "jsonwebtoken";
 import pool from "../config/db.js";
 
 const COMPTE_COLUMNS =
-  "numero_compte, nom_compte, telephone_compte, role_compte, created_at_compte";
+  "c.numero_compte, c.nom_compte, c.telephone_compte, r.libelle as role_compte, c.created_at_compte";
 
 const TELEPHONE_PATTERN = /^0\d{9}$/;
 
@@ -82,17 +82,28 @@ export const login = async (req, res) => {
     const password = readPassword(req.body);
 
     const result = await pool.query(
-      `SELECT ${COMPTE_COLUMNS}, password_compte
-         FROM compte
-        WHERE telephone_compte = $1`,
+      `SELECT ${COMPTE_COLUMNS}, c.password_compte
+         FROM compte c
+         JOIN role r ON c.code_role = r.code_role
+        WHERE c.telephone_compte = $1`,
       [telephone]
     );
 
-    const compte = result.rows[0];
-    const hash = compte?.password_compte || DUMMY_HASH;
-    const passwordOk = await bcrypt.compare(password, hash);
+    // Un même numéro peut porter plusieurs rôles : on retient le compte dont
+    // le mot de passe correspond. Sans compte, on compare quand même au hash
+    // factice pour garder un temps de réponse comparable.
+    let compte = null;
+    for (const candidate of result.rows) {
+      if (await bcrypt.compare(password, candidate.password_compte)) {
+        compte = candidate;
+        break;
+      }
+    }
 
-    if (!compte || !passwordOk) {
+    if (!compte) {
+      if (result.rows.length === 0) {
+        await bcrypt.compare(password, DUMMY_HASH);
+      }
       throw new AuthError("Numéro ou mot de passe incorrect.", 401);
     }
 
@@ -117,7 +128,10 @@ export const login = async (req, res) => {
 export const me = async (req, res) => {
   try {
     const result = await pool.query(
-      `SELECT ${COMPTE_COLUMNS} FROM compte WHERE numero_compte = $1`,
+      `SELECT ${COMPTE_COLUMNS}
+       FROM compte c
+       JOIN role r ON c.code_role = r.code_role
+       WHERE c.numero_compte = $1`,
       [req.auth.numero_compte]
     );
 
