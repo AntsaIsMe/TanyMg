@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import AuthLayout from '../../components/auth/AuthLayout';
 import FileField from '../../components/auth/FileField';
 import FormAlert from '../../components/auth/FormAlert';
@@ -111,11 +112,33 @@ export default function RegisterPage() {
           </h2>
 
           {step.key === 'profil' && (
-            <RoleChoice
-              value={values.role}
-              onChange={(role) => setField('role', role)}
-              error={errors.role}
-            />
+            <>
+              <RoleChoice
+                value={values.role}
+                onChange={(role) => setField('role', role)}
+                error={errors.role}
+              />
+
+              <fieldset className="space-y-4 border-t border-primary/15 pt-4">
+                <legend className="text-sm font-medium text-gray-800">
+                  Pièce d'identité
+                </legend>
+                <FileField
+                  id="cinRecto"
+                  label="Face"
+                  file={values.cinRecto}
+                  onChange={(file) => setFile('cinRecto', file)}
+                  error={errors.cinRecto}
+                />
+                <FileField
+                  id="cinVerso"
+                  label="Dos"
+                  file={values.cinVerso}
+                  onChange={(file) => setFile('cinVerso', file)}
+                  error={errors.cinVerso}
+                />
+              </fieldset>
+            </>
           )}
 
           {step.key === 'identite' && (
@@ -183,52 +206,41 @@ export default function RegisterPage() {
                 error={errors.confirmPassword}
                 autoComplete="new-password"
               />
-
-              <fieldset className="space-y-4 border-t border-primary/15 pt-4">
-                <legend className="text-sm font-medium text-gray-800">
-                  Pièce d'identité
-                </legend>
-                <FileField
-                  id="cinRecto"
-                  label="Face"
-                  file={values.cinRecto}
-                  onChange={(file) => setFile('cinRecto', file)}
-                  error={errors.cinRecto}
-                />
-                <FileField
-                  id="cinVerso"
-                  label="Dos"
-                  file={values.cinVerso}
-                  onChange={(file) => setFile('cinVerso', file)}
-                  error={errors.cinVerso}
-                />
-              </fieldset>
             </>
           )}
         </div>
 
-        <div className="mt-6 flex gap-3">
-          {stepIndex > 0 && (
+        <div className="mt-6 flex items-center justify-between gap-3">
+          {stepIndex > 0 ? (
             <button
               type="button"
               onClick={goToPreviousStep}
-              className="cursor-pointer rounded-lg border border-primary/30 px-4 py-3.5 text-base font-semibold text-primary-strong transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-primary/30 px-4 py-3.5 text-base font-semibold text-primary-strong transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
             >
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
               Précédent
             </button>
+          ) : (
+            <span aria-hidden="true" />
           )}
 
           <button
             type="submit"
             disabled={submitting}
             aria-busy={submitting}
-            className="flex-1 cursor-pointer rounded-lg bg-primary-strong px-4 py-3.5 text-base font-semibold text-white transition-colors hover:bg-primary-strong/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:opacity-70"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary-strong px-4 py-3.5 text-base font-semibold text-white transition-colors hover:bg-primary-strong/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:opacity-70"
           >
-            {isLastStep
-              ? submitting
-                ? 'Création du compte…'
-                : 'Créer mon compte'
-              : 'Suivant'}
+            {isLastStep ? (
+              <>
+                {submitting ? 'Création du compte…' : 'Créer mon compte'}
+                <Check className="h-5 w-5" aria-hidden="true" />
+              </>
+            ) : (
+              <>
+                Suivant
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </>
+            )}
           </button>
         </div>
       </form>

@@ -37,16 +37,16 @@ export const SIGNUP_ROLES = [
 
 /** Étapes du carrousel d'inscription, dans l'ordre d'affichage. */
 export const SIGNUP_STEPS = [
-  { key: 'profil', title: 'Profil' },
   { key: 'identite', title: 'Identité' },
+  { key: 'profil', title: 'Profil' },
   { key: 'compte', title: 'Compte' },
 ];
 
 /** Champs validés par étape, utilisés pour ne remplacer que leurs erreurs. */
 export const STEP_FIELDS = {
-  profil: ['role'],
   identite: ['nom', 'telephone', 'adresse'],
-  compte: ['password', 'confirmPassword', 'cinRecto', 'cinVerso'],
+  profil: ['role', 'cinRecto', 'cinVerso'],
+  compte: ['password', 'confirmPassword'],
 };
 
 /**
@@ -118,17 +118,19 @@ const validateConfirmation = (password, confirmPassword) =>
  * @returns {Record<string, string>} Erreurs des champs de l'étape.
  */
 export const validateSignupStep = (stepKey, values) => {
-  if (stepKey === 'profil') {
-    return compact({
-      role: findSignupRole(values.role) ? undefined : 'Choisissez votre profil.',
-    });
-  }
-
   if (stepKey === 'identite') {
     return compact({
       nom: validateNom(values.nom.trim()),
       telephone: validateTelephone(values.telephone),
       adresse: validateAdresse(values.adresse.trim()),
+    });
+  }
+
+  if (stepKey === 'profil') {
+    return compact({
+      role: findSignupRole(values.role) ? undefined : 'Choisissez votre profil.',
+      cinRecto: validateCinFile(values.cinRecto, 'La face'),
+      cinVerso: validateCinFile(values.cinVerso, 'Le dos'),
     });
   }
 
@@ -138,8 +140,6 @@ export const validateSignupStep = (stepKey, values) => {
       values.password,
       values.confirmPassword
     ),
-    cinRecto: validateCinFile(values.cinRecto, 'La face'),
-    cinVerso: validateCinFile(values.cinVerso, 'Le dos'),
   });
 };
 
@@ -153,10 +153,11 @@ export const validateSignupStep = (stepKey, values) => {
 export const validateSignup = (values, { requireRole = true } = {}) => {
   const errors = {
     ...validateSignupStep('identite', values),
+    ...validateSignupStep('profil', values),
     ...validateSignupStep('compte', values),
   };
 
-  if (requireRole) Object.assign(errors, validateSignupStep('profil', values));
+  if (!requireRole) delete errors.role;
 
   return errors;
 };
