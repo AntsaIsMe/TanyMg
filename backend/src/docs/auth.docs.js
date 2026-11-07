@@ -275,4 +275,230 @@
  *         $ref: '#/components/responses/NotFound'
  *       '500':
  *         $ref: '#/components/responses/InternalError'
+ *
+ * /api/auth/me/telephone:
+ *   patch:
+ *     tags: [Authentification]
+ *     summary: Modifier le numéro de téléphone
+ *     description: |
+ *       Exige le mot de passe actuel. Le numéro doit rester unique pour le
+ *       rôle du compte.
+ *     operationId: updateTelephone
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/TelephoneUpdateRequest'
+ *     responses:
+ *       '200':
+ *         description: Numéro mis à jour.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CompteEnvelope'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '401':
+ *         $ref: '#/components/responses/Unauthorized'
+ *       '409':
+ *         description: Numéro déjà utilisé pour ce rôle.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '500':
+ *         $ref: '#/components/responses/InternalError'
+ *
+ * /api/auth/me/adresse:
+ *   patch:
+ *     tags: [Authentification]
+ *     summary: Modifier l'adresse du compte courant
+ *     description: Met à jour l'adresse postale ou de résidence du compte connecté.
+ *     operationId: updateAdresse
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               adresse:
+ *                 type: string
+ *                 maxLength: 255
+ *                 example: Lot II M 45 Bis, Antananarivo
+ *     responses:
+ *       '200':
+ *         description: Adresse mise à jour.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CompteEnvelope'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '401':
+ *         $ref: '#/components/responses/Unauthorized'
+ *       '500':
+ *         $ref: '#/components/responses/InternalError'
+ *
+ * /api/auth/me/cin:
+ *   post:
+ *     tags: [Vérification]
+ *     summary: Envoyer les pièces d'identité
+ *     description: |
+ *       Envoie ou remplace les deux faces de la CIN d'un compte non vérifié.
+ *       Le compte passe au statut « en attente » jusqu'à validation par un
+ *       administrateur.
+ *     operationId: uploadCin
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             $ref: '#/components/schemas/CinUploadRequest'
+ *     responses:
+ *       '200':
+ *         description: Pièces enregistrées.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CompteEnvelope'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '401':
+ *         $ref: '#/components/responses/Unauthorized'
+ *       '409':
+ *         description: Compte déjà vérifié.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '500':
+ *         $ref: '#/components/responses/InternalError'
+ *
+ * /api/auth/comptes:
+ *   get:
+ *     tags: [Vérification]
+ *     summary: Lister les comptes en attente
+ *     description: Réservé aux administrateurs. Renvoie les comptes non vérifiés dont les deux faces de la CIN sont présentes.
+ *     operationId: listPendingComptes
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       '200':
+ *         description: Comptes en attente.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CompteListEnvelope'
+ *       '401':
+ *         $ref: '#/components/responses/Unauthorized'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '500':
+ *         $ref: '#/components/responses/InternalError'
+ *
+ * /api/auth/comptes/{id}:
+ *   get:
+ *     tags: [Vérification]
+ *     summary: Consulter le profil complet d'un compte
+ *     description: Réservé aux administrateurs. Renvoie les informations d'identité, l'adresse, la CIN et le statut de vérification.
+ *     operationId: getCompteById
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/CompteId'
+ *     responses:
+ *       '200':
+ *         description: Détail du compte.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CompteEnvelope'
+ *       '401':
+ *         $ref: '#/components/responses/Unauthorized'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '500':
+ *         $ref: '#/components/responses/InternalError'
+ *
+ * /api/auth/comptes/{id}/verification:
+ *   patch:
+ *     tags: [Vérification]
+ *     summary: Valider ou annuler la vérification d'un compte
+ *     operationId: setCompteVerification
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/CompteId'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/VerificationUpdateRequest'
+ *     responses:
+ *       '200':
+ *         description: Statut mis à jour.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CompteEnvelope'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '401':
+ *         $ref: '#/components/responses/Unauthorized'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '409':
+ *         description: Les deux faces de la CIN sont absentes.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '500':
+ *         $ref: '#/components/responses/InternalError'
+ *
+ * /api/auth/comptes/{id}/cin/{side}:
+ *   get:
+ *     tags: [Vérification]
+ *     summary: Lire une face de la CIN
+ *     description: Réservé aux administrateurs. `side` vaut `recto` ou `verso`.
+ *     operationId: getCompteCin
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/CompteId'
+ *       - in: path
+ *         name: side
+ *         required: true
+ *         schema:
+ *           type: string
+ *           enum: [recto, verso]
+ *     responses:
+ *       '200':
+ *         description: Fichier image ou PDF.
+ *         content:
+ *           application/octet-stream:
+ *             schema:
+ *               type: string
+ *               format: binary
+ *       '401':
+ *         $ref: '#/components/responses/Unauthorized'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '500':
+ *         $ref: '#/components/responses/InternalError'
  */

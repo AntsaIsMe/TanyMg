@@ -12,14 +12,31 @@ import {
   RegistrationError,
   registerCompte,
 } from "../services/compteRegistration.js";
+import { discardSavedFiles, saveCinFiles } from "../services/compteCin.js";
+import { removeCompteCin } from "../services/compteStorage.js";
+import { resolveUploadPath } from "../config/uploads.js";
 import {
   consumeInvitation,
   createInvitation,
   findValidInvitation,
 } from "../services/invitationService.js";
 
-const COMPTE_COLUMNS =
-  "c.numero_compte, c.nom_compte, c.telephone_compte, c.code_role, r.libelle as role_compte, c.created_at_compte";
+const COMPTE_COLUMNS = `
+  c.numero_compte,
+  c.nom_compte,
+  c.telephone_compte,
+  c.code_role,
+  r.libelle AS role_compte,
+  c.adresse,
+  c.cin_numero,
+  c.verifie,
+  (c.cin_recto IS NOT NULL AND c.cin_verso IS NOT NULL) AS cin_soumis,
+  CASE
+    WHEN c.verifie THEN 'verifie'
+    WHEN c.cin_recto IS NOT NULL AND c.cin_verso IS NOT NULL THEN 'en_attente'
+    ELSE 'non_verifie'
+  END AS verification_statut,
+  c.created_at_compte`;
 
 const TELEPHONE_PATTERN = /^0\d{9}$/;
 
@@ -41,9 +58,15 @@ class AuthError extends Error {
   }
 }
 
-function readTelephone(body) {
-  const raw = body?.numero;
-  const telephone = typeof raw === "string" ? raw.replace(/\s+/g, "") : "";
+function normalizeTelephone(value) {
+  const digits =
+    typeof value === "string" ? value.replace(/\D/g, "") : "";
+  if (digits.startsWith("261")) return `0${digits.slice(3)}`;
+  return digits;
+}
+
+function readTelephoneValue(value) {
+  const telephone = normalizeTelephone(value);
 
   if (!TELEPHONE_PATTERN.test(telephone)) {
     throw new AuthError(
@@ -52,6 +75,26 @@ function readTelephone(body) {
   }
 
   return telephone;
+}
+
+function readTelephone(body) {
+  return readTelephoneValue(body?.numero);
+}
+
+async function readPublicCompte(numeroCompte) {
+  const result = await pool.query(
+    `SELECT ${COMPTE_COLUMNS}
+       FROM compte c
+       JOIN role r ON c.code_role = r.code_role
+      WHERE c.numero_compte = $1`,
+    [numeroCompte]
+  );
+
+  if (result.rows.length === 0) {
+    throw new AuthError("Compte introuvable.", 404);
+  }
+
+  return result.rows[0];
 }
 
 function readPassword(body) {
@@ -159,6 +202,7 @@ export const register = async (req, res) => {
       password: req.body?.password_compte ?? req.body?.password,
       codeRole: req.body?.code_role,
       adresse: req.body?.adresse,
+      cinNumero: req.body?.cin_numero,
       files: req.files,
       allowedRoles: PUBLIC_REGISTRATION_ROLES,
     });
@@ -218,6 +262,7 @@ export const registerAdmin = async (req, res) => {
       password: req.body?.password_compte ?? req.body?.password,
       codeRole: "ADMIN",
       adresse: req.body?.adresse,
+      cinNumero: req.body?.cin_numero,
       files: req.files,
       allowedRoles: ADMIN_REGISTRATION_ROLES,
       insideTransaction: async (client) => {
@@ -265,22 +310,310 @@ export const createAdminInvite = async (req, res) => {
  */
 export const me = async (req, res) => {
   try {
+    const compte = await readPublicCompte(req.auth.numero_compte);
+
+    return res.status(200).json({
+      message: "compte récupéré",
+      data: compte,
+    });
+  } catch (error) {
+    return sendAuthError(res, error);
+  }
+};
+
+/**
+ * PATCH /api/auth/me/telephone
+ * Corps : { telephone, password }
+ *
+ * Le mot de passe courant est exigé : le numéro sert d'identifiant de
+ * connexion. Un même numéro peut porter plusieurs rôles, d'où le contrôle
+ * d'unicité limité au rôle du compte.
+ */
+export const updateTelephone = async (req, res) => {
+  try {
+    const telephone = readTelephoneValue(
+      req.body?.telephone ?? req.body?.numero
+    );
+    const password = readPassword(req.body);
+    const numeroCompte = req.auth.numero_compte;
+
+    const current = await pool.query(
+      `SELECT telephone_compte, code_role, password_compte
+         FROM compte
+        WHERE numero_compte = $1`,
+      [numeroCompte]
+    );
+
+    if (current.rows.length === 0) {
+      throw new AuthError("Compte introuvable.", 404);
+    }
+
+    const compte = current.rows[0];
+
+    if (!(await bcrypt.compare(password, compte.password_compte))) {
+      throw new AuthError("Mot de passe incorrect.", 401);
+    }
+
+    if (compte.telephone_compte === telephone) {
+      throw new AuthError("Le nouveau numéro est identique au numéro actuel.");
+    }
+
+    const duplicate = await pool.query(
+      `SELECT 1
+         FROM compte
+        WHERE telephone_compte = $1
+          AND code_role = $2
+          AND numero_compte <> $3`,
+      [telephone, compte.code_role, numeroCompte]
+    );
+
+    if (duplicate.rowCount > 0) {
+      throw new AuthError(
+        "Un compte avec ce numéro et ce rôle existe déjà.",
+        409
+      );
+    }
+
+    await pool.query(
+      "UPDATE compte SET telephone_compte = $1 WHERE numero_compte = $2",
+      [telephone, numeroCompte]
+    );
+
+    return res.status(200).json({
+      message: "numéro mis à jour",
+      data: await readPublicCompte(numeroCompte),
+    });
+  } catch (error) {
+    return sendAuthError(res, error);
+  }
+};
+
+/**
+ * PATCH /api/auth/me/adresse
+ * Corps : { adresse }
+ */
+export const updateAdresse = async (req, res) => {
+  try {
+    const rawAdresse = req.body?.adresse;
+    const adresse =
+      rawAdresse !== undefined && rawAdresse !== null
+        ? String(rawAdresse).trim()
+        : null;
+
+    if (adresse && adresse.length > 255) {
+      throw new AuthError("L'adresse ne peut pas dépasser 255 caractères.");
+    }
+
+    const numeroCompte = req.auth.numero_compte;
+    await pool.query(
+      "UPDATE compte SET adresse = $1 WHERE numero_compte = $2",
+      [adresse || null, numeroCompte]
+    );
+
+    return res.status(200).json({
+      message: "adresse mise à jour",
+      data: await readPublicCompte(numeroCompte),
+    });
+  } catch (error) {
+    return sendAuthError(res, error);
+  }
+};
+
+/**
+ * POST /api/auth/me/cin
+ * Corps : multipart `cin_recto` + `cin_verso`.
+ *
+ * Remplace les pièces existantes tant que le compte n'est pas vérifié.
+ * Le statut passe à « en attente » (fichiers présents, `verifie = false`).
+ */
+export const uploadCin = async (req, res) => {
+  const numeroCompte = req.auth.numero_compte;
+  let saved = null;
+  let written = false;
+
+  try {
+    const current = await pool.query(
+      `SELECT verifie, cin_recto, cin_verso
+         FROM compte
+        WHERE numero_compte = $1`,
+      [numeroCompte]
+    );
+
+    if (current.rows.length === 0) {
+      throw new AuthError("Compte introuvable.", 404);
+    }
+
+    if (current.rows[0].verifie) {
+      throw new AuthError("Ce compte est déjà vérifié.", 409);
+    }
+
+    const recto = req.files?.cin_recto?.[0];
+    const verso = req.files?.cin_verso?.[0];
+
+    if (!recto || !verso) {
+      throw new AuthError(
+        "Les deux faces de la carte d'identité sont requises."
+      );
+    }
+
+    saved = await saveCinFiles(req.files, numeroCompte);
+
+    await pool.query(
+      "UPDATE compte SET cin_recto = $1, cin_verso = $2 WHERE numero_compte = $3",
+      [saved.recto, saved.verso, numeroCompte]
+    );
+    written = true;
+
+    // Les anciennes pièces ne sont supprimées qu'après l'écriture en base.
+    await Promise.all(
+      [current.rows[0].cin_recto, current.rows[0].cin_verso]
+        .filter(Boolean)
+        .map((relativePath) => removeCompteCin(relativePath))
+    );
+
+    return res.status(200).json({
+      message: "pièces d'identité envoyées",
+      data: await readPublicCompte(numeroCompte),
+    });
+  } catch (error) {
+    if (saved && !written) {
+      await discardSavedFiles(saved.absolutePaths);
+    }
+    return sendAuthError(res, error);
+  }
+};
+
+/**
+ * GET /api/auth/comptes
+ * Réservé aux administrateurs. Liste les comptes en attente de vérification.
+ */
+export const listPendingComptes = async (req, res) => {
+  try {
     const result = await pool.query(
       `SELECT ${COMPTE_COLUMNS}
-       FROM compte c
-       JOIN role r ON c.code_role = r.code_role
-       WHERE c.numero_compte = $1`,
-      [req.auth.numero_compte]
+         FROM compte c
+         JOIN role r ON c.code_role = r.code_role
+        WHERE c.verifie = false
+          AND c.cin_recto IS NOT NULL
+          AND c.cin_verso IS NOT NULL
+        ORDER BY c.created_at_compte ASC`
+    );
+
+    return res.status(200).json({
+      message: "comptes en attente récupérés",
+      data: result.rows,
+    });
+  } catch (error) {
+    return sendAuthError(res, error);
+  }
+};
+
+/**
+ * GET /api/auth/comptes/:id
+ * Réservé aux administrateurs. Récupère le détail d'un compte.
+ */
+export const getCompteById = async (req, res) => {
+  try {
+    const compte = await readPublicCompte(req.params.id);
+    return res.status(200).json({
+      message: "compte récupéré",
+      data: compte,
+    });
+  } catch (error) {
+    return sendAuthError(res, error);
+  }
+};
+
+/**
+ * PATCH /api/auth/comptes/:id/verification
+ * Corps : { verifie: boolean }
+ * Réservé aux administrateurs.
+ */
+export const setCompteVerification = async (req, res) => {
+  try {
+    const { verifie } = req.body ?? {};
+
+    if (typeof verifie !== "boolean") {
+      throw new AuthError("Le champ `verifie` doit être un booléen.");
+    }
+
+    if (verifie) {
+      const pieces = await pool.query(
+        `SELECT cin_recto, cin_verso
+           FROM compte
+          WHERE numero_compte = $1`,
+        [req.params.id]
+      );
+
+      if (pieces.rows.length === 0) {
+        throw new AuthError("Compte introuvable.", 404);
+      }
+
+      if (!pieces.rows[0].cin_recto || !pieces.rows[0].cin_verso) {
+        throw new AuthError(
+          "Les deux faces de la carte d'identité doivent être présentes.",
+          409
+        );
+      }
+    }
+
+    const result = await pool.query(
+      "UPDATE compte SET verifie = $1 WHERE numero_compte = $2",
+      [verifie, req.params.id]
+    );
+
+    if (result.rowCount === 0) {
+      throw new AuthError("Compte introuvable.", 404);
+    }
+
+    return res.status(200).json({
+      message: verifie ? "compte vérifié" : "vérification annulée",
+      data: await readPublicCompte(req.params.id),
+    });
+  } catch (error) {
+    return sendAuthError(res, error);
+  }
+};
+
+/**
+ * GET /api/auth/comptes/:id/cin/:side
+ * Réservé aux administrateurs. `side` vaut `recto` ou `verso`.
+ */
+export const getCompteCin = async (req, res) => {
+  try {
+    const { side } = req.params;
+
+    if (side !== "recto" && side !== "verso") {
+      throw new AuthError("Face inconnue.", 404);
+    }
+
+    const result = await pool.query(
+      `SELECT cin_recto, cin_verso
+         FROM compte
+        WHERE numero_compte = $1`,
+      [req.params.id]
     );
 
     if (result.rows.length === 0) {
       throw new AuthError("Compte introuvable.", 404);
     }
 
-    return res.status(200).json({
-      message: "compte récupéré",
-      data: result.rows[0],
-    });
+    const relativePath =
+      side === "recto"
+        ? result.rows[0].cin_recto
+        : result.rows[0].cin_verso;
+
+    if (!relativePath) {
+      throw new AuthError("Pièce introuvable.", 404);
+    }
+
+    const absolutePath = resolveUploadPath(relativePath);
+
+    if (!absolutePath) {
+      throw new AuthError("Pièce introuvable.", 404);
+    }
+
+    return res.sendFile(absolutePath);
   } catch (error) {
     return sendAuthError(res, error);
   }

@@ -64,6 +64,11 @@ const definition = {
         "Connexion par numero de compte et mot de passe bcrypt, jeton JWT et session courante.",
     },
     {
+      name: "Vérification",
+      description:
+        "Envoi des pièces d'identité et validation des comptes par un administrateur.",
+    },
+    {
       name: "Géocodage",
       description:
         "Recherche de lieux via Nominatim et suggestions locales PostGIS (sans autocomplétion Nominatim).",

@@ -282,6 +282,12 @@ const compte = {
       description:
         "Chemin relatif du fichier sous `UPLOADS_DIR`. Rempli uniquement via un fichier multipart `cin_verso`.",
     },
+    cin_numero: {
+      type: "string",
+      nullable: true,
+      maxLength: 30,
+      example: "101000123456",
+    },
     adresse: {
       type: "string",
       nullable: true,
@@ -290,6 +296,19 @@ const compte = {
     verifie: {
       type: "boolean",
       example: true,
+    },
+    cin_soumis: {
+      type: "boolean",
+      readOnly: true,
+      example: false,
+      description:
+        "`true` quand les deux faces de la CIN sont présentes et que le compte attend une validation.",
+    },
+    verification_statut: {
+      type: "string",
+      readOnly: true,
+      enum: ["verifie", "en_attente", "non_verifie"],
+      example: "en_attente",
     },
     created_at_compte: {
       type: "string",
@@ -476,6 +495,38 @@ export const components = {
           minLength: 1,
           example: "password",
         },
+      },
+    },
+    TelephoneUpdateRequest: {
+      type: "object",
+      required: ["telephone", "password"],
+      properties: {
+        telephone: {
+          type: "string",
+          pattern: "^0[0-9]{9}$",
+          example: "0341234567",
+          description: "Nouveau numéro de téléphone.",
+        },
+        password: {
+          type: "string",
+          format: "password",
+          description: "Mot de passe actuel du compte.",
+        },
+      },
+    },
+    CinUploadRequest: {
+      type: "object",
+      required: ["cin_recto", "cin_verso"],
+      properties: {
+        cin_recto: { type: "string", format: "binary" },
+        cin_verso: { type: "string", format: "binary" },
+      },
+    },
+    VerificationUpdateRequest: {
+      type: "object",
+      required: ["verifie"],
+      properties: {
+        verifie: { type: "boolean", example: true },
       },
     },
     AuthSession: {
