@@ -36,6 +36,7 @@ export const buildVenteFormData = (values, terrainFile, documents) => {
 };
 
 export const venteService = {
+  buildVenteFormData,
   previewTerrain: apiPreviewTerrain,
   createVente: (payload) => apiCreateVente(payload),
   getVentes: (params) => apiGetVentes(params),
