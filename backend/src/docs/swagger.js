@@ -74,6 +74,23 @@ const definition = {
         "Recherche de lieux via Nominatim et suggestions locales PostGIS (sans autocomplétion Nominatim).",
     },
     {
+      name: "Demande",
+      description:
+        "Demandes de visite ou d'achat, disponibilites, contre-propositions et confirmation de vente.",
+    },
+    {
+      name: "Notification",
+      description: "Notifications applicatives du compte connecte.",
+    },
+    {
+      name: "RendezVous",
+      description: "Rendez-vous de visite ou de vente geres par l'administration.",
+    },
+    {
+      name: "Transaction",
+      description: "Historique des ventes conclues.",
+    },
+    {
       name: "Territoire",
       description:
         "Régions, communes et fokontany utilisés par les filtres de la liste des parcelles.",

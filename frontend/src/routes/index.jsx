@@ -10,6 +10,10 @@ import RegisterPage from '../pages/auth/RegisterPage';
 import AdminRegisterPage from '../pages/auth/AdminRegisterPage';
 import ProfilePage from '../pages/profile/ProfilePage';
 import AdminCompteReviewPage from '../pages/profile/AdminCompteReviewPage';
+import MesDemandesPage from '../pages/demandes/MesDemandesPage';
+import DemandesRecuesPage from '../pages/demandes/DemandesRecuesPage';
+import DemandeDetailPage from '../pages/demandes/DemandeDetailPage';
+import AdminDemandesPage from '../pages/demandes/AdminDemandesPage';
 
 export const router = createBrowserRouter([
   {
@@ -25,6 +29,10 @@ export const router = createBrowserRouter([
       { path: '/register', element: <RegisterPage />},
       { path: '/auth/admin', element: <AdminRegisterPage />},
       { path: '/profil', element: <ProfilePage />},
+      { path: '/demandes', element: <MesDemandesPage />},
+      { path: '/demandes/recues', element: <DemandesRecuesPage />},
+      { path: '/demandes/:id', element: <DemandeDetailPage />},
+      { path: '/admin/demandes', element: <AdminDemandesPage />},
       { path: '/admin/approbations/:id', element: <AdminCompteReviewPage />},
       { path: '/comptes/:id', element: <AdminCompteReviewPage />},
       { path: '/profil/:id', element: <AdminCompteReviewPage />},

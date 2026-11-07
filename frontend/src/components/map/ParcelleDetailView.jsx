@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatPrice, formatSurface } from '../../utils/formatters';
+import { PRIMARY_BUTTON } from '../../pages/profile/profileStyles';
 
 /**
  * Presentational component to display detailed information of a parcel.
@@ -7,8 +8,10 @@ import { formatPrice, formatSurface } from '../../utils/formatters';
  *
  * @param {Object} props
  * @param {Object} props.parcelle - The parcel data object from the restructured API.
+ * @param {boolean} [props.canReserve] - Whether the current user can reserve this parcel.
+ * @param {Function} [props.onReserve] - Opens the reservation flow.
  */
-const ParcelleDetailView = ({ parcelle }) => {
+const ParcelleDetailView = ({ parcelle, canReserve = false, onReserve }) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
   if (!parcelle) return null;
@@ -207,24 +210,24 @@ const ParcelleDetailView = ({ parcelle }) => {
         </div>
       ),
     },
-    {
+  ];
+
+  if (canReserve) {
+    blocks.push({
       id: 'actions',
-      title: 'Actions',
+      title: 'Réserver',
       content: (
-        <div className="grid grid-cols-2 gap-2">
-          {parcelle.actions?.map((action, idx) => (
-            <button key={idx} className="px-3 py-2 text-xs font-medium bg-white border border-gray-200 rounded-md hover:bg-gray-50 transition-colors">
-              {action === 'favorite' ? 'Ajouter aux favoris' :
-               action === 'alert' ? 'Créer une alerte' :
-               action === 'compare' ? 'Comparer' :
-               action === 'visit' ? 'Demander une visite' :
-               action === 'reserve' ? 'Réserver' : action}
-            </button>
-          ))}
+        <div className="space-y-3">
+          <p className="text-sm text-gray-600">
+            Proposez vos créneaux de visite ou d'achat. Le vendeur choisira celui qui lui convient.
+          </p>
+          <button type="button" onClick={onReserve} className={PRIMARY_BUTTON}>
+            Réserver cette parcelle
+          </button>
         </div>
       ),
-    },
-  ];
+    });
+  }
 
   return (
     <div className="parcelle-detail-view max-w-md mx-auto">
