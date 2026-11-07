@@ -681,7 +681,7 @@ export const components = {
       properties: {
         code: {
           type: "string",
-          enum: ["en_attente", "approuvee", "refusee", "terminee"],
+          enum: ["en_attente", "approuvee", "refusee", "terminee", "conclue"],
           example: "en_attente",
         },
         libelle: { type: "string", example: "En attente" },
