@@ -4,7 +4,7 @@ import Footer from './Footer';
 import { useAuth } from '../../auth/authContext';
 
 /** Pages accessibles sans session. */
-const PUBLIC_PATHS = new Set(['/login', '/register']);
+const PUBLIC_PATHS = new Set(['/login', '/register', '/auth/admin']);
 
 export default function Layout() {
   const { compte } = useAuth();

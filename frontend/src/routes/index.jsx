@@ -7,6 +7,7 @@ import SellPage from '../pages/SellPage';
 import DossierPage from '../pages/DossierPage';
 import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
+import AdminRegisterPage from '../pages/auth/AdminRegisterPage';
 
 export const router = createBrowserRouter([
   {
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
       { path: '/dossiers', element: <DossierPage />},
       { path: '/login', element: <LoginPage />},
       { path: '/register', element: <RegisterPage />},
+      { path: '/auth/admin', element: <AdminRegisterPage />},
     ],
   },
 ]);
