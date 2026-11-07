@@ -17,6 +17,7 @@
     "migrate:vente": "node scripts/migrate-vente.js",
     "migrate:invitation": "node scripts/migrate-invitation.js",
     "migrate:cin-numero": "node scripts/migrate-cin-numero.js",
+    "migrate:validation-compte": "node scripts/migrate-validation-compte.js",
     "build:admin": "node scripts/build-admin-dataset.js",
     "nb": "nodibranch",
     "nodibranch": "nodibranch"
