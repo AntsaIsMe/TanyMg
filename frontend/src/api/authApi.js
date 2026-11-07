@@ -1,4 +1,4 @@
-import { requestData } from './client';
+import { requestBlob, requestData } from './client';
 
 /**
  * Ouvre une session. `numero` est le numéro de téléphone (`telephone_compte`).
@@ -41,3 +41,57 @@ export const registerAdmin = (formData) =>
  * Revalide un jeton stocke et renvoie le compte courant.
  */
 export const getMe = (token) => requestData('/api/auth/me', { token });
+
+/**
+ * Change le numéro de téléphone du compte connecté.
+ */
+export const updateTelephone = ({ telephone, password }) =>
+  requestData('/api/auth/me/telephone', {
+    method: 'PATCH',
+    body: { telephone, password },
+  });
+
+/**
+ * Modifie l'adresse du compte connecté.
+ */
+export const updateAdresse = ({ adresse }) =>
+  requestData('/api/auth/me/adresse', {
+    method: 'PATCH',
+    body: { adresse },
+  });
+
+/**
+ * Envoie les deux faces de la CIN pour un compte non vérifié.
+ */
+export const uploadCin = (formData) =>
+  requestData('/api/auth/me/cin', {
+    method: 'POST',
+    body: formData,
+  });
+
+/**
+ * Liste les comptes en attente de vérification (ADMIN).
+ */
+export const listPendingComptes = () =>
+  requestData('/api/auth/comptes');
+
+/**
+ * Récupère le détail complet d'un compte (ADMIN).
+ */
+export const getCompteById = (numeroCompte) =>
+  requestData(`/api/auth/comptes/${numeroCompte}`);
+
+/**
+ * Valide ou annule la vérification d'un compte (ADMIN).
+ */
+export const setCompteVerifie = (numeroCompte, verifie) =>
+  requestData(`/api/auth/comptes/${numeroCompte}/verification`, {
+    method: 'PATCH',
+    body: { verifie },
+  });
+
+/**
+ * Lit une face de la CIN d'un compte (ADMIN).
+ */
+export const getCinBlob = (numeroCompte, side) =>
+  requestBlob(`/api/auth/comptes/${numeroCompte}/cin/${side}`);
