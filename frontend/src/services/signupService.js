@@ -115,9 +115,10 @@ const validateConfirmation = (password, confirmPassword) =>
  *
  * @param {string} stepKey Clé de l'étape (`profil`, `identite`, `compte`).
  * @param {object} values Valeurs du formulaire.
+ * @param {{ requireRole?: boolean }} [options] `false` quand le rôle est imposé.
  * @returns {Record<string, string>} Erreurs des champs de l'étape.
  */
-export const validateSignupStep = (stepKey, values) => {
+export const validateSignupStep = (stepKey, values, { requireRole = true } = {}) => {
   if (stepKey === 'identite') {
     return compact({
       nom: validateNom(values.nom.trim()),
@@ -128,7 +129,11 @@ export const validateSignupStep = (stepKey, values) => {
 
   if (stepKey === 'profil') {
     return compact({
-      role: findSignupRole(values.role) ? undefined : 'Choisissez votre profil.',
+      role: requireRole
+        ? findSignupRole(values.role)
+          ? undefined
+          : 'Choisissez votre profil.'
+        : undefined,
       cinRecto: validateCinFile(values.cinRecto, 'La face'),
       cinVerso: validateCinFile(values.cinVerso, 'Le dos'),
     });
@@ -150,32 +155,33 @@ export const validateSignupStep = (stepKey, values) => {
  * @param {{ requireRole?: boolean }} [options]
  * @returns {Record<string, string>} Erreurs indexées par champ.
  */
-export const validateSignup = (values, { requireRole = true } = {}) => {
-  const errors = {
-    ...validateSignupStep('identite', values),
-    ...validateSignupStep('profil', values),
-    ...validateSignupStep('compte', values),
-  };
-
-  if (!requireRole) delete errors.role;
-
-  return errors;
-};
+export const validateSignup = (values, { requireRole = true } = {}) => ({
+  ...validateSignupStep('identite', values),
+  ...validateSignupStep('profil', values, { requireRole }),
+  ...validateSignupStep('compte', values),
+});
 
 /**
  * Construit le corps multipart envoyé à l'API.
  *
  * @param {object} values Valeurs validées du formulaire.
  * @param {string} codeRole Code de rôle à envoyer (`USER`, `GEOM`, `ADMIN`).
+ * @param {Record<string, string>} [extraFields] Champs supplémentaires (ex. jeton d'invitation).
  * @returns {FormData}
  */
-export const buildSignupFormData = (values, codeRole) => {
+export const buildSignupFormData = (values, codeRole, extraFields = {}) => {
   const formData = new FormData();
 
   formData.append('nom_compte', values.nom.trim());
   formData.append('telephone_compte', normalizePhone(values.telephone));
   formData.append('password_compte', values.password);
   formData.append('code_role', codeRole);
+
+  for (const [name, value] of Object.entries(extraFields)) {
+    if (value !== undefined && value !== null && value !== '') {
+      formData.append(name, value);
+    }
+  }
 
   const adresse = values.adresse.trim();
   if (adresse) formData.append('adresse', adresse);

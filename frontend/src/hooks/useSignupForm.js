@@ -3,7 +3,8 @@
  *
  * Le hook ne connaît ni le rôle imposé (admin) ni la navigation : il reçoit un
  * code de rôle fixe ou le résout depuis le choix du visiteur, puis délègue la
- * suite à `onSuccess`.
+ * suite à `onSuccess`. L'appel API et les champs supplémentaires (jeton
+ * d'invitation) sont injectables.
  */
 import { useCallback, useState } from 'react';
 import { register } from '../api/authApi';
@@ -14,6 +15,9 @@ import {
   validateSignup,
   validateSignupStep,
 } from '../services/signupService';
+
+/** Valeur partagée pour éviter une nouvelle référence à chaque rendu. */
+const NO_EXTRA_FIELDS = Object.freeze({});
 
 const INITIAL_VALUES = {
   nom: '',
@@ -30,9 +34,16 @@ const INITIAL_VALUES = {
  * @param {object} [options]
  * @param {string|null} [options.fixedRole] Code de rôle imposé (ex. `ADMIN`).
  * @param {(compte: object) => void} [options.onSuccess] Appelé après création.
+ * @param {(formData: FormData) => Promise<object>} [options.submit] Appel API d'inscription.
+ * @param {Record<string, string>} [options.extraFields] Champs ajoutés au corps.
  * @returns {object} Valeurs, erreurs et actions du formulaire.
  */
-export const useSignupForm = ({ fixedRole = null, onSuccess } = {}) => {
+export const useSignupForm = ({
+  fixedRole = null,
+  onSuccess,
+  submit = register,
+  extraFields = NO_EXTRA_FIELDS,
+} = {}) => {
   const [values, setValues] = useState(INITIAL_VALUES);
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
@@ -78,7 +89,9 @@ export const useSignupForm = ({ fixedRole = null, onSuccess } = {}) => {
    */
   const validateStep = useCallback(
     (stepKey) => {
-      const stepErrors = validateSignupStep(stepKey, values);
+      const stepErrors = validateSignupStep(stepKey, values, {
+        requireRole: !fixedRole,
+      });
 
       setErrors((current) => {
         const next = { ...current };
@@ -88,7 +101,7 @@ export const useSignupForm = ({ fixedRole = null, onSuccess } = {}) => {
 
       return Object.keys(stepErrors).length === 0;
     },
-    [values]
+    [values, fixedRole]
   );
 
   /**
@@ -116,7 +129,9 @@ export const useSignupForm = ({ fixedRole = null, onSuccess } = {}) => {
 
       try {
         const codeRole = fixedRole ?? findSignupRole(values.role).codeRole;
-        const compte = await register(buildSignupFormData(values, codeRole));
+        const compte = await submit(
+          buildSignupFormData(values, codeRole, extraFields)
+        );
         onSuccess?.(compte);
       } catch (error) {
         setSubmitError(
@@ -126,7 +141,7 @@ export const useSignupForm = ({ fixedRole = null, onSuccess } = {}) => {
         setSubmitting(false);
       }
     },
-    [values, fixedRole, onSuccess]
+    [values, fixedRole, onSuccess, submit, extraFields]
   );
 
   return {
