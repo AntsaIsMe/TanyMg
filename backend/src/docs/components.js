@@ -1164,6 +1164,15 @@ export const components = {
         },
       },
     },
+    Forbidden: {
+      description: "Le jeton est valide mais le rôle du compte n'autorise pas l'action.",
+      content: {
+        "application/json": {
+          schema: { $ref: "#/components/schemas/Error" },
+          example: { error: "Accès refusé pour ce rôle." },
+        },
+      },
+    },
   },
 };
 

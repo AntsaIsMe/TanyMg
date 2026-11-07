@@ -37,3 +37,27 @@ export function requireAuth(req, res, next) {
     return res.status(401).json({ error: "Jeton invalide ou expiré." });
   }
 }
+
+/**
+ * Restreint une route aux rôles indiqués. À utiliser après `requireAuth`.
+ *
+ * @param {...string} allowedRoles Codes de rôle autorisés (ex. "ADMIN").
+ * @returns {import("express").RequestHandler}
+ */
+export function requireRole(...allowedRoles) {
+  const allowed = new Set(allowedRoles.map((role) => String(role).toUpperCase()));
+
+  return function requireRoleMiddleware(req, res, next) {
+    if (!req.auth) {
+      return res.status(401).json({ error: "Authentification requise." });
+    }
+
+    const role = String(req.auth.role_compte ?? "").toUpperCase();
+
+    if (!allowed.has(role)) {
+      return res.status(403).json({ error: "Accès refusé pour ce rôle." });
+    }
+
+    return next();
+  };
+}

@@ -12,14 +12,22 @@ import {
   RegistrationError,
   registerCompte,
 } from "../services/compteRegistration.js";
+import {
+  consumeInvitation,
+  createInvitation,
+  findValidInvitation,
+} from "../services/invitationService.js";
 
 const COMPTE_COLUMNS =
-  "c.numero_compte, c.nom_compte, c.telephone_compte, r.libelle as role_compte, c.created_at_compte";
+  "c.numero_compte, c.nom_compte, c.telephone_compte, c.code_role, r.libelle as role_compte, c.created_at_compte";
 
 const TELEPHONE_PATTERN = /^0\d{9}$/;
 
 /** Rôles qu'un visiteur peut choisir lui-même. ADMIN en est volontairement exclu. */
 const PUBLIC_REGISTRATION_ROLES = new Set(["USER", "GEOM"]);
+
+/** Rôles autorisés sur le flux d'invitation administrateur. */
+const ADMIN_REGISTRATION_ROLES = new Set(["ADMIN"]);
 
 // Hash factice : garde un temps de reponse comparable quand le compte n'existe pas.
 const DUMMY_HASH =
@@ -64,7 +72,7 @@ function signToken(compte) {
   }
 
   return jwt.sign(
-    { sub: String(compte.numero_compte), role: compte.role_compte },
+    { sub: String(compte.numero_compte), role: compte.code_role },
     secret,
     { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
   );
@@ -158,6 +166,93 @@ export const register = async (req, res) => {
     return res.status(201).json({
       message: "Compte créé avec succès",
       data: compte,
+    });
+  } catch (error) {
+    return sendAuthError(res, error);
+  }
+};
+
+/**
+ * GET /api/auth/admin-invite/:token
+ * Vérifie un lien d'invitation et renvoie l'administrateur qui l'a émis.
+ */
+export const validateAdminInvite = async (req, res) => {
+  try {
+    const invitation = await findValidInvitation(req.params.token);
+
+    if (!invitation) {
+      throw new AuthError("Invitation invalide ou expirée.", 401);
+    }
+
+    return res.status(200).json({
+      message: "invitation valide",
+      data: {
+        idAdmin: invitation.id_admin,
+        expiresAt: invitation.expires_at_admin,
+      },
+    });
+  } catch (error) {
+    return sendAuthError(res, error);
+  }
+};
+
+/**
+ * POST /api/auth/register-admin
+ * Corps : multipart ou JSON
+ *   { token, nom_compte, telephone_compte, password_compte, adresse? }
+ *
+ * Le rôle est forcé à ADMIN côté serveur et l'invitation est consommée dans la
+ * même transaction que la création du compte.
+ */
+export const registerAdmin = async (req, res) => {
+  try {
+    const token = req.body?.token ?? req.body?.invite_token;
+
+    if (!(await findValidInvitation(token))) {
+      throw new AuthError("Invitation invalide ou expirée.", 401);
+    }
+
+    const compte = await registerCompte({
+      nom: req.body?.nom_compte,
+      telephone: req.body?.telephone_compte ?? req.body?.numero,
+      password: req.body?.password_compte ?? req.body?.password,
+      codeRole: "ADMIN",
+      adresse: req.body?.adresse,
+      files: req.files,
+      allowedRoles: ADMIN_REGISTRATION_ROLES,
+      insideTransaction: async (client) => {
+        if (!(await consumeInvitation(client, token))) {
+          throw new AuthError("Invitation invalide ou expirée.", 401);
+        }
+      },
+    });
+
+    return res.status(201).json({
+      message: "Compte administrateur créé",
+      data: compte,
+    });
+  } catch (error) {
+    return sendAuthError(res, error);
+  }
+};
+
+/**
+ * POST /api/auth/admin-invites
+ * Réservé aux administrateurs. Renvoie le lien à transmettre.
+ */
+export const createAdminInvite = async (req, res) => {
+  try {
+    const { token, expiresAt } = await createInvitation({
+      idAdmin: req.auth.numero_compte,
+    });
+
+    return res.status(201).json({
+      message: "invitation créée",
+      data: {
+        token,
+        expiresAt,
+        path: `/auth/admin?idadmin=${req.auth.numero_compte}&token=${token}`,
+      },
     });
   } catch (error) {
     return sendAuthError(res, error);

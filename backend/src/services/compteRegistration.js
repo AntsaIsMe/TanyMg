@@ -140,6 +140,7 @@ async function readPublicCompte(client, numeroCompte) {
             c.cin_verso,
             c.verifie,
             c.created_at_compte,
+            c.code_role,
             r.libelle AS role_compte
        FROM compte c
        JOIN role r ON c.code_role = r.code_role
@@ -160,6 +161,8 @@ async function readPublicCompte(client, numeroCompte) {
  * @param {unknown} [input.adresse] Adresse postale facultative.
  * @param {object} [input.files] Pièces CIN éventuelles (`req.files`).
  * @param {Set<string>} input.allowedRoles Rôles autorisés pour ce flux.
+ * @param {(client: object, numeroCompte: string) => Promise<void>} [input.insideTransaction]
+ *   Étape supplémentaire exécutée dans la transaction, avant le COMMIT.
  * @returns {Promise<object>} Compte public créé (sans `password_compte`).
  */
 export async function registerCompte({
@@ -170,6 +173,7 @@ export async function registerCompte({
   adresse,
   files,
   allowedRoles,
+  insideTransaction,
 }) {
   const values = {
     nom: readNom(nom),
@@ -227,6 +231,10 @@ export async function registerCompte({
     }
 
     const compte = await readPublicCompte(client, numeroCompte);
+
+    if (insideTransaction) {
+      await insideTransaction(client, numeroCompte);
+    }
 
     await client.query("COMMIT");
     committed = true;
