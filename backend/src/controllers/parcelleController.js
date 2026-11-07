@@ -156,6 +156,11 @@ export const getOne = async (req, res) => {
 
     // 4. Build structured response for the requested blocks
     const responseData = {
+      numero_parcelle: parcelle.numero_parcelle,
+      code_statut: parcelle.code_statut,
+      libelle_statut: parcelle.libelle_statut,
+      couleur_statut: parcelle.couleur_statut,
+      numero_compte: parcelle.numero_compte,
       identification: {
         reference: parcelle.numero_parcelle,
         region: parcelle.region,
