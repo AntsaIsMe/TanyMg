@@ -12,6 +12,7 @@ export default function FormField({
   hint,
   required = false,
   className = '',
+  children,
   ...inputProps
 }) {
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
@@ -27,15 +28,19 @@ export default function FormField({
           </span>
         )}
       </label>
-      <input
-        id={id}
-        name={name ?? id}
-        required={required}
-        aria-invalid={Boolean(error)}
-        aria-describedby={describedBy}
-        className={`${INPUT_BASE} ${inputBorderClass(Boolean(error))} ${className}`}
-        {...inputProps}
-      />
+      {children ? (
+        children
+      ) : (
+        <input
+          id={id}
+          name={name ?? id}
+          required={required}
+          aria-invalid={Boolean(error)}
+          aria-describedby={describedBy}
+          className={`${INPUT_BASE} ${inputBorderClass(Boolean(error))} ${className}`}
+          {...inputProps}
+        />
+      )}
       {hint && !error && (
         <p id={`${id}-hint`} className="mt-1.5 text-sm text-gray-600">
           {hint}
