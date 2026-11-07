@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { LogOut, User, Settings, UserCircle } from "lucide-react";
+import { Link } from "react-router-dom";
+import { LogOut, UserCircle } from "lucide-react";
 import { useAuth } from "../../auth/authContext";
 import logo from "../../assets/Logo.png";
 
@@ -42,18 +43,13 @@ export default function Header() {
                             <div className="px-4 py-2 text-xs text-gray-500 border-b border-gray-100">
                                 {compte.nom_compte}
                             </div>
-                            <button
-                                onClick={() => {}} // Not in scope
-                                className="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                            <Link
+                                to="/profil"
+                                onClick={() => setMenuOpen(false)}
+                                className="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-strong"
                             >
-                                <User className="h-4 w-4" /> Profil
-                            </button>
-                            <button
-                                onClick={() => {}} // Not in scope
-                                className="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
-                            >
-                                <Settings className="h-4 w-4" /> Paramètres
-                            </button>
+                                <UserCircle className="h-4 w-4" /> Profil
+                            </Link>
                             <div className="border-t border-gray-100"></div>
                             <button
                                 onClick={signOut}
