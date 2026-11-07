@@ -80,6 +80,30 @@ export async function requestJson(
 /**
  * Déballe l'enveloppe standard `{ message, data }` de l'API.
  */
+export async function requestBlob(path, { token } = {}) {
+  const headers = {};
+  const session = sessionStorage.getItem('tany.session');
+  const activeToken = token || (session ? JSON.parse(session).token : null);
+
+  if (activeToken) headers.Authorization = `Bearer ${activeToken}`;
+
+  let response;
+
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, { headers });
+  } catch (error) {
+    throw new ApiError('Le serveur est injoignable.', { cause: error });
+  }
+
+  if (!response.ok) {
+    throw new ApiError(await readErrorMessage(response), {
+      status: response.status,
+    });
+  }
+
+  return response.blob();
+}
+
 export async function requestData(path, options) {
   const payload = await requestJson(path, options);
 

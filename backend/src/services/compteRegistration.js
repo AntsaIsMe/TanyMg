@@ -15,6 +15,7 @@ const NOM_MAX_LENGTH = 100;
 const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_LENGTH = 72;
 const ADRESSE_MAX_LENGTH = 255;
+const CIN_NUMERO_PATTERN = /^[0-9A-Z]{6,20}$/;
 
 /**
  * Erreur métier de l'inscription, porteuse du statut HTTP à renvoyer.
@@ -79,6 +80,18 @@ function readPassword(value) {
   return value;
 }
 
+function readCinNumero(value) {
+  if (value === undefined || value === null) return null;
+  const cinNumero = String(value).replace(/[\s-]/g, "").toUpperCase();
+  if (!cinNumero) return null;
+  if (!CIN_NUMERO_PATTERN.test(cinNumero)) {
+    throw new RegistrationError(
+      "Le numéro CIN doit contenir entre 6 et 20 chiffres ou lettres."
+    );
+  }
+  return cinNumero;
+}
+
 function readAdresse(value) {
   if (value === undefined || value === null) return null;
   const adresse = String(value).trim();
@@ -138,12 +151,17 @@ async function readPublicCompte(client, numeroCompte) {
             c.adresse,
             c.cin_recto,
             c.cin_verso,
+            c.cin_numero,
             c.verifie,
+            v.code_validation,
+            COALESCE(v.statut, 'en_attente') AS statut_validation,
+            v.commentaire AS commentaire_validation,
             c.created_at_compte,
             c.code_role,
             r.libelle AS role_compte
        FROM compte c
        JOIN role r ON c.code_role = r.code_role
+       LEFT JOIN validation_compte v ON v.numero_compte = c.numero_compte
       WHERE c.numero_compte = $1`,
     [numeroCompte]
   );
@@ -171,6 +189,7 @@ export async function registerCompte({
   password,
   codeRole,
   adresse,
+  cinNumero,
   files,
   allowedRoles,
   insideTransaction,
@@ -181,6 +200,7 @@ export async function registerCompte({
     password: readPassword(password),
     codeRole: readRole(codeRole, allowedRoles),
     adresse: readAdresse(adresse),
+    cinNumero: readCinNumero(cinNumero),
   };
 
   const duplicate = await pool.query(
@@ -208,8 +228,8 @@ export async function registerCompte({
     await client.query("BEGIN");
 
     const inserted = await client.query(
-      `INSERT INTO compte (nom_compte, telephone_compte, password_compte, code_role, adresse)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO compte (nom_compte, telephone_compte, password_compte, code_role, adresse, cin_numero)
+       VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING numero_compte`,
       [
         values.nom,
@@ -217,10 +237,17 @@ export async function registerCompte({
         hash,
         values.codeRole,
         values.adresse,
+        values.cinNumero,
       ]
     );
 
     const { numero_compte: numeroCompte } = inserted.rows[0];
+
+    await client.query(
+      `INSERT INTO validation_compte (numero_compte, statut) VALUES ($1, 'en_attente') ON CONFLICT DO NOTHING`,
+      [numeroCompte]
+    );
+
     saved = await saveCinFiles(files, numeroCompte);
 
     if (saved.recto || saved.verso) {

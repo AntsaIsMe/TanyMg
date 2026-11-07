@@ -81,6 +81,24 @@ export default function AuthProvider({ children }) {
     setSession(null);
   }, []);
 
+  const setCompte = useCallback((compte) => {
+    setSession((current) => {
+      if (!current) return current;
+      const next = { ...current, compte };
+      writeStoredSession(next);
+      return next;
+    });
+  }, []);
+
+  const refreshCompte = useCallback(async () => {
+    const stored = readStoredSession();
+    if (!stored) return null;
+
+    const compte = await authApi.getMe(stored.token);
+    setCompte(compte);
+    return compte;
+  }, [setCompte]);
+
   const value = useMemo(
     () => ({
       compte: session?.compte ?? null,
@@ -88,8 +106,10 @@ export default function AuthProvider({ children }) {
       loading,
       signIn,
       signOut,
+      setCompte,
+      refreshCompte,
     }),
-    [session, loading, signIn, signOut]
+    [session, loading, signIn, signOut, setCompte, refreshCompte]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

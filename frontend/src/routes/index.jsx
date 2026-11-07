@@ -9,6 +9,7 @@ import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
 import AdminRegisterPage from '../pages/auth/AdminRegisterPage';
 import ProfilePage from '../pages/profile/ProfilePage';
+import AdminCompteReviewPage from '../pages/profile/AdminCompteReviewPage';
 
 export const router = createBrowserRouter([
   {
@@ -23,8 +24,10 @@ export const router = createBrowserRouter([
       { path: '/login', element: <LoginPage />},
       { path: '/register', element: <RegisterPage />},
       { path: '/auth/admin', element: <AdminRegisterPage />},
-      { path: '/profile/:id', element: <ProfilePage />},
-
+      { path: '/profil', element: <ProfilePage />},
+      { path: '/admin/approbations/:id', element: <AdminCompteReviewPage />},
+      { path: '/comptes/:id', element: <AdminCompteReviewPage />},
+      { path: '/profil/:id', element: <AdminCompteReviewPage />},
     ],
   },
 ]);

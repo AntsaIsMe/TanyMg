@@ -52,11 +52,27 @@ CREATE TABLE compte (
     code_role             VARCHAR(20) NOT NULL REFERENCES role(code_role),
     cin_recto             TEXT,
     cin_verso             TEXT,
+    cin_numero            VARCHAR(30),
     adresse               TEXT,
     verifie               BOOLEAN NOT NULL DEFAULT FALSE,
     created_at_compte     TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT unique_telephone_role UNIQUE (telephone_compte, code_role)
 );
+
+-- VALIDATION COMPTE
+CREATE TABLE validation_compte (
+    code_validation       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    numero_compte         UUID NOT NULL REFERENCES compte(numero_compte) ON DELETE CASCADE,
+    statut                VARCHAR(20) NOT NULL DEFAULT 'en_attente'
+                          CONSTRAINT check_statut_validation
+                          CHECK (statut IN ('en_attente', 'valide', 'refuse')),
+    commentaire           TEXT,
+    created_at            TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at            TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT unique_compte_validation UNIQUE (numero_compte)
+);
+
+CREATE INDEX validation_compte_statut_idx ON validation_compte (statut);
 
 -- INVITATION ADMIN
 CREATE TABLE invitation_admin (
