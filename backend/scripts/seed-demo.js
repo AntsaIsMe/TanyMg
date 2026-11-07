@@ -30,7 +30,7 @@ const VONTOVORONA_GAP_M = 500;
 
 const ACCOUNTS = [
   { nom: "Vendeur Test", telephone: "0344980505", role: "USER", adresse: "Rue 1, Tana", verifie: true },
-  { nom: "Acheteur Test", telephone: "0344980506", role: "USER", adresse: "Rue 2, Tana", verifie: false },
+  { nom: "Acheteur Test", telephone: "0344980506", role: "USER", adresse: "Rue 2, Tana", verifie: true },
   { nom: "Admin Test", telephone: "0344980507", role: "ADMIN", adresse: "Rue 3, Tana", verifie: true },
   { nom: "Géomètre Test", telephone: "0344980508", role: "GEOM", adresse: "Rue 4, Tana", verifie: false },
 ];
@@ -320,13 +320,26 @@ async function seedParcelles(client, compteIds, environnementIds) {
   return inserted;
 }
 
+async function seedVentes(client) {
+  const result = await client.query(
+    `INSERT INTO vente (numero_parcelle, numero_compte, code_statut_vente)
+     SELECT p.numero_parcelle, p.numero_compte, 'approuvee'
+       FROM parcelle p
+      WHERE p.code_statut = 'disponible'
+     ON CONFLICT DO NOTHING
+     RETURNING numero_vente`
+  );
+  return result.rowCount;
+}
+
 export async function seedDemo(client, { log = console.log } = {}) {
   const compteIds = await seedAccounts(client);
   const environnementIds = await seedEnvironnements(client);
   const parcelles = await seedParcelles(client, compteIds, environnementIds);
+  const ventes = await seedVentes(client);
   const liens = PARCELLES.reduce((total, p) => total + p.fournir.length, 0);
-  log(`demo seeded: ${ACCOUNTS.length} compte(s), ${ENVIRONNEMENTS.length} env(s), ${PARCELLES.length} parcelle(s) (${parcelles} nouv), ${liens} lien fournir`);
-  return { comptes: ACCOUNTS.length, environnements: ENVIRONNEMENTS.length, parcelles: PARCELLES.length, liens };
+  log(`demo seeded: ${ACCOUNTS.length} compte(s), ${ENVIRONNEMENTS.length} env(s), ${PARCELLES.length} parcelle(s) (${parcelles} nouv), ${ventes} vente(s) publiee(s), ${liens} lien fournir`);
+  return { comptes: ACCOUNTS.length, environnements: ENVIRONNEMENTS.length, parcelles: PARCELLES.length, ventes, liens };
 }
 
 function clientConfig() {

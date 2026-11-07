@@ -9,6 +9,7 @@ import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './docs/swagger.js';
 import { getPublicBaseUrl } from './utils/publicUrls.js';
 import { requireAuth } from './middlewares/authMiddleware.js';
+import { startDemandeExpiration } from './jobs/demandeExpiration.js';
 
 // Chargement des variables d'environnement
 dotenv.config();
@@ -63,5 +64,6 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
 app.listen(PORT, () => {
   console.log(`Serveur à l'écoute sur le port ${PORT}`);
   console.log(`Documentation API (Swagger UI) : ${BASE_URL}/api-docs`);
+  startDemandeExpiration();
   console.log(`Spécification OpenAPI brute  : ${BASE_URL}/api-docs.json`);
 });
