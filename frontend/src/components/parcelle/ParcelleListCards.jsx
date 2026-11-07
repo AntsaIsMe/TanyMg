@@ -1,15 +1,18 @@
 import { Link } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
+import { useAuth } from '../../auth/authContext';
 import { formatPrice, formatSurface } from '../../utils/formatters';
 import { statutJuridiqueLabel } from '../../services/statutJuridique';
 import LocationValue from './LocationValue';
 import ParcelleStatusBadge from './ParcelleStatusBadge';
+import AcheterButton from './AcheterButton';
 
 /**
  * Vue carte pour les écrans étroits. Les actions restent des contrôles
  * distincts de la référence, pour éviter les éléments interactifs imbriqués.
  */
 export default function ParcelleListCards({ parcelles }) {
+  const { compte } = useAuth();
   return (
     <ul className="space-y-3 lg:hidden">
       {parcelles.map((parcelle) => (
@@ -85,18 +88,7 @@ export default function ParcelleListCards({ parcelles }) {
                 <MapPin className="h-5 w-5" aria-hidden="true" />
               </Link>
             </div>
-            {parcelle.code_statut === 'disponible' && (
-              <>
-                {/* TODO: brancher le parcours d'achat quand il existera. */}
-                <button
-                  type="button"
-                  disabled
-                  className="inline-flex min-h-11 flex-1 cursor-not-allowed items-center justify-center rounded-lg bg-gray-100 px-3 text-sm font-medium text-gray-500"
-                >
-                  Acheter
-                </button>
-              </>
-            )}
+            <AcheterButton parcelle={parcelle} compte={compte} />
           </div>
         </li>
       ))}

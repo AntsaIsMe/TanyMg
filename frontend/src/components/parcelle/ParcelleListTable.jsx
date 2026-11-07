@@ -1,15 +1,18 @@
 import { Link } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
+import { useAuth } from '../../auth/authContext';
 import { formatPrice, formatSurface } from '../../utils/formatters';
 import { statutJuridiqueLabel } from '../../services/statutJuridique';
 import LocationValue from './LocationValue';
 import ParcelleStatusBadge from './ParcelleStatusBadge';
+import AcheterButton from './AcheterButton';
 
 /**
  * Vue tabulaire des parcelles, à partir du breakpoint `lg`. En dessous, la
  * liste bascule en cartes pour éviter tout défilement horizontal.
  */
 export default function ParcelleListTable({ parcelles }) {
+  const { compte } = useAuth();
   return (
     <div className="hidden overflow-x-auto rounded-xl border border-gray-200 lg:block">
       <table className="w-full border-collapse text-left text-sm">
@@ -100,18 +103,7 @@ export default function ParcelleListTable({ parcelles }) {
                   >
                     Voir
                   </Link>
-                  {parcelle.code_statut === 'disponible' && (
-                    <>
-                      {/* TODO: brancher le parcours d'achat quand il existera. */}
-                      <button
-                        type="button"
-                        disabled
-                        className="inline-flex min-h-9 cursor-not-allowed items-center rounded-lg bg-gray-100 px-3 text-xs font-medium text-gray-500"
-                      >
-                        Acheter
-                      </button>
-                    </>
-                  )}
+                  <AcheterButton parcelle={parcelle} compte={compte} />
                 </div>
               </td>
             </tr>
