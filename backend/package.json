@@ -15,6 +15,7 @@
     "passwords:hash": "node scripts/hash-passwords.js",
     "seed:imertsiatosika": "node scripts/seed-imertsiatosika.js",
     "migrate:vente": "node scripts/migrate-vente.js",
+    "migrate:invitation": "node scripts/migrate-invitation.js",
     "build:admin": "node scripts/build-admin-dataset.js",
     "nb": "nodibranch",
     "nodibranch": "nodibranch"
