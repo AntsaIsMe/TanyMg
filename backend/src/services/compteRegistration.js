@@ -153,11 +153,15 @@ async function readPublicCompte(client, numeroCompte) {
             c.cin_verso,
             c.cin_numero,
             c.verifie,
+            v.code_validation,
+            COALESCE(v.statut, 'en_attente') AS statut_validation,
+            v.commentaire AS commentaire_validation,
             c.created_at_compte,
             c.code_role,
             r.libelle AS role_compte
        FROM compte c
        JOIN role r ON c.code_role = r.code_role
+       LEFT JOIN validation_compte v ON v.numero_compte = c.numero_compte
       WHERE c.numero_compte = $1`,
     [numeroCompte]
   );
@@ -238,6 +242,12 @@ export async function registerCompte({
     );
 
     const { numero_compte: numeroCompte } = inserted.rows[0];
+
+    await client.query(
+      `INSERT INTO validation_compte (numero_compte, statut) VALUES ($1, 'en_attente') ON CONFLICT DO NOTHING`,
+      [numeroCompte]
+    );
+
     saved = await saveCinFiles(files, numeroCompte);
 
     if (saved.recto || saved.verso) {

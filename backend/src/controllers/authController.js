@@ -31,8 +31,12 @@ const COMPTE_COLUMNS = `
   c.cin_numero,
   c.verifie,
   (c.cin_recto IS NOT NULL AND c.cin_verso IS NOT NULL) AS cin_soumis,
+  v.code_validation,
+  COALESCE(v.statut, CASE WHEN c.verifie THEN 'valide' ELSE 'en_attente' END) AS statut_validation,
+  v.commentaire AS commentaire_validation,
   CASE
-    WHEN c.verifie THEN 'verifie'
+    WHEN v.statut = 'valide' OR c.verifie THEN 'valide'
+    WHEN v.statut = 'refuse' THEN 'refuse'
     WHEN c.cin_recto IS NOT NULL AND c.cin_verso IS NOT NULL THEN 'en_attente'
     ELSE 'non_verifie'
   END AS verification_statut,
@@ -86,6 +90,7 @@ async function readPublicCompte(numeroCompte) {
     `SELECT ${COMPTE_COLUMNS}
        FROM compte c
        JOIN role r ON c.code_role = r.code_role
+       LEFT JOIN validation_compte v ON v.numero_compte = c.numero_compte
       WHERE c.numero_compte = $1`,
     [numeroCompte]
   );
@@ -149,6 +154,7 @@ export const login = async (req, res) => {
       `SELECT ${COMPTE_COLUMNS}, c.password_compte
          FROM compte c
          JOIN role r ON c.code_role = r.code_role
+         LEFT JOIN validation_compte v ON v.numero_compte = c.numero_compte
         WHERE c.telephone_compte = $1`,
       [telephone]
     );
@@ -493,7 +499,8 @@ export const listPendingComptes = async (req, res) => {
       `SELECT ${COMPTE_COLUMNS}
          FROM compte c
          JOIN role r ON c.code_role = r.code_role
-        WHERE c.verifie = false
+         LEFT JOIN validation_compte v ON v.numero_compte = c.numero_compte
+        WHERE (v.statut = 'en_attente' OR (v.statut IS NULL AND c.verifie = false))
           AND c.cin_recto IS NOT NULL
           AND c.cin_verso IS NOT NULL
         ORDER BY c.created_at_compte ASC`
@@ -526,15 +533,22 @@ export const getCompteById = async (req, res) => {
 
 /**
  * PATCH /api/auth/comptes/:id/verification
- * Corps : { verifie: boolean }
+ * Corps : { verifie?: boolean, statut?: 'valide' | 'refuse', commentaire?: string }
  * Réservé aux administrateurs.
  */
 export const setCompteVerification = async (req, res) => {
   try {
-    const { verifie } = req.body ?? {};
+    let { verifie, statut, commentaire } = req.body ?? {};
 
-    if (typeof verifie !== "boolean") {
-      throw new AuthError("Le champ `verifie` doit être un booléen.");
+    if (statut !== undefined) {
+      if (statut !== "valide" && statut !== "refuse" && statut !== "en_attente") {
+        throw new AuthError("Le statut doit valoir 'valide', 'refuse' ou 'en_attente'.");
+      }
+      verifie = statut === "valide";
+    } else if (typeof verifie === "boolean") {
+      statut = verifie ? "valide" : "refuse";
+    } else {
+      throw new AuthError("Le statut ('valide' | 'refuse') ou un booléen `verifie` est requis.");
     }
 
     if (verifie) {
@@ -557,6 +571,11 @@ export const setCompteVerification = async (req, res) => {
       }
     }
 
+    const trimmedCommentaire =
+      commentaire !== undefined && commentaire !== null
+        ? String(commentaire).trim()
+        : null;
+
     const result = await pool.query(
       "UPDATE compte SET verifie = $1 WHERE numero_compte = $2",
       [verifie, req.params.id]
@@ -566,8 +585,16 @@ export const setCompteVerification = async (req, res) => {
       throw new AuthError("Compte introuvable.", 404);
     }
 
+    await pool.query(
+      `INSERT INTO validation_compte (numero_compte, statut, commentaire, updated_at)
+       VALUES ($1, $2, $3, now())
+       ON CONFLICT (numero_compte)
+       DO UPDATE SET statut = EXCLUDED.statut, commentaire = EXCLUDED.commentaire, updated_at = now()`,
+      [req.params.id, statut, trimmedCommentaire]
+    );
+
     return res.status(200).json({
-      message: verifie ? "compte vérifié" : "vérification annulée",
+      message: statut === "valide" ? "compte validé" : "compte refusé",
       data: await readPublicCompte(req.params.id),
     });
   } catch (error) {
