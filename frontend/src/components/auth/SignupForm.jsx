@@ -217,6 +217,16 @@ export default function SignupForm({
                 autoComplete="street-address"
                 maxLength={255}
               />
+
+              <FormField
+                id="cinNumero"
+                label="Numéro CIN"
+                value={values.cinNumero}
+                onChange={(event) => setField('cinNumero', event.target.value)}
+                error={errors.cinNumero}
+                placeholder="ex. 101 234 567 890"
+                maxLength={20}
+              />
             </>
           )}
 

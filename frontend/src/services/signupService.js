@@ -23,6 +23,7 @@ const NOM_MAX_LENGTH = 100;
 const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_LENGTH = 72;
 const ADRESSE_MAX_LENGTH = 255;
+const CIN_NUMERO_PATTERN = /^[0-9A-Z]{6,20}$/;
 
 /**
  * Choix proposés au visiteur.
@@ -44,7 +45,7 @@ export const SIGNUP_STEPS = [
 
 /** Champs validés par étape, utilisés pour ne remplacer que leurs erreurs. */
 export const STEP_FIELDS = {
-  identite: ['nom', 'telephone', 'adresse'],
+  identite: ['nom', 'telephone', 'adresse', 'cinNumero'],
   profil: ['role', 'cinRecto', 'cinVerso'],
   compte: ['password', 'confirmPassword'],
 };
@@ -65,7 +66,7 @@ export const findSignupRole = (value) =>
  * @param {string} label Nom du champ, pour le message d'erreur.
  * @returns {string|undefined}
  */
-const validateCinFile = (file, label) => {
+export const validateCinFile = (file, label) => {
   if (!file) return undefined;
   if (file.size > MAX_CIN_FILE_SIZE) return `${label} dépasse 10 Mo.`;
   if (!CIN_MIME_TYPES.has(file.type)) {
@@ -100,6 +101,17 @@ const validateAdresse = (adresse) =>
     ? `L'adresse ne peut pas dépasser ${ADRESSE_MAX_LENGTH} caractères.`
     : undefined;
 
+export const normalizeCinNumero = (value) =>
+  String(value ?? '').replace(/[\s-]/g, '').toUpperCase();
+
+export const validateCinNumero = (value) => {
+  const cinNumero = normalizeCinNumero(value);
+  if (!cinNumero) return undefined;
+  return CIN_NUMERO_PATTERN.test(cinNumero)
+    ? undefined
+    : 'Le numéro CIN doit contenir entre 6 et 20 chiffres ou lettres.';
+};
+
 const validatePassword = (password) =>
   password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH
     ? `Le mot de passe doit contenir entre ${PASSWORD_MIN_LENGTH} et ${PASSWORD_MAX_LENGTH} caractères.`
@@ -124,6 +136,7 @@ export const validateSignupStep = (stepKey, values, { requireRole = true } = {})
       nom: validateNom(values.nom.trim()),
       telephone: validateTelephone(values.telephone),
       adresse: validateAdresse(values.adresse.trim()),
+      cinNumero: validateCinNumero(values.cinNumero),
     });
   }
 
@@ -185,6 +198,9 @@ export const buildSignupFormData = (values, codeRole, extraFields = {}) => {
 
   const adresse = values.adresse.trim();
   if (adresse) formData.append('adresse', adresse);
+
+  const cinNumero = normalizeCinNumero(values.cinNumero);
+  if (cinNumero) formData.append('cin_numero', cinNumero);
 
   if (values.cinRecto) formData.append('cin_recto', values.cinRecto);
   if (values.cinVerso) formData.append('cin_verso', values.cinVerso);

@@ -23,6 +23,7 @@ const INITIAL_VALUES = {
   nom: '',
   telephone: '',
   adresse: '',
+  cinNumero: '',
   password: '',
   confirmPassword: '',
   role: '',
