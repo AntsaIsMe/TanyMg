@@ -82,12 +82,13 @@ export const getCompteById = (numeroCompte) =>
   requestData(`/api/auth/comptes/${numeroCompte}`);
 
 /**
- * Valide ou annule la vérification d'un compte (ADMIN).
+ * Valide ou refuse la vérification d'un compte (ADMIN).
+ * Accepte un booléen `verifie` ou un objet `{ statut: 'valide' | 'refuse', commentaire?: string }`.
  */
-export const setCompteVerifie = (numeroCompte, verifie) =>
+export const setCompteVerifie = (numeroCompte, payload) =>
   requestData(`/api/auth/comptes/${numeroCompte}/verification`, {
     method: 'PATCH',
-    body: { verifie },
+    body: typeof payload === 'boolean' ? { verifie: payload } : payload,
   });
 
 /**
