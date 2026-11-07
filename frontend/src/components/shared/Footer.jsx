@@ -76,7 +76,7 @@ export default function Footer() {
               {isCompteTab && (
                 <span
                   className={`absolute -top-2 -right-3.5 flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs ring-1 ring-white ${
-                    pendingCount > 0 ? "bg-red-600 animate-pulse" : "bg-primary-strong"
+                    pendingCount > 0 ? "bg-danger animate-pulse" : "bg-primary-strong"
                   }`}
                   title={`${pendingCount} compte(s) à approuver`}
                 >

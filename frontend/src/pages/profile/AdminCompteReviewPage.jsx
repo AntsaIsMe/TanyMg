@@ -3,10 +3,12 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   Calendar,
+  Clock3,
   Eye,
   FileCheck2,
   FileText,
   MapPin,
+  MessageSquare,
   Phone,
   ShieldAlert,
   ShieldCheck,
@@ -29,6 +31,7 @@ export default function AdminCompteReviewPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [initialSide, setInitialSide] = useState("recto");
 
   useEffect(() => {
     let active = true;
@@ -52,9 +55,26 @@ export default function AdminCompteReviewPage() {
     };
   }, [id]);
 
-  const handleValidated = () => {
-    setCompte((current) => (current ? { ...current, verifie: true, verification_statut: "verifie" } : current));
+  const handleValidated = (validatedId, statut, commentaire) => {
+    setCompte((current) =>
+      current
+        ? {
+            ...current,
+            verifie: statut === "valide",
+            statut_validation: statut,
+            verification_statut: statut,
+            commentaire_validation: commentaire,
+          }
+        : current
+    );
   };
+
+  const openExaminer = (side) => {
+    setInitialSide(side);
+    setModalOpen(true);
+  };
+
+  const currentStatut = compte?.statut_validation || (compte?.verifie ? "valide" : "en_attente");
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
@@ -81,14 +101,21 @@ export default function AdminCompteReviewPage() {
 
         {compte && (
           <div className="flex items-center">
-            {compte.verifie ? (
+            {currentStatut === "valide" && (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-secondary px-3 py-1 text-xs font-semibold text-primary-strong">
                 <ShieldCheck className="h-4 w-4" />
-                Compte vérifié
+                Compte validé
               </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+            )}
+            {currentStatut === "refuse" && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-danger/30 bg-danger-soft px-3 py-1 text-xs font-semibold text-danger">
                 <ShieldAlert className="h-4 w-4" />
+                Compte refusé
+              </span>
+            )}
+            {currentStatut === "en_attente" && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-secondary px-3 py-1 text-xs font-semibold text-primary-strong">
+                <Clock3 className="h-4 w-4" />
                 En attente d'approbation
               </span>
             )}
@@ -101,14 +128,25 @@ export default function AdminCompteReviewPage() {
       </div>
 
       {loading && (
-        <div className="mt-8 rounded-xl border border-primary/10 bg-white p-8 text-center text-sm text-gray-600">
+        <div className="mt-8 rounded-xl border border-primary/10 bg-bg p-8 text-center text-sm text-gray-600">
           Chargement des informations du compte…
         </div>
       )}
 
       {!loading && compte && (
         <div className="mt-6 space-y-6">
-          {/* Identity card */}
+          {/* Motif du refus si présent */}
+          {currentStatut === "refuse" && compte.commentaire_validation && (
+            <div className="rounded-xl border border-danger/30 bg-danger-soft p-4 text-sm text-danger">
+              <div className="flex items-center gap-2 font-semibold">
+                <MessageSquare className="h-4 w-4" />
+                Motif du refus :
+              </div>
+              <p className="mt-1 text-gray-800">{compte.commentaire_validation}</p>
+            </div>
+          )}
+
+          {/* Informations du titulaire */}
           <section className={CARD} aria-labelledby="detail-identite-title">
             <h2 id="detail-identite-title" className={CARD_TITLE}>
               Informations du titulaire
@@ -139,7 +177,7 @@ export default function AdminCompteReviewPage() {
                 </dt>
                 <dd className="text-sm font-semibold tracking-wide text-gray-900">
                   {compte.cin_numero ? (
-                    <span className="font-mono bg-gray-100 px-2 py-0.5 rounded text-gray-800">
+                    <span className="font-mono bg-secondary px-2 py-0.5 rounded text-primary-strong border border-primary/20">
                       {compte.cin_numero}
                     </span>
                   ) : (
@@ -180,44 +218,63 @@ export default function AdminCompteReviewPage() {
             </dl>
           </section>
 
-          {/* Verification documents card */}
+          {/* Pièces justificatives avec bouton Examiner sur chaque image */}
           <section className={CARD} aria-labelledby="pieces-title">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 id="pieces-title" className={CARD_TITLE}>
-                  Pièces justificatives d'identité
-                </h2>
-                <p className="mt-1 text-sm text-gray-600">
-                  Consultez les faces recto et verso soumises par l'utilisateur pour vérifier la conformité.
-                </p>
-              </div>
-
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(true)}
-                  className={PRIMARY_BUTTON}
-                >
-                  <Eye className="h-4 w-4" aria-hidden="true" />
-                  Examiner
-                </button>
-              </div>
+            <div>
+              <h2 id="pieces-title" className={CARD_TITLE}>
+                Pièces justificatives d'identité
+              </h2>
+              <p className="mt-1 text-sm text-gray-600">
+                Examinez chaque pièce soumise (Face Recto et Dos Verso) pour vérifier la conformité.
+              </p>
             </div>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className="flex items-center gap-3 rounded-lg border border-primary/10 bg-white p-3.5">
-                <FileCheck2 className="h-6 w-6 text-primary-strong" />
-                <div>
-                  <p className="text-sm font-medium text-gray-900">Face Recto</p>
-                  <p className="text-xs text-gray-500">Pièce d'identité (image ou PDF)</p>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {/* Carte Face Recto avec son bouton Examiner */}
+              <div className="flex flex-col justify-between rounded-xl border border-primary/15 bg-bg p-4 shadow-xs">
+                <div className="flex items-start gap-3">
+                  <div className="rounded-lg bg-secondary p-2.5 text-primary-strong">
+                    <FileCheck2 className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">Face (Recto)</p>
+                    <p className="text-xs text-gray-500">Pièce d'identité (image ou PDF)</p>
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-primary/10 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => openExaminer("recto")}
+                    className={PRIMARY_BUTTON}
+                  >
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                    Examiner le Recto
+                  </button>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 rounded-lg border border-primary/10 bg-white p-3.5">
-                <FileCheck2 className="h-6 w-6 text-primary-strong" />
-                <div>
-                  <p className="text-sm font-medium text-gray-900">Face Verso</p>
-                  <p className="text-xs text-gray-500">Pièce d'identité (image ou PDF)</p>
+              {/* Carte Face Verso avec son bouton Examiner */}
+              <div className="flex flex-col justify-between rounded-xl border border-primary/15 bg-bg p-4 shadow-xs">
+                <div className="flex items-start gap-3">
+                  <div className="rounded-lg bg-secondary p-2.5 text-primary-strong">
+                    <FileCheck2 className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">Dos (Verso)</p>
+                    <p className="text-xs text-gray-500">Pièce d'identité (image ou PDF)</p>
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-primary/10 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => openExaminer("verso")}
+                    className={PRIMARY_BUTTON}
+                  >
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                    Examiner le Verso
+                  </button>
                 </div>
               </div>
             </div>
@@ -225,10 +282,11 @@ export default function AdminCompteReviewPage() {
         </div>
       )}
 
-      {/* Modal popup pour examiner */}
+      {/* Modal carrousel à 2 slides avec validation/refus */}
       <DocumentViewerModal
         compte={compte}
         isOpen={modalOpen}
+        initialSide={initialSide}
         onClose={() => setModalOpen(false)}
         onValidated={handleValidated}
       />

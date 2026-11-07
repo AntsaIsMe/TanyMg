@@ -60,7 +60,7 @@ export default function AdminVerificationList() {
             Cliquez sur un compte pour consulter son profil ou sur Examiner pour ouvrir les pièces.
           </p>
         </div>
-        <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800 self-start sm:self-auto">
+        <span className="inline-flex items-center rounded-full bg-secondary border border-primary/20 px-2.5 py-0.5 text-xs font-semibold text-primary-strong self-start sm:self-auto">
           {comptes.length} en attente
         </span>
       </div>

@@ -21,17 +21,29 @@ const STATUS = {
   en_attente: {
     label: "En attente de vérification",
     Icon: Clock3,
-    className: "border-amber-300 bg-amber-50 text-amber-800",
+    className: "border-primary/30 bg-secondary text-primary-strong",
+  },
+  refuse: {
+    label: "Refusé",
+    Icon: ShieldAlert,
+    className: "border-danger/30 bg-danger-soft text-danger",
   },
   non_verifie: {
     label: "Non vérifié",
     Icon: ShieldAlert,
-    className: "border-gray-300 bg-gray-50 text-gray-700",
+    className: "border-gray-200 bg-gray-50 text-gray-700",
   },
 };
 
 function statusOf(compte) {
-  if (compte.verification_statut) return compte.verification_statut;
+  if (compte.statut_validation) {
+    if (compte.statut_validation === "valide") return "verifie";
+    return compte.statut_validation;
+  }
+  if (compte.verification_statut) {
+    if (compte.verification_statut === "valide") return "verifie";
+    return compte.verification_statut;
+  }
   if (compte.verifie) return "verifie";
   return compte.cin_soumis ? "en_attente" : "non_verifie";
 }
@@ -111,13 +123,22 @@ export default function VerificationCard({ compte }) {
           "Votre identité est vérifiée. Aucune action n'est nécessaire."}
         {status === "en_attente" &&
           "Vos pièces ont été reçues. Un administrateur doit les valider."}
+        {status === "refuse" &&
+          "Votre demande a été refusée. Veuillez renvoyer des pièces conformes."}
         {status === "non_verifie" &&
           "Envoyez les deux faces de votre carte d'identité pour être vérifié."}
       </p>
 
+      {status === "refuse" && compte.commentaire_validation && (
+        <div className="mt-3 rounded-lg border border-danger/30 bg-danger-soft p-3 text-sm text-danger">
+          <p className="font-semibold">Motif du refus :</p>
+          <p className="mt-0.5 text-gray-800">{compte.commentaire_validation}</p>
+        </div>
+      )}
+
       <FormAlert tone="success">{notice}</FormAlert>
 
-      {status !== "verifie" && status === "en_attente" && !open && (
+      {status !== "verifie" && (status === "en_attente" || status === "refuse") && !open && (
         <button
           type="button"
           onClick={() => {
@@ -126,7 +147,7 @@ export default function VerificationCard({ compte }) {
           }}
           className={`${SECONDARY_BUTTON} mt-4`}
         >
-          Remplacer les pièces
+          {status === "refuse" ? "Renvoyer de nouvelles pièces" : "Remplacer les pièces"}
         </button>
       )}
 
