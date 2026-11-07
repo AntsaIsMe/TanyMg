@@ -1,12 +1,12 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import {
+  UPLOADS_ROOT,
+  resolveUploadPath,
+  toRelativePath,
+} from "../config/uploads.js";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-export const BACKEND_ROOT = path.resolve(__dirname, "..", "..");
-export const UPLOADS_ROOT = path.join(BACKEND_ROOT, "uploads");
 export const VENTES_UPLOADS_ROOT = path.join(UPLOADS_ROOT, "ventes");
 
 const EXTENSION_BY_MIME = {
@@ -53,20 +53,4 @@ export async function removeVenteDirectory(numeroVente) {
   await fs.rm(directory, { recursive: true, force: true }).catch(() => {});
 }
 
-export function toRelativePath(absolutePath) {
-  return path.relative(BACKEND_ROOT, absolutePath).split(path.sep).join("/");
-}
-
-/**
- * Resout un chemin stocke en base en verifiant qu'il reste sous `uploads/`.
- * Retourne `null` si le chemin sort du dossier autorise.
- */
-export function resolveUploadPath(relativePath) {
-  if (!relativePath || typeof relativePath !== "string") return null;
-
-  const absolutePath = path.resolve(BACKEND_ROOT, relativePath);
-  const uploadsPrefix = `${UPLOADS_ROOT}${path.sep}`;
-  if (!absolutePath.startsWith(uploadsPrefix)) return null;
-
-  return absolutePath;
-}
+export { resolveUploadPath };

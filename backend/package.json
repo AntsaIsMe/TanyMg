@@ -6,13 +6,16 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
+    "init-db": "node scripts/init-db.js",
     "smoke": "node scripts/smoke-test.js",
     "seed:admin": "node scripts/seed-admin.js",
     "seed:demo": "node scripts/seed-demo.js",
+    "migrate:roles": "node scripts/migrate-roles.js",
     "migrate:telephone": "node scripts/migrate-telephone.js",
     "passwords:hash": "node scripts/hash-passwords.js",
     "seed:imertsiatosika": "node scripts/seed-imertsiatosika.js",
     "migrate:vente": "node scripts/migrate-vente.js",
+    "migrate:invitation": "node scripts/migrate-invitation.js",
     "build:admin": "node scripts/build-admin-dataset.js",
     "nb": "nodibranch",
     "nodibranch": "nodibranch"

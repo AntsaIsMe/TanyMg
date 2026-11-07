@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect } from "react";
-import { Link } from "react-router-dom";
 import { LogOut, User, Settings, UserCircle } from "lucide-react";
 import { useAuth } from "../../auth/authContext";
 import logo from "../../assets/Logo.png";

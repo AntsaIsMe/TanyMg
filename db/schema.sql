@@ -1,9 +1,40 @@
 -- Schema extracted from databaseMVP1.sql for PostgreSQL with PostGIS
 
 CREATE EXTENSION IF NOT EXISTS postgis;
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+-- Cleanup old types and tables to ensure a clean state during init
+DROP TABLE IF EXISTS document_vente CASCADE;
+DROP TABLE IF EXISTS vente CASCADE;
+DROP TABLE IF EXISTS fournir CASCADE;
+DROP TABLE IF EXISTS environnement CASCADE;
+DROP TABLE IF EXISTS parcelle CASCADE;
+DROP TABLE IF EXISTS statut CASCADE;
+DROP TABLE IF EXISTS invitation_admin CASCADE;
+DROP TABLE IF EXISTS compte CASCADE;
+DROP TABLE IF EXISTS role CASCADE;
+DROP TABLE IF EXISTS statut_vente CASCADE;
+
+DROP TYPE IF EXISTS statut_juridique_enum CASCADE;
+DROP TYPE IF EXISTS methode_leve_enum CASCADE;
+DROP TYPE IF EXISTS categorie_environnement_enum CASCADE;
+DROP TYPE IF EXISTS type_environnement_enum CASCADE;
+DROP TYPE IF EXISTS niveau_environnement_enum CASCADE;
+DROP TYPE IF EXISTS type_document_vente_enum CASCADE;
+DROP TYPE IF EXISTS role_compte_enum CASCADE;
+
+-- ROLES
+CREATE TABLE role (
+    code_role VARCHAR(20) PRIMARY KEY,
+    libelle VARCHAR(50) UNIQUE NOT NULL
+);
+
+INSERT INTO role (code_role, libelle) VALUES
+    ('ADMIN', 'Administrateur'),
+    ('USER', 'Utilisateur'),
+    ('GEOM', 'Géomètre');
 
 -- ENUMS
-CREATE TYPE role_compte_enum AS ENUM ('vendeur', 'acheteur', 'admin', 'geometre');
 CREATE TYPE statut_juridique_enum AS ENUM ('titre', 'certificat_foncier', 'non_titre');
 CREATE TYPE methode_leve_enum AS ENUM ('gnss', 'digitalisation', 'plan_existant');
 CREATE TYPE categorie_environnement_enum AS ENUM ('reseau', 'risque');
@@ -12,15 +43,34 @@ CREATE TYPE niveau_environnement_enum AS ENUM ('faible', 'moyen', 'eleve');
 
 -- COMPTE
 CREATE TABLE compte (
-    numero_compte         SERIAL PRIMARY KEY,
+    numero_compte         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     nom_compte            VARCHAR(100) NOT NULL,
-    telephone_compte      VARCHAR(20) NOT NULL UNIQUE
+    telephone_compte      VARCHAR(20) NOT NULL
                           CONSTRAINT compte_telephone_format
                           CHECK (telephone_compte ~ '^0[0-9]{9}$'),
     password_compte       VARCHAR(255) NOT NULL,
-    role_compte           role_compte_enum NOT NULL,
-    created_at_compte     TIMESTAMPTZ NOT NULL DEFAULT now()
+    code_role             VARCHAR(20) NOT NULL REFERENCES role(code_role),
+    cin_recto             TEXT,
+    cin_verso             TEXT,
+    adresse               TEXT,
+    verifie               BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at_compte     TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT unique_telephone_role UNIQUE (telephone_compte, code_role)
 );
+
+-- INVITATION ADMIN
+CREATE TABLE invitation_admin (
+    id_invitation         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id_admin              UUID NOT NULL REFERENCES compte(numero_compte) ON DELETE CASCADE,
+    token_hash            CHAR(64) NOT NULL UNIQUE,
+    expires_at_admin      TIMESTAMPTZ NOT NULL,
+    used_at_admin         TIMESTAMPTZ,
+    created_at_admin      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX invitation_admin_valid_idx
+    ON invitation_admin (expires_at_admin)
+    WHERE used_at_admin IS NULL;
 
 -- STATUT
 CREATE TABLE statut (
@@ -52,14 +102,14 @@ CREATE TABLE parcelle (
     updated_at_parcelle           TIMESTAMPTZ NOT NULL DEFAULT now(),
     code_statut                   VARCHAR(20) NOT NULL DEFAULT 'disponible'
                                   REFERENCES statut(code_statut),
-    numero_compte                 INTEGER NOT NULL REFERENCES compte(numero_compte),
+    numero_compte                 UUID NOT NULL REFERENCES compte(numero_compte),
     CONSTRAINT geom_parcelle_valide CHECK (ST_IsValid(geom_parcelle))
 );
 
 CREATE INDEX idx_parcelle_geom ON parcelle USING GIST (geom_parcelle);
 CREATE INDEX idx_parcelle_statut ON parcelle (code_statut);
 
-CREATE FUNCTION parcelle_avant_ecriture() RETURNS trigger AS $$
+CREATE OR REPLACE FUNCTION parcelle_avant_ecriture() RETURNS trigger AS $$
 BEGIN
     NEW.superficie_calculee_parcelle := ROUND(ST_Area(ST_Transform(NEW.geom_parcelle, 29702))::numeric, 2);
     NEW.updated_at_parcelle := now();
@@ -67,6 +117,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS trg_parcelle_avant_ecriture ON parcelle;
 CREATE TRIGGER trg_parcelle_avant_ecriture
 BEFORE INSERT OR UPDATE ON parcelle
 FOR EACH ROW EXECUTE FUNCTION parcelle_avant_ecriture();
@@ -99,17 +150,17 @@ INSERT INTO statut_vente (code_statut_vente, libelle_statut_vente, couleur_statu
     ('en_attente', 'En attente', '#b45309'),
     ('approuvee',  'Approuvee',  '#2e9e5b'),
     ('refusee',    'Refusee',    '#c0392b'),
-    ('terminee',   'Terminee',   '#4b5563');
+    ('terminee',   'Terminee',   '#4b5363');
 
 -- VENTE
-CREATE SEQUENCE parcelle_vente_seq START 1;
+CREATE SEQUENCE IF NOT EXISTS parcelle_vente_seq START 1;
 
 CREATE TYPE type_document_vente_enum AS ENUM ('notoriete', 'cin_recto', 'cin_verso');
 
 CREATE TABLE vente (
     numero_vente         SERIAL PRIMARY KEY,
     numero_parcelle      VARCHAR(30) NOT NULL UNIQUE REFERENCES parcelle(numero_parcelle) ON DELETE CASCADE,
-    numero_compte        INTEGER NOT NULL REFERENCES compte(numero_compte),
+    numero_compte        UUID NOT NULL REFERENCES compte(numero_compte),
     code_statut_vente    VARCHAR(20) NOT NULL DEFAULT 'en_attente'
                          REFERENCES statut_vente(code_statut_vente),
     created_at_vente     TIMESTAMPTZ NOT NULL DEFAULT now(),

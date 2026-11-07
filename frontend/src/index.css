@@ -4,6 +4,8 @@
     --color-primary: #179D75;
     --color-primary-strong: #0f6b4f;
     --color-secondary: #f2fdf5;
+    --color-danger: #b42318;
+    --color-danger-soft: #fef3f2;
 }
 
 @keyframes shimmer {
@@ -13,6 +15,19 @@
 
 .animate-shimmer {
   animation: shimmer 1.5s infinite;
+}
+
+@keyframes step-in {
+  from { opacity: 0; transform: translateX(1rem); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.auth-step {
+  animation: step-in 220ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-step { animation: none; }
 }
 
 .parcelle-popup {
