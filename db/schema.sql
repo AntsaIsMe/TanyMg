@@ -52,6 +52,7 @@ CREATE TABLE compte (
     code_role             VARCHAR(20) NOT NULL REFERENCES role(code_role),
     cin_recto             TEXT,
     cin_verso             TEXT,
+    cin_numero            VARCHAR(30),
     adresse               TEXT,
     verifie               BOOLEAN NOT NULL DEFAULT FALSE,
     created_at_compte     TIMESTAMPTZ NOT NULL DEFAULT now(),
