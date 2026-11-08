@@ -8,7 +8,7 @@ import SignupForm from '../../components/auth/SignupForm';
 
 export default function RegisterPage() {
   return (
-    <AuthLayout asideTitle="Tany MG">
+    <AuthLayout>
       <SignupForm variant="public" />
     </AuthLayout>
   );

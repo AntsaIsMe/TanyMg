@@ -60,7 +60,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthLayout asideTitle="Content de vous revoir.">
+    <AuthLayout>
       <h1 className="text-3xl font-semibold text-primary lg:text-4xl">
         Connexion
       </h1>
