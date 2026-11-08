@@ -683,9 +683,8 @@ export const components = {
           type: "string",
           enum: [
             "en_attente",
-            "en_examen",
-            "geometre_assigne",
-            "geometre_soumis",
+            "geometre_affecte",
+            "leve_recu",
             "approuvee",
             "refusee",
             "terminee",
@@ -821,6 +820,22 @@ export const components = {
         verifie: { type: "boolean", example: false },
       },
     },
+    VenteGeometreDetail: {
+      type: "object",
+      required: ["numero_vente", "statut", "vendeur", "localisation"],
+      properties: {
+        numero_vente: { type: "integer", example: 12 },
+        statut: ref("VenteStatut"),
+        vendeur: {
+          type: "object",
+          properties: {
+            nom_compte: { type: "string", example: "Vendeur Test" },
+            telephone_compte: { type: "string", example: "0344980505" },
+          },
+        },
+        localisation: ref("VenteLocalisation"),
+      },
+    },
     VenteGeometreAssignRequest: {
       type: "object",
       required: ["numero_geometre"],
@@ -829,6 +844,81 @@ export const components = {
           type: "string",
           format: "uuid",
           example: "22dffaf2-1c7c-44ef-aeef-32f2fa9f8748",
+        },
+      },
+    },
+    VenteStatutUpdate: {
+      type: "object",
+      required: ["statut"],
+      properties: {
+        statut: {
+          type: "string",
+          enum: ["approuvee", "refusee"],
+          example: "approuvee",
+          description:
+            "Nouveau statut du dossier. `approuvee` uniquement depuis `leve_recu`, `refusee` depuis `en_attente` ou `leve_recu`.",
+        },
+        motif: {
+          type: "string",
+          nullable: true,
+          example: "Documents non conformes.",
+          description: "Motif obligatoire en cas de refus.",
+        },
+        commentaire: {
+          type: "string",
+          nullable: true,
+          deprecated: true,
+          example: "Documents non conformes.",
+          description: "Alias historique de `motif`.",
+        },
+      },
+    },
+    VenteHistorique: {
+      type: "object",
+      required: ["action", "created_at"],
+      properties: {
+        numero_historique: { type: "integer", example: 42 },
+        action: {
+          type: "string",
+          enum: [
+            "depot",
+            "affectation",
+            "leve",
+            "leve_correction",
+            "refus",
+            "refus_auto",
+            "approbation",
+          ],
+          example: "leve",
+        },
+        ancien_statut: {
+          type: "string",
+          nullable: true,
+          example: "geometre_affecte",
+        },
+        nouveau_statut: {
+          type: "string",
+          nullable: true,
+          example: "leve_recu",
+        },
+        motif: {
+          type: "string",
+          nullable: true,
+          example: null,
+        },
+        created_at: {
+          type: "string",
+          format: "date-time",
+          example: "2026-11-05T10:15:00.000Z",
+        },
+        acteur: {
+          type: "object",
+          nullable: true,
+          properties: {
+            numero_compte: { type: "string", format: "uuid" },
+            nom_compte: { type: "string", nullable: true },
+            telephone_compte: { type: "string", nullable: true },
+          },
         },
       },
     },
@@ -890,6 +980,12 @@ export const components = {
         },
         superficie_declaree_parcelle: {
           $ref: "#/components/schemas/Parcelle/properties/superficie_declaree_parcelle",
+        },
+        superficie_geodesique: {
+          type: "number",
+          nullable: true,
+          example: 771.13,
+          description: "Surface calculee avec ST_Area(geom::geography).",
         },
         statut_juridique_parcelle: {
           $ref: "#/components/schemas/Parcelle/properties/statut_juridique_parcelle",
@@ -983,6 +1079,11 @@ export const components = {
           allOf: [ref("VenteParcelle")],
           nullable: true,
           description: "Parcelle rattachee, `null` avant le leve du geometre.",
+        },
+        historique: {
+          type: "array",
+          items: ref("VenteHistorique"),
+          description: "Journal des transitions du dossier.",
         },
         documents: {
           type: "array",

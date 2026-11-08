@@ -89,10 +89,17 @@
  *     tags: [Vente]
  *     summary: Lister les dossiers de vente
  *     description: |
- *       Renvoie les dossiers du plus recent au plus ancien.
- *       Aucune pagination n'est appliquee.
+ *       Renvoie les dossiers du plus recent au plus ancien, filtres selon le
+ *       role du compte authentifie.
+ *
+ *       - `ADMIN` : tous les dossiers.
+ *       - `USER` : uniquement ses propres dossiers.
+ *       - `GEOM` : uniquement les dossiers qui lui sont affectes et qui sont
+ *         encore au statut `geometre_affecte`.
  *
  *       Un dossier sans parcelle renvoie `numero_parcelle: null` et `parcelle: null`.
+ *       La reponse d'un geometre est volontairement limitee a son identite, son
+ *       statut et la localisation du terrain.
  *     operationId: getAllVentes
  *     parameters:
  *       - in: query
@@ -103,9 +110,8 @@
  *           type: string
  *           enum:
  *             - en_attente
- *             - en_examen
- *             - geometre_assigne
- *             - geometre_soumis
+ *             - geometre_affecte
+ *             - leve_recu
  *             - approuvee
  *             - refusee
  *             - terminee
@@ -171,9 +177,9 @@
  *       quatre pieces obligatoires, plus la copie du certificat foncier si le
  *       terrain est un duplicata de titre.
  *
- *       Ensuite, l'administrateur examine le dossier (`en_examen`), affecte un
- *       geometre (`geometre_assigne`), recoit le leve (`geometre_soumis`) puis
- *       approuve ou refuse le dossier avec un commentaire.
+ *       Ensuite, l'administrateur examine le dossier, l'affecte a un geometre
+ *       (`geometre_affecte`), recoit le leve (`leve_recu`) puis approuve ou
+ *       refuse le dossier.
  *
  *       Le compte vendeur est celui du jeton JWT (`Authorization: Bearer`).
  *       En l'absence de compte authentifie, le backend retombe sur
@@ -341,9 +347,8 @@
  *     tags: [Vente]
  *     summary: Affecter un geometre a un dossier
  *     description: |
- *       Reserve aux administrateurs. Le dossier passe en `geometre_assigne`.
- *       L'affectation reste possible tant que le dossier n'a pas ete approuve,
- *       refuse ou conclu.
+ *       Reserve aux administrateurs. Le dossier doit etre en `en_attente` et
+ *       passe en `geometre_affecte`.
  *     operationId: assignVenteGeometre
  *     parameters:
  *       - $ref: '#/components/parameters/VenteId'
@@ -390,13 +395,166 @@
 
 /**
  * @openapi
+ * /api/vente/{id}/statut:
+ *   patch:
+ *     tags: [Vente]
+ *     summary: Approuver ou refuser un dossier de vente
+ *     description: |
+ *       Reserve aux administrateurs. Passe le dossier en `approuvee` ou
+ *       `refusee`. L'approbation n'est possible que depuis `leve_recu`. Le
+ *       refus est possible depuis `en_attente` ou `leve_recu`, avec un motif
+ *       obligatoire.
+ *     operationId: updateVenteStatut
+ *     parameters:
+ *       - $ref: '#/components/parameters/VenteId'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/VenteStatutUpdate'
+ *     responses:
+ *       '200':
+ *         description: Dossier mis a jour avec le nouveau statut.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/VenteEnvelope'
+ *       '400':
+ *         description: Statut invalide ou commentaire manquant pour un refus.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '403':
+ *         description: Compte non administrateur.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '404':
+ *         description: Dossier introuvable.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '409':
+ *         description: Le dossier est deja finalise et ne peut plus etre modifie.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '500':
+ *         $ref: '#/components/responses/InternalError'
+ */
+
+/**
+ * @openapi
+ * /api/vente/{id}/leve:
+ *   post:
+ *     tags: [Vente]
+ *     summary: Envoyer le leve topographique
+ *     description: |
+ *       Reserve au geometre affecte au dossier. Le fichier est lu en memoire,
+ *       jamais stocke sur disque. Formats acceptes : `.geojson`, `.json`,
+ *       `.zip`, `.rar` (20 Mo maximum).
+ *
+ *       Le premier polygone exploitable est enregistre. La reference de la
+ *       parcelle vient des proprietes du fichier si elle existe, sinon du
+ *       fokontany du dossier. Un controle `ST_Intersects` est effectue dans la
+ *       meme transaction : en cas de conflit, l'insertion est annulee, le
+ *       dossier passe en `refusee` et le vendeur est notifie.
+ *     operationId: uploadVenteLeve
+ *     parameters:
+ *       - $ref: '#/components/parameters/VenteId'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [leve]
+ *             properties:
+ *               leve:
+ *                 type: string
+ *                 format: binary
+ *     responses:
+ *       '200':
+ *         description: |
+ *           Leve enregistre (`leve_recu`) ou refus automatique en cas
+ *           d'empiètement.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: leve enregistre pour la parcelle AMBOHIJANAKA-A1B2C3
+ *                 refus_automatique:
+ *                   type: object
+ *                   properties:
+ *                     parcelles:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           numero_parcelle:
+ *                             type: string
+ *                           superficie_calculee_parcelle:
+ *                             type: number
+ *                 data:
+ *                   type: object
+ *                   description: Vue limitee du dossier pour le geometre.
+ *       '400':
+ *         description: Fichier absent, illisible ou sans polygone.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '403':
+ *         description: Compte non geometre ou dossier non affecte.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '404':
+ *         description: Dossier introuvable.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '409':
+ *         description: Le dossier n'est plus au statut autorise pour un leve.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '413':
+ *         description: Fichier trop volumineux (20 Mo maximum).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '500':
+ *         $ref: '#/components/responses/InternalError'
+ */
+
+/**
+ * @openapi
  * /api/vente/{id}:
  *   get:
  *     tags: [Vente]
  *     summary: Consulter un dossier de vente
  *     description: |
- *       Renvoie le dossier, ses declarations et ses documents. `parcelle` vaut
- *       `null` tant que le geometre n'a pas renseigne la parcelle.
+ *       Renvoie le dossier, ses declarations, ses documents et son historique.
+ *       `parcelle` vaut `null` tant que le geometre n'a pas renseigne la
+ *       parcelle.
+ *
+ *       L'acces est reserve a l'administrateur, au vendeur proprietaire du
+ *       dossier, ou au geometre affecte tant que le dossier est en
+ *       `geometre_affecte` ou `leve_recu`. Pour un geometre, seuls le nom et le
+ *       telephone du vendeur ainsi que la localisation sont renvoyes.
  *     operationId: getVente
  *     parameters:
  *       - $ref: '#/components/parameters/VenteId'
