@@ -234,14 +234,14 @@ const OSMMap = () => {
       />
       <button
         onClick={() => setMapLayer(prev => prev === 'plan' ? 'satellite' : 'plan')}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-[1000] px-4 py-2 bg-white dark:bg-slate-800 rounded-full shadow-md text-sm font-medium border transition-colors hover:bg-gray-50 dark:hover:bg-slate-700"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-[1000] px-4 py-2 bg-bg rounded-full shadow-md text-sm font-medium text-primary-strong border border-primary/20 transition-colors hover:bg-secondary"
       >
         {mapLayer === 'plan' ? 'Satellite View' : 'Plan View'}
       </button>
       <MapContainer
         center={center}
         zoom={zoom}
-        className="h-full w-full relative"
+        className="h-full w-full relative bg-bg"
       >
         <TileLayer
           url={LAYERS[mapLayer].url}
