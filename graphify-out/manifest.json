@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "backend/src/controllers/parcelleController.js": {
-    "mtime": 1794149029.9466321,
-    "seen": 1794149067.9853508,
-    "ast_hash": "0dfc2c6171e64b585532a1be0d3d98d5",
+    "mtime": 1794154941.6316323,
+    "seen": 1794156137.3302462,
+    "ast_hash": "d6e6e168606e130a3ecaea273d280d30",
     "semantic_hash": ""
   },
   "backend/src/controllers/statutController.js": {
@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "backend/src/docs/components.js": {
-    "mtime": 1794147396.019175,
-    "seen": 1794147419.921945,
-    "ast_hash": "1a8ee7cf5e422437717eaf40bad46bcf",
+    "mtime": 1794155091.246512,
+    "seen": 1794156137.3326757,
+    "ast_hash": "dd0a3703e026cc396a1da4db2b401ddf",
     "semantic_hash": ""
   },
   "backend/src/docs/endpoints.docs.js": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "backend/src/docs/swagger.js": {
-    "mtime": 1794106234.817895,
-    "seen": 1794106747.4438047,
-    "ast_hash": "f40f8f3f33cd3fa8c56f98e18b90bef9",
+    "mtime": 1794155097.21512,
+    "seen": 1794156137.3361528,
+    "ast_hash": "c5d7472eeef1eb0bf4fbd012f9822cb6",
     "semantic_hash": ""
   },
   "backend/src/docs/territoire.docs.js": {
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/map/ParcelleDetailView.jsx": {
-    "mtime": 1794151581.431347,
-    "seen": 1794151603.7756777,
-    "ast_hash": "e8eb5bc93bb7065a75fac3a37a5b04bb",
+    "mtime": 1794155565.2843635,
+    "seen": 1794156137.3626056,
+    "ast_hash": "7904c9fcfebc745a0d91ae0b2e921054",
     "semantic_hash": ""
   },
   "frontend/src/components/map/ParcelleLayer.jsx": {
@@ -558,9 +558,9 @@
     "semantic_hash": ""
   },
   "frontend/src/hooks/useUserLocation.js": {
-    "mtime": 1793764592.3453133,
-    "seen": 1793990505.4315722,
-    "ast_hash": "e89e496d6370efb05c8fb4bc61a4d91e",
+    "mtime": 1794155372.9769583,
+    "seen": 1794156137.3876,
+    "ast_hash": "62b133021f2e0a9a276a51ce801f30e7",
     "semantic_hash": ""
   },
   "frontend/src/main.jsx": {
@@ -1533,6 +1533,60 @@
     "mtime": 1794152312.186962,
     "seen": 1794154649.0856447,
     "ast_hash": "b3a458fbfcccc196809e61af7b0eec39",
+    "semantic_hash": ""
+  },
+  "backend/src/controllers/itineraireController.js": {
+    "mtime": 1794155761.6057055,
+    "seen": 1794156137.3298757,
+    "ast_hash": "a92a205d49d913825a575d130fdbbd05",
+    "semantic_hash": ""
+  },
+  "backend/src/docs/itineraire.docs.js": {
+    "mtime": 1794155196.4331663,
+    "seen": 1794156137.3345735,
+    "ast_hash": "928c304eaf21470db4e54d2f4296be9e",
+    "semantic_hash": ""
+  },
+  "backend/src/routes/itineraireRoutes.js": {
+    "mtime": 1794155022.7128353,
+    "seen": 1794156137.3403196,
+    "ast_hash": "85100082b33a643b4d722aa5b502cb89",
+    "semantic_hash": ""
+  },
+  "backend/src/services/openRouteService.js": {
+    "mtime": 1794155000.4959047,
+    "seen": 1794156137.3470368,
+    "ast_hash": "bb4feaea763b4f35e7a0b4636c7580ee",
+    "semantic_hash": ""
+  },
+  "frontend/src/api/itineraireApi.js": {
+    "mtime": 1794155322.889712,
+    "seen": 1794156137.3524632,
+    "ast_hash": "3d30b6c85693f9f1133f4c9c3e95edf1",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/map/ItineraireMap.jsx": {
+    "mtime": 1794156034.655445,
+    "seen": 1794156137.3615932,
+    "ast_hash": "3c4ca2e2833a3473962c5a9fdaaf32ed",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/map/ItineraireModal.jsx": {
+    "mtime": 1794156058.5287042,
+    "seen": 1794156137.3616004,
+    "ast_hash": "39b73d0eb86eb07dd10137de79c5e7cc",
+    "semantic_hash": ""
+  },
+  "frontend/src/hooks/useItineraire.js": {
+    "mtime": 1794156094.812078,
+    "seen": 1794156137.3837616,
+    "ast_hash": "8a8f1fe0c8958eee5635454d411a5ace",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/itineraireService.js": {
+    "mtime": 1794155461.6945584,
+    "seen": 1794156137.3986328,
+    "ast_hash": "e75ce24540681b39f4212b624a91b22a",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {
