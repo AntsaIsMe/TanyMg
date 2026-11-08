@@ -136,9 +136,10 @@ export const getOne = async (req, res) => {
     }
     const parcelle = result.rows[0];
 
-    const centreLat = Number(parcelle.centre_lat ?? 0);
-    const centreLon = Number(parcelle.centre_lon ?? 0);
-    const centre = Number.isFinite(centreLat) && Number.isFinite(centreLon) ? { lat: centreLat, lon: centreLon } : null;
+    const centre =
+      parcelle.centre_lat != null && parcelle.centre_lon != null
+        ? { lat: Number(parcelle.centre_lat), lon: Number(parcelle.centre_lon) }
+        : null;
 
     // 2. Fetch environments (networks only: risks were removed from the fiche)
     const envResult = await pool.query(

@@ -22,6 +22,9 @@ const CACHE_MAX_ENTRIES = Number(process.env.ROUTING_CACHE_MAX || 500);
 const MAX_QUEUE_WAIT_MS = Number(process.env.ROUTING_MAX_QUEUE_WAIT_MS || 3000);
 const MIN_INTERVAL_MS = Number(process.env.ROUTING_MIN_INTERVAL_MS || 1000);
 
+// ORS error codes meaning "no route / no routable point".
+const NO_ROUTE_CODES = new Set([2009, 2010, 2011]);
+
 export const ATTRIBUTION = "© OpenRouteService, OpenStreetMap contributors";
 
 export class RoutingConfigError extends Error {
@@ -105,20 +108,26 @@ function writeCache(key, value) {
   cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
 }
 
-function buildUrl(profile, coords) {
-  const url = new URL(`${BASE_URL}/v2/directions/${profile}/geojson`);
-  url.searchParams.set("coordinates", coords.map(([lon, lat]) => `${lon},${lat}`).join("|"));
-  return url.toString();
+function buildUrl(profile) {
+  return `${BASE_URL}/v2/directions/${profile}/geojson`;
 }
 
-async function fetchJson(url) {
+function readErrorCode(payload) {
+  const code = payload?.error?.code;
+  return Number.isInteger(code) ? code : null;
+}
+
+async function postJson(url, body) {
   let response;
   try {
     response = await fetch(url, {
+      method: "POST",
       headers: {
         Authorization: API_KEY,
+        "Content-Type": "application/json",
         Accept: "application/geo+json",
       },
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch (error) {
@@ -130,7 +139,22 @@ async function fetchJson(url) {
     throw new RoutingUpstreamBusyError(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 1);
   }
 
+  if (response.status === 404) {
+    throw new RoutingNoRouteError("Aucun itinéraire trouvé entre ces deux points.");
+  }
+
   if (!response.ok) {
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch {
+      // Non-JSON error body, fall through to the generic upstream error.
+    }
+
+    if (response.status === 400 && NO_ROUTE_CODES.has(readErrorCode(payload))) {
+      throw new RoutingNoRouteError("Aucun itinéraire trouvé entre ces deux points.");
+    }
+
     throw new RoutingUpstreamError(`OpenRouteService a répondu HTTP ${response.status}`);
   }
 
@@ -141,22 +165,22 @@ async function fetchJson(url) {
   }
 }
 
-function request(url) {
-  const cached = readCache(url);
+function request(key, task) {
+  const cached = readCache(key);
   if (cached !== undefined) return Promise.resolve(cached);
 
-  if (inFlight.has(url)) return inFlight.get(url);
+  if (inFlight.has(key)) return inFlight.get(key);
 
-  const promise = schedule(() => fetchJson(url))
+  const promise = schedule(task)
     .then((value) => {
-      writeCache(url, value);
+      writeCache(key, value);
       return value;
     })
     .finally(() => {
-      inFlight.delete(url);
+      inFlight.delete(key);
     });
 
-  inFlight.set(url, promise);
+  inFlight.set(key, promise);
   return promise;
 }
 
@@ -180,16 +204,23 @@ export async function computeRoute({ mode, from, to }) {
   }
 
   // ORS expects [lon, lat] coordinates; we work in [lat, lon].
-  const coords = [[from[1], from[0]], [to[1], to[0]]];
-  const url = buildUrl(profile, coords);
+  const coordinates = [
+    [from[1], from[0]],
+    [to[1], to[0]],
+  ];
+  const url = buildUrl(profile);
+  const cacheKey = `${profile}:${from[0]},${from[1]}:${to[0]},${to[1]}`;
 
-  const payload = await request(url);
+  const payload = await request(cacheKey, () =>
+    postJson(url, { coordinates, instructions: false })
+  );
+
   if (!payload || payload.type !== "FeatureCollection" || !Array.isArray(payload.features)) {
     throw new RoutingUpstreamError("Réponse OpenRouteService inattendue.");
   }
 
   const feature = payload.features[0];
-  if (!feature || feature.geometry.type !== "LineString") {
+  if (!feature || feature.geometry?.type !== "LineString") {
     throw new RoutingNoRouteError("Aucun itinéraire trouvé entre ces deux points.");
   }
 

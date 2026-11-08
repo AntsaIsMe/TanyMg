@@ -119,11 +119,29 @@ export const getAll = async (req, res) => {
       return res.status(500).json({ error: "impossible de calculer le centre de la parcelle" });
     }
 
-    const route = await computeRoute({
-      mode: modeParsed.value,
-      from: fromParsed.value,
-      to: [centreLat, centreLon],
-    });
+    let route;
+    try {
+      route = await computeRoute({
+        mode: modeParsed.value,
+        from: fromParsed.value,
+        to: [centreLat, centreLon],
+      });
+    } catch (error) {
+      if (error instanceof RoutingNoRouteError) {
+        // Pas une panne : le client dessine une ligne droite et la distance
+        // à vol d'oiseau, il a donc besoin du centre de la parcelle.
+        return res.status(200).json({
+          message: "aucun itinéraire trouvé",
+          data: {
+            found: false,
+            mode: modeParsed.value,
+            destination: { lat: centreLat, lon: centreLon },
+            attribution: ATTRIBUTION,
+          },
+        });
+      }
+      throw error;
+    }
 
     return res.status(200).json({
       message: "itineraire fetched successfully",
