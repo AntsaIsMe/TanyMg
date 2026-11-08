@@ -9,12 +9,12 @@ export default function ParcelleStatusBadge({ code, libelle, couleur }) {
 
   return (
     <span className="inline-flex items-center gap-2 text-sm text-gray-700">
-      <span
-        className="h-2.5 w-2.5 shrink-0 rounded-full border border-white shadow-sm"
-        style={{ backgroundColor: color }}
+      <div
+        style={{ color: color }}
         aria-hidden="true"
-      />
-      {libelle || code || 'Statut inconnu'}
+      >
+        {libelle || code || 'Statut inconnu'}
+      </div>
     </span>
   );
 }
