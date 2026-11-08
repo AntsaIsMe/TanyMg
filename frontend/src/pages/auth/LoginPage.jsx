@@ -61,12 +61,9 @@ export default function LoginPage() {
 
   return (
     <AuthLayout asideTitle="Content de vous revoir.">
-      <h1 className="text-3xl font-semibold text-primary-strong lg:text-4xl">
+      <h1 className="text-3xl font-semibold text-primary lg:text-4xl">
         Connexion
       </h1>
-      <p className="mt-2 text-sm text-gray-600">
-        Utilisez votre numéro de téléphone et votre mot de passe.
-      </p>
 
       <FormAlert tone="success">{notice}</FormAlert>
       <FormAlert>{submitError}</FormAlert>
@@ -99,7 +96,7 @@ export default function LoginPage() {
           type="submit"
           disabled={loading}
           aria-busy={loading}
-          className="w-full cursor-pointer rounded-lg bg-primary-strong px-4 py-3.5 text-base font-semibold text-white transition-colors hover:bg-primary-strong/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:opacity-70"
+          className="w-full cursor-pointer rounded-lg bg-primary px-4 py-3.5 text-base text-white transition-colors hover:bg-primary-strong/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:opacity-70"
         >
           {loading ? 'Connexion…' : 'Se connecter'}
         </button>
@@ -109,7 +106,7 @@ export default function LoginPage() {
         Pas encore de compte ?{' '}
         <Link
           to="/register"
-          className="rounded font-medium text-primary-strong underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
+          className="rounded font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
         >
           Créer un compte
         </Link>

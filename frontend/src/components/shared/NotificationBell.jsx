@@ -47,6 +47,10 @@ export default function NotificationBell() {
     }
 
     setOpen(false);
+    if (notification.numero_vente && compte?.code_role === 'ADMIN') {
+      navigate('/admin/dossiers');
+      return;
+    }
     if (notification.numero_demande) {
       navigate(`/demandes/${notification.numero_demande}`);
     }
@@ -135,6 +139,9 @@ export default function NotificationBell() {
                         <span className="mt-1 flex flex-wrap gap-x-2 text-xs text-gray-500">
                           {notification.code_demande && (
                             <span>{notification.code_demande}</span>
+                          )}
+                          {notification.numero_vente && (
+                            <span>Dossier n° {notification.numero_vente}</span>
                           )}
                           <time dateTime={notification.envoye_at}>
                             {formatDateTime(notification.envoye_at)}

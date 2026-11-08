@@ -115,8 +115,8 @@ export default function SignupForm({
   };
 
   return (
-    <>
-      <h1 className="text-3xl font-semibold text-primary-strong lg:text-4xl">
+    <div className='w-full'>
+      <h1 className="text-3xl font-semibold text-primary lg:text-4xl">
         {HEADINGS[variant]}
       </h1>
 
@@ -128,7 +128,7 @@ export default function SignupForm({
           <span
             key={item.key}
             className={`h-1.5 flex-1 rounded-full ${
-              index <= stepIndex ? 'bg-primary-strong' : 'bg-primary/20'
+              index <= stepIndex ? 'bg-primary' : 'bg-primary/20'
             }`}
           />
         ))}
@@ -141,7 +141,7 @@ export default function SignupForm({
           <h2
             ref={stepTitleRef}
             tabIndex={-1}
-            className="rounded text-lg font-semibold text-primary-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-strong"
+            className="rounded text-lg font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
           >
             {step.title}
           </h2>
@@ -157,9 +157,13 @@ export default function SignupForm({
               )}
 
               <fieldset className="space-y-4 border-t border-primary/15 pt-4">
-                <legend className="text-sm font-medium text-gray-800">
-                  Pièce d'identité
-                </legend>
+              <div>
+                  <legend className="font-medium text-primary">
+                    CIN (Facultatif)
+                  </legend>
+                  <p className='text-sm text-gray-500/60'>Vous pourrez toujours les remplir plus tard</p>
+              </div>
+              <div className='flex flex-col gap-4 max-sm:flex-col'>
                 <FileField
                   id="cinRecto"
                   label="Face"
@@ -174,6 +178,7 @@ export default function SignupForm({
                   onChange={(file) => setFile('cinVerso', file)}
                   error={errors.cinVerso}
                 />
+              </div>
               </fieldset>
             </>
           )}
@@ -262,7 +267,7 @@ export default function SignupForm({
             <button
               type="button"
               onClick={goToPreviousStep}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-primary/30 px-4 py-3.5 text-base font-semibold text-primary-strong transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-primary/30 px-4 py-3.5 text-base font-semibold text-primary transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
               Précédent
@@ -275,7 +280,7 @@ export default function SignupForm({
             type="submit"
             disabled={submitting}
             aria-busy={submitting}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary-strong px-4 py-3.5 text-base font-semibold text-white transition-colors hover:bg-primary-strong/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:opacity-70"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-3.5 text-base font-semibold text-white transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-70"
           >
             {isLastStep ? (
               <>
@@ -292,15 +297,19 @@ export default function SignupForm({
         </div>
       </form>
 
+      <div className='flex items-center justify-center'>
+        <div className='w-[70%] border border-secondary mt-7'></div>
+      </div>
+
       <p className="mt-6 text-center text-sm text-gray-600">
         Déjà un compte ?{' '}
         <Link
           to="/login"
-          className="rounded font-medium text-primary-strong underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
+          className="rounded font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           Se connecter
         </Link>
       </p>
-    </>
+    </div>
   );
 }

@@ -132,6 +132,37 @@ const PARCELLES = [
     ],
   },
   {
+    // Reference parcelle for the automatic overlap check: the `Empietement`
+    // layer of `db/test empietement.rar` intersects this lot8_2 geometry.
+    numero: "PARC-EMP-REF",
+    ownerTelephone: "0344980505",
+    geoJson: {
+      type: "MultiPolygon",
+      coordinates: [
+        [
+          [
+            [47.549201213051226, -19.014949860888596],
+            [47.549322360424576, -19.014736477883449],
+            [47.549534432171157, -19.0148316511441],
+            [47.54941157465398, -19.015041958745702],
+            [47.549201213051226, -19.014949860888596],
+          ],
+        ],
+      ],
+    },
+    superficieDeclaree: 655,
+    prix: 65500000,
+    statutJuridique: "titre",
+    referenceTitre: "TIT-EMP-REF",
+    methodeLeve: "digitalisation",
+    precisionCm: 10,
+    dateLeve: "2026-04-01",
+    litige: false,
+    scoreSecurite: 80,
+    statut: "reserve",
+    fournir: [{ environnement: "Route principale", distance: 250 }],
+  },
+  {
     numero: "PARC-VONTO-001",
     ownerTelephone: "0344980506",
     areaKm2: 1,

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ClipboardList, Inbox, LogOut, UserCircle } from "lucide-react";
+import { ClipboardList, FolderOpen, Inbox, LogOut, UserCircle } from "lucide-react";
 import { useAuth } from "../../auth/authContext";
 import NotificationBell from "./NotificationBell";
 import logo from "../../assets/Logo.png";
@@ -31,7 +31,13 @@ export default function Header() {
         );
     }
     if (compte?.code_role === "ADMIN") {
-        menuLinks.push({ to: "/admin/demandes", label: "Demandes", icon: ClipboardList });
+        menuLinks.push(
+            { to: "/admin/demandes", label: "Demandes", icon: ClipboardList },
+            { to: "/admin/dossiers", label: "Dossiers vente", icon: FolderOpen }
+        );
+    }
+    if (compte?.code_role === "GEOM") {
+        menuLinks.push({ to: "/dossiers", label: "Dossiers", icon: FolderOpen });
     }
 
     return (

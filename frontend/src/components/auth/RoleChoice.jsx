@@ -22,7 +22,7 @@ export default function RoleChoice({ value, onChange, error, legend = 'Vous ête
         {SIGNUP_ROLES.map((role) => (
           <label
             key={role.value}
-            className="flex cursor-pointer items-center gap-3 rounded-lg border border-primary/20 bg-bg px-4 py-3 transition-colors has-[:checked]:border-primary-strong has-[:checked]:bg-secondary hover:border-primary"
+            className="flex cursor-pointer items-center gap-3 rounded-lg border border-primary/20 bg-bg px-4 py-3 transition-colors has-[:checked]:border-primary has-[:checked]:bg-secondary hover:border-primary"
           >
             <input
               type="radio"
@@ -30,7 +30,7 @@ export default function RoleChoice({ value, onChange, error, legend = 'Vous ête
               value={role.value}
               checked={value === role.value}
               onChange={() => onChange(role.value)}
-              className="h-4 w-4 cursor-pointer accent-primary-strong"
+              className="h-4 w-4 cursor-pointer accent-primary"
             />
             <span className="text-sm font-semibold text-gray-900">{role.label}</span>
           </label>

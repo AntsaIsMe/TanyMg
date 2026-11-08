@@ -5,7 +5,16 @@ export const MAX_VENTE_FILE_SIZE = 10 * 1024 * 1024;
 
 const TERRAIN_EXTENSIONS = new Set([".geojson", ".json", ".js", ".zip", ".rar"]);
 const DOCUMENT_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".gif", ".webp", ".pdf"]);
-const DOCUMENT_FIELDS = new Set(["document_notoriete", "cin_recto", "cin_verso"]);
+const DOCUMENT_FIELDS = new Set([
+  "document_notoriete",
+  "document_certificatSituationJuridique",
+  "document_planTopographique",
+  "document_photoTerrain",
+  "document_copieCertificatFoncier",
+  // Anciens champs conserves pour les clients existants.
+  "cin_recto",
+  "cin_verso",
+]);
 
 const storage = multer.memoryStorage();
 
@@ -13,7 +22,7 @@ const upload = multer({
   storage,
   limits: {
     fileSize: MAX_VENTE_FILE_SIZE,
-    files: 4,
+    files: 5,
     fields: 24,
   },
   fileFilter: (req, file, cb) => {
@@ -48,6 +57,10 @@ const upload = multer({
 const fields = upload.fields([
   { name: "document_terrain", maxCount: 1 },
   { name: "document_notoriete", maxCount: 1 },
+  { name: "document_certificatSituationJuridique", maxCount: 1 },
+  { name: "document_planTopographique", maxCount: 1 },
+  { name: "document_photoTerrain", maxCount: 1 },
+  { name: "document_copieCertificatFoncier", maxCount: 1 },
   { name: "cin_recto", maxCount: 1 },
   { name: "cin_verso", maxCount: 1 },
 ]);
@@ -67,7 +80,8 @@ export function runVenteUpload(req, res, next) {
 
     if (error.code === "LIMIT_FILE_COUNT" || error.code === "LIMIT_UNEXPECTED_FILE") {
       return res.status(400).json({
-        error: "Trop de fichiers envoyes. Un document terrain et trois documents sont attendus.",
+        error:
+          "Trop de fichiers envoyes. Quatre pieces obligatoires et une copie facultative sont attendues.",
       });
     }
 

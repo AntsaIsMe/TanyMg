@@ -681,11 +681,245 @@ export const components = {
       properties: {
         code: {
           type: "string",
-          enum: ["en_attente", "approuvee", "refusee", "terminee", "conclue"],
+          enum: [
+            "en_attente",
+            "geometre_affecte",
+            "leve_recu",
+            "approuvee",
+            "refusee",
+            "terminee",
+            "conclue",
+          ],
           example: "en_attente",
         },
         libelle: { type: "string", example: "En attente" },
         couleur: { type: "string", example: "#b45309" },
+      },
+    },
+    VenteVendeur: {
+      type: "object",
+      required: ["qualite"],
+      properties: {
+        numero_compte: {
+          type: "string",
+          format: "uuid",
+          example: "22dffaf2-1c7c-44ef-aeef-32f2fa9f8748",
+        },
+        nom_compte: { type: "string", example: "Vendeur Test" },
+        telephone_compte: { type: "string", example: "0344980505" },
+        cin: {
+          type: "string",
+          nullable: true,
+          pattern: "^[0-9]{12}$",
+          example: "101000123456",
+          description: "Numero de carte d'identite, 12 chiffres.",
+        },
+        qualite: {
+          type: "string",
+          enum: ["proprietaire", "heritier", "mandataire", "societe"],
+          example: "proprietaire",
+        },
+      },
+    },
+    VenteLocalisation: {
+      type: "object",
+      properties: {
+        region: {
+          type: "object",
+          properties: {
+            code: { type: "string", nullable: true, example: "MG11" },
+            nom: { type: "string", nullable: true, example: "Analamanga" },
+          },
+        },
+        commune: {
+          type: "object",
+          properties: {
+            code: { type: "string", nullable: true, example: "MG11107019" },
+            nom: { type: "string", nullable: true, example: "Antananarivo Atsimondrano" },
+          },
+        },
+        fokontany: {
+          type: "object",
+          properties: {
+            code: { type: "string", nullable: true, example: "MG11107019004" },
+            nom: { type: "string", nullable: true, example: "Antanety II" },
+          },
+        },
+        lieu_dit: {
+          type: "string",
+          nullable: true,
+          maxLength: 255,
+          example: "Ambohimanga",
+        },
+      },
+    },
+    VenteDeclaration: {
+      type: "object",
+      properties: {
+        prix: {
+          type: "number",
+          nullable: true,
+          minimum: 0,
+          example: 35000000,
+          description: "Prix declare par le vendeur.",
+        },
+        superficie_declaree: {
+          type: "number",
+          nullable: true,
+          minimum: 0,
+          example: 1500,
+          description: "Surface declaree en m2, avant le leve du geometre.",
+        },
+        litige: { type: "boolean", example: false },
+        statut_foncier: {
+          type: "string",
+          nullable: true,
+          enum: ["titre_immacule", "cadastre", "non_titre_certificat", "autre"],
+          example: "titre_immacule",
+        },
+        duplicata_titre: { type: "boolean", example: false },
+      },
+    },
+    VenteEngagements: {
+      type: "object",
+      properties: {
+        honneur: { type: "boolean", example: true },
+        verification: { type: "boolean", example: true },
+        presence: { type: "boolean", example: true },
+      },
+    },
+    VenteGeometre: {
+      type: "object",
+      properties: {
+        numero_compte: {
+          type: "string",
+          format: "uuid",
+          example: "22dffaf2-1c7c-44ef-aeef-32f2fa9f8748",
+        },
+        nom_compte: { type: "string", example: "Geometre Test" },
+        telephone_compte: { type: "string", example: "0344980508" },
+        date_affectation: {
+          type: "string",
+          format: "date-time",
+          nullable: true,
+          example: "2026-11-05T10:00:00.000Z",
+        },
+      },
+    },
+    VenteGeometreOption: {
+      type: "object",
+      required: ["numero_compte", "nom_compte"],
+      properties: {
+        numero_compte: {
+          type: "string",
+          format: "uuid",
+          example: "22dffaf2-1c7c-44ef-aeef-32f2fa9f8748",
+        },
+        nom_compte: { type: "string", example: "Geometre Test" },
+        telephone_compte: { type: "string", example: "0344980508" },
+        verifie: { type: "boolean", example: false },
+      },
+    },
+    VenteGeometreDetail: {
+      type: "object",
+      required: ["numero_vente", "statut", "vendeur", "localisation"],
+      properties: {
+        numero_vente: { type: "integer", example: 12 },
+        statut: ref("VenteStatut"),
+        vendeur: {
+          type: "object",
+          properties: {
+            nom_compte: { type: "string", example: "Vendeur Test" },
+            telephone_compte: { type: "string", example: "0344980505" },
+          },
+        },
+        localisation: ref("VenteLocalisation"),
+      },
+    },
+    VenteGeometreAssignRequest: {
+      type: "object",
+      required: ["numero_geometre"],
+      properties: {
+        numero_geometre: {
+          type: "string",
+          format: "uuid",
+          example: "22dffaf2-1c7c-44ef-aeef-32f2fa9f8748",
+        },
+      },
+    },
+    VenteStatutUpdate: {
+      type: "object",
+      required: ["statut"],
+      properties: {
+        statut: {
+          type: "string",
+          enum: ["approuvee", "refusee"],
+          example: "approuvee",
+          description:
+            "Nouveau statut du dossier. `approuvee` uniquement depuis `leve_recu`, `refusee` depuis `en_attente` ou `leve_recu`.",
+        },
+        motif: {
+          type: "string",
+          nullable: true,
+          example: "Documents non conformes.",
+          description: "Motif obligatoire en cas de refus.",
+        },
+        commentaire: {
+          type: "string",
+          nullable: true,
+          deprecated: true,
+          example: "Documents non conformes.",
+          description: "Alias historique de `motif`.",
+        },
+      },
+    },
+    VenteHistorique: {
+      type: "object",
+      required: ["action", "created_at"],
+      properties: {
+        numero_historique: { type: "integer", example: 42 },
+        action: {
+          type: "string",
+          enum: [
+            "depot",
+            "affectation",
+            "leve",
+            "leve_correction",
+            "refus",
+            "refus_auto",
+            "approbation",
+          ],
+          example: "leve",
+        },
+        ancien_statut: {
+          type: "string",
+          nullable: true,
+          example: "geometre_affecte",
+        },
+        nouveau_statut: {
+          type: "string",
+          nullable: true,
+          example: "leve_recu",
+        },
+        motif: {
+          type: "string",
+          nullable: true,
+          example: null,
+        },
+        created_at: {
+          type: "string",
+          format: "date-time",
+          example: "2026-11-05T10:15:00.000Z",
+        },
+        acteur: {
+          type: "object",
+          nullable: true,
+          properties: {
+            numero_compte: { type: "string", format: "uuid" },
+            nom_compte: { type: "string", nullable: true },
+            telephone_compte: { type: "string", nullable: true },
+          },
+        },
       },
     },
     VenteDocument: {
@@ -694,7 +928,15 @@ export const components = {
       properties: {
         type_document: {
           type: "string",
-          enum: ["notoriete", "cin_recto", "cin_verso"],
+          enum: [
+            "notoriete",
+            "cin_recto",
+            "cin_verso",
+            "certificat_situation_juridique",
+            "plan_topographique",
+            "photo_terrain",
+            "copie_certificat_foncier",
+          ],
           example: "notoriete",
         },
         nom_original_document: {
@@ -739,6 +981,12 @@ export const components = {
         superficie_declaree_parcelle: {
           $ref: "#/components/schemas/Parcelle/properties/superficie_declaree_parcelle",
         },
+        superficie_geodesique: {
+          type: "number",
+          nullable: true,
+          example: 771.13,
+          description: "Surface calculee avec ST_Area(geom::geography).",
+        },
         statut_juridique_parcelle: {
           $ref: "#/components/schemas/Parcelle/properties/statut_juridique_parcelle",
         },
@@ -773,10 +1021,12 @@ export const components = {
       type: "object",
       required: [
         "numero_vente",
-        "numero_parcelle",
         "numero_compte",
         "statut",
-        "parcelle",
+        "vendeur",
+        "localisation",
+        "declaration",
+        "engagements",
         "documents",
       ],
       properties: {
@@ -786,12 +1036,35 @@ export const components = {
           description: "Identifiant du dossier de vente.",
         },
         numero_parcelle: {
-          $ref: "#/components/schemas/Parcelle/properties/numero_parcelle",
+          type: "string",
+          nullable: true,
+          maxLength: 30,
+          example: null,
+          description:
+            "Reference de la parcelle rattachee. `null` tant que le geometre n'a pas renseigne la parcelle.",
         },
         numero_compte: {
-          $ref: "#/components/schemas/Parcelle/properties/numero_compte",
+          type: "string",
+          format: "uuid",
+          example: "22dffaf2-1c7c-44ef-aeef-32f2fa9f8748",
+          description: "Compte vendeur (`compte.numero_compte`).",
         },
         statut: ref("VenteStatut"),
+        vendeur: ref("VenteVendeur"),
+        localisation: ref("VenteLocalisation"),
+        declaration: ref("VenteDeclaration"),
+        engagements: ref("VenteEngagements"),
+        geometre: {
+          allOf: [ref("VenteGeometre")],
+          nullable: true,
+          description: "Geometre affecte au dossier, `null` avant affectation.",
+        },
+        commentaire_admin: {
+          type: "string",
+          nullable: true,
+          example: null,
+          description: "Motif d'approbation ou de refus saisi par l'administrateur.",
+        },
         created_at_vente: {
           type: "string",
           format: "date-time",
@@ -802,27 +1075,44 @@ export const components = {
           format: "date-time",
           example: "2026-11-05T09:30:00.000Z",
         },
-        parcelle: ref("VenteParcelle"),
+        parcelle: {
+          allOf: [ref("VenteParcelle")],
+          nullable: true,
+          description: "Parcelle rattachee, `null` avant le leve du geometre.",
+        },
+        historique: {
+          type: "array",
+          items: ref("VenteHistorique"),
+          description: "Journal des transitions du dossier.",
+        },
         documents: {
           type: "array",
           items: ref("VenteDocument"),
-          minItems: 3,
-          maxItems: 3,
+          minItems: 4,
+          maxItems: 5,
         },
       },
     },
     VenteListItem: {
       type: "object",
-      required: ["numero_vente", "numero_parcelle", "statut", "parcelle"],
+      required: ["numero_vente", "statut", "vendeur", "localisation", "declaration"],
       properties: {
         numero_vente: { type: "integer", example: 12 },
         numero_parcelle: {
-          $ref: "#/components/schemas/Parcelle/properties/numero_parcelle",
+          type: "string",
+          nullable: true,
+          maxLength: 30,
+          example: null,
         },
         numero_compte: {
-          $ref: "#/components/schemas/Parcelle/properties/numero_compte",
+          type: "string",
+          format: "uuid",
+          example: "22dffaf2-1c7c-44ef-aeef-32f2fa9f8748",
         },
         statut: ref("VenteStatut"),
+        vendeur: ref("VenteVendeur"),
+        localisation: ref("VenteLocalisation"),
+        declaration: ref("VenteDeclaration"),
         created_at_vente: {
           type: "string",
           format: "date-time",
@@ -830,6 +1120,8 @@ export const components = {
         },
         parcelle: {
           type: "object",
+          nullable: true,
+          description: "Parcelle rattachee, `null` avant le leve du geometre.",
           properties: {
             numero_parcelle: {
               $ref: "#/components/schemas/Parcelle/properties/numero_parcelle",
@@ -913,76 +1205,106 @@ export const components = {
     VenteCreateRequest: {
       type: "object",
       required: [
-        "document_terrain",
-        "document_notoriete",
-        "cin_recto",
-        "cin_verso",
+        "cin_vendeur",
+        "qualite_vendeur",
+        "code_region",
+        "code_commune",
+        "code_fokontany",
         "prix_parcelle",
+        "statut_foncier",
+        "engagement_honneur",
+        "engagement_verification",
+        "engagement_presence",
+        "document_notoriete",
+        "document_certificatSituationJuridique",
+        "document_planTopographique",
+        "document_photoTerrain",
       ],
       properties: {
-        document_terrain: {
+        cin_vendeur: {
           type: "string",
-          format: "binary",
-          description:
-            "GeoJSON, JSON, fichier .js qgis2web, ZIP ou RAR. Analyse en memoire et jamais stocke.",
+          pattern: "^[0-9]{12}$",
+          example: "101000123456",
+          description: "Numero de carte d'identite du vendeur, 12 chiffres.",
         },
-        document_notoriete: { type: "string", format: "binary" },
-        cin_recto: { type: "string", format: "binary" },
-        cin_verso: { type: "string", format: "binary" },
-        feature_index: {
-          type: "integer",
-          minimum: 0,
-          default: 0,
-          description: "Parcelle choisie dans l'apercu (0 pour la premiere).",
+        qualite_vendeur: {
+          type: "string",
+          enum: ["proprietaire", "heritier", "mandataire", "societe"],
+          example: "proprietaire",
+        },
+        code_region: {
+          type: "string",
+          maxLength: 10,
+          example: "MG11",
+          description: "Code officiel de la region.",
+        },
+        code_commune: {
+          type: "string",
+          maxLength: 20,
+          example: "MG11107019",
+          description: "Code officiel de la commune, rattachee a la region.",
+        },
+        code_fokontany: {
+          type: "string",
+          maxLength: 20,
+          example: "MG11107019004",
+          description: "Code officiel du fokontany, rattache a la commune.",
+        },
+        lieu_dit: {
+          type: "string",
+          maxLength: 255,
+          nullable: true,
+          example: "Ambohimanga",
         },
         prix_parcelle: {
           type: "number",
           minimum: 0,
+          exclusiveMinimum: true,
           example: 35000000,
+          description: "Prix declare, strictement superieur a 0.",
         },
         superficie_declaree_parcelle: {
           type: "number",
           minimum: 0,
           nullable: true,
           example: 1500,
-        },
-        statut_juridique_parcelle: {
-          type: "string",
-          enum: ["titre", "certificat_foncier", "non_titre"],
-          default: "non_titre",
-        },
-        reference_titre_parcelle: {
-          type: "string",
-          maxLength: 100,
-          nullable: true,
-          example: "TIT-2026-001",
-        },
-        methode_leve_parcelle: {
-          type: "string",
-          enum: ["gnss", "digitalisation", "plan_existant"],
-          default: "digitalisation",
-        },
-        precision_cm_parcelle: {
-          type: "integer",
-          minimum: 0,
-          nullable: true,
-          example: 5,
-        },
-        date_leve_parcelle: {
-          type: "string",
-          format: "date",
-          nullable: true,
-          example: "2026-11-05",
+          description: "Surface declaree en m2, avant le leve du geometre.",
         },
         litige_parcelle: { type: "boolean", default: false },
-        reference_parcelle: {
+        statut_foncier: {
           type: "string",
-          maxLength: 30,
-          pattern: "^[A-Za-z0-9_-]+$",
-          nullable: true,
-          example: "PARC-VENTE-042",
+          enum: ["titre_immacule", "cadastre", "non_titre_certificat", "autre"],
+          example: "titre_immacule",
+        },
+        duplicata_titre: {
+          type: "boolean",
+          default: false,
           description:
-            "Reference personnalisee. Laisser vide pour la reference automatique `PARC-VENTE-001`.",
+            "Si `true`, `document_copieCertificatFoncier` devient obligatoire.",
+        },
+        engagement_honneur: {
+          type: "boolean",
+          enum: [true],
+          description: "Doit etre `true`.",
+        },
+        engagement_verification: {
+          type: "boolean",
+          enum: [true],
+          description: "Doit etre `true`.",
+        },
+        engagement_presence: {
+          type: "boolean",
+          enum: [true],
+          description: "Doit etre `true`.",
+        },
+        document_notoriete: { type: "string", format: "binary" },
+        document_certificatSituationJuridique: { type: "string", format: "binary" },
+        document_planTopographique: { type: "string", format: "binary" },
+        document_photoTerrain: { type: "string", format: "binary" },
+        document_copieCertificatFoncier: {
+          type: "string",
+          format: "binary",
+          description: "Obligatoire si `duplicata_titre` vaut `true`.",
         },
       },
     },
@@ -1138,7 +1460,15 @@ export const components = {
       description: "Type de document de vente.",
       schema: {
         type: "string",
-        enum: ["notoriete", "cin_recto", "cin_verso"],
+        enum: [
+          "notoriete",
+          "cin_recto",
+          "cin_verso",
+          "certificat_situation_juridique",
+          "plan_topographique",
+          "photo_terrain",
+          "copie_certificat_foncier",
+        ],
       },
     },
     OrderDir: {

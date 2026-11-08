@@ -8,6 +8,7 @@ import { fileURLToPath } from "url";
 import dotenv from "dotenv";
 import { seedAdmin } from "./seed-admin.js";
 import { seedDemo } from "./seed-demo.js";
+import { applySqlFile } from "./lib/sql.js";
 
 const { Client } = pg;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -48,6 +49,7 @@ async function initSchemaAndData() {
     await client.query(schemaSql);
 
     await seedAdmin(client);
+    await applySqlFile(client, path.join(dbRoot, "vente.sql"));
     await seedDemo(client);
 
     await client.query("COMMIT");

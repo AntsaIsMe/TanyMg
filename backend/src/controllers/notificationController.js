@@ -18,6 +18,7 @@ export const getAll = async (req, res) => {
     const result = await pool.query(
       `SELECT n.numero_notification,
               n.numero_demande,
+              n.numero_vente,
               n.canal_notification,
               n.type_notification,
               n.message_notification,
@@ -62,8 +63,9 @@ export const update = async (req, res) => {
           SET lu_at = COALESCE(lu_at, now())
         WHERE numero_notification = $1
           AND numero_compte = $2
-        RETURNING numero_notification, numero_demande, canal_notification,
-                  type_notification, message_notification, envoye_at, lu_at`,
+        RETURNING numero_notification, numero_demande, numero_vente,
+                  canal_notification, type_notification, message_notification,
+                  envoye_at, lu_at`,
       [numero, req.auth.numero_compte]
     );
 

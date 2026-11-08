@@ -12,7 +12,7 @@ export default function AuthLayout({ asideTitle, children }) {
       </aside>
 
       <div className="flex items-start justify-center px-5 pb-8 pt-4 sm:px-8 md:items-center md:py-10">
-        <div className="w-full max-w-sm lg:max-w-md">{children}</div>
+        <div className="w-full max-w-sm lg:max-w-[60%]">{children}</div>
       </div>
     </div>
   );
