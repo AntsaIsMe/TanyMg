@@ -187,6 +187,42 @@ export default function VenteDetailPage() {
           {profileLoading && <p className="mt-2 text-xs text-gray-500">Chargement du profil…</p>}
         </section>
 
+        {isAdmin && vente.vendeur.numero_compte && (
+          <section className={CARD}>
+            <h2 className="text-base font-semibold text-primary-strong mb-3 border-b border-primary/10 pb-1">
+              CIN du vendeur
+            </h2>
+            <div className="space-y-3">
+              <div className="flex items-center gap-3 text-sm">
+                <span className="text-gray-800 font-medium">Numéro CIN</span>
+                <span className="font-mono font-semibold text-primary-strong truncate">
+                  {vente.vendeur.cin || '—'}
+                </span>
+              </div>
+              <div className="flex items-center gap-3 text-sm">
+                <span className="text-gray-800 font-medium">CIN du profil</span>
+                <span className="font-mono text-gray-900 truncate">
+                  {profile?.cin_numero || '—'}
+                </span>
+              </div>
+              {profile && (profile.cin_recto || profile.cin_verso) && (
+                <button
+                  type="button"
+                  onClick={() => setCinModalOpen(true)}
+                  className={SECONDARY_BUTTON}
+                >
+                  <FileText className="mr-2 h-4 w-4" /> Prévisualiser le CIN
+                </button>
+              )}
+              {!profile || !(profile.cin_recto || profile.cin_verso) && (
+                <p className="text-xs text-gray-500">
+                  Aucun fichier CIN n'a été uploadé pour ce compte.
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+
         <section className={CARD}>
           <h2 className="text-base font-semibold text-primary-strong mb-3 border-b border-primary/10 pb-1">
             Localisation
