@@ -235,6 +235,10 @@ export async function getDemandeDetail(client, numeroDemande) {
   return serializeDemande(row, disponibilites.get(numeroDemande) || [], rendezVous.get(numeroDemande));
 }
 
+function escapeLike(value) {
+  return value.replace(/[!%_]/g, (char) => `!${char}`);
+}
+
 export function canAccessDemande(row, viewer) {
   if (!row || !viewer) return false;
   if (viewer.role_compte === "ADMIN") return true;
@@ -292,30 +296,30 @@ export async function listDemandes(
   }
 
   if (q) {
-    values.push(`%${q}%`);
+    values.push(`%${escapeLike(q)}%`);
     conditions.push(`(
-      d.numero_parcelle ILIKE $${values.length}
-      OR d.code_demande ILIKE $${values.length}
-      OR CAST(d.numero_demande AS text) ILIKE $${values.length}
-      OR f_unaccent(lower(v.nom_compte)) LIKE f_unaccent(lower($${values.length}))
+      d.numero_parcelle ILIKE $${values.length} ESCAPE '!'
+      OR d.code_demande ILIKE $${values.length} ESCAPE '!'
+      OR CAST(d.numero_demande AS text) ILIKE $${values.length} ESCAPE '!'
+      OR f_unaccent(lower(v.nom_compte)) LIKE f_unaccent(lower($${values.length})) ESCAPE '!'
     )`);
   }
 
   if (region) {
     values.push(region);
     conditions.push(`EXISTS (
-      SELECT 1 FROM vente vw
-      WHERE vw.numero_parcelle = p.numero_parcelle
-        AND vw.code_region = $${values.length}
+      SELECT 1 FROM region rg
+      WHERE rg.code_region = $${values.length}
+        AND ST_Intersects(p.geom_parcelle, rg.geom_region)
     )`);
   }
 
   if (commune) {
     values.push(commune);
     conditions.push(`EXISTS (
-      SELECT 1 FROM vente vw
-      WHERE vw.numero_parcelle = p.numero_parcelle
-        AND vw.code_commune = $${values.length}
+      SELECT 1 FROM commune cm
+      WHERE cm.code_commune = $${values.length}
+        AND ST_Intersects(p.geom_parcelle, cm.geom_commune)
     )`);
   }
 

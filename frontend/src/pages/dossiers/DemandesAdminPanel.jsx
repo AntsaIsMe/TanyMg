@@ -24,6 +24,7 @@ export default function DemandesAdminPanel() {
   const [selectedStatuts, setSelectedStatuts] = useState([]);
   const [region, setRegion] = useState('');
   const [commune, setCommune] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -39,6 +40,7 @@ export default function DemandesAdminPanel() {
   const territoire = useTerritoire({
     regionCode: region,
     communeCode: commune,
+    enabled: filtersOpen,
   });
 
   const hasSearchOrFilters = useMemo(
@@ -65,6 +67,7 @@ export default function DemandesAdminPanel() {
     const controller = new AbortController();
 
     const load = async () => {
+      setLoading(true);
       try {
         const data = await listDemandes({
           statuts: statutsParam,
@@ -101,7 +104,6 @@ export default function DemandesAdminPanel() {
   }, [searchInput, compte?.code_role]);
 
   const handleStatutToggle = (value) => {
-    setLoading(true);
     setError('');
     setSelectedStatuts((current) =>
       current.includes(value)
@@ -111,7 +113,6 @@ export default function DemandesAdminPanel() {
   };
 
   const handleZoneChange = (key, value) => {
-    setLoading(true);
     setError('');
     if (key === 'region') {
       setRegion(value);
@@ -127,7 +128,6 @@ export default function DemandesAdminPanel() {
     setSelectedStatuts([]);
     setRegion('');
     setCommune('');
-    setLoading(true);
     setError('');
   };
 
@@ -148,11 +148,12 @@ export default function DemandesAdminPanel() {
         searchInput={searchInput}
         onSearchChange={(value) => {
           setSearchInput(value);
-          setLoading(true);
           setError('');
         }}
         onReset={resetFilters}
         hasActiveFilters={hasSearchOrFilters}
+        filtersOpen={filtersOpen}
+        onToggleFilters={() => setFiltersOpen((open) => !open)}
       />
 
 
@@ -170,14 +171,21 @@ export default function DemandesAdminPanel() {
         <section className={`${CARD} mt-5`}>
           <p className="text-sm text-gray-700">
             {hasSearchOrFilters
-              ? 'Aucune demande ne correspond a votre recherche.'
+              ? 'Aucune demande ne correspond à votre recherche.'
               : "Aucune demande n'attend votre action pour le moment."}
           </p>
         </section>
       )}
 
       {!loading && demandes.length > 0 && (
-        <ul className="mt-5 space-y-3">
+        <p className="mt-4 text-sm text-gray-600">
+          {demandes.length} demande{demandes.length > 1 ? 's' : ''} affichée
+          {demandes.length > 1 ? 's' : ''}
+        </p>
+      )}
+
+      {!loading && demandes.length > 0 && (
+        <ul className="mt-3 space-y-3">
           {demandes.map((demande) => (
             <li key={demande.numero_demande}>
               <article className={CARD}>

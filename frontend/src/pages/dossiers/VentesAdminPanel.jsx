@@ -31,6 +31,7 @@ export default function VentesAdminPanel() {
   const [selectedStatuts, setSelectedStatuts] = useState([]);
   const [region, setRegion] = useState('');
   const [commune, setCommune] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [assigningVenteId, setAssigningVenteId] = useState(null);
   const [selectedGeometre, setSelectedGeometre] = useState('');
   const [assignError, setAssignError] = useState('');
@@ -49,6 +50,7 @@ export default function VentesAdminPanel() {
   const territoire = useTerritoire({
     regionCode: region,
     communeCode: commune,
+    enabled: filtersOpen,
   });
 
   const hasSearchOrFilters = useMemo(
@@ -75,6 +77,7 @@ export default function VentesAdminPanel() {
     const controller = new AbortController();
 
     const load = async () => {
+      setLoading(true);
       try {
         const data = await listVentes({
           statuts: statutsParam,
@@ -98,20 +101,31 @@ export default function VentesAdminPanel() {
 
     load();
 
-    ;(async () => {
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [compte?.code_role, statutsParam, q, region, commune]);
+
+  useEffect(() => {
+    if (compte?.code_role !== 'ADMIN') return undefined;
+
+    let active = true;
+
+    const loadGeometres = async () => {
       try {
         const data = await listVenteGeometres();
         if (active) setGeometres(data);
       } catch {
         // Les geometres sont optionnels pour l'affichage de la liste.
       }
-    })();
+    };
 
+    loadGeometres();
     return () => {
       active = false;
-      controller.abort();
     };
-  }, [compte?.code_role, statutsParam, q, region, commune]);
+  }, [compte?.code_role]);
 
   useEffect(() => {
     if (compte?.code_role !== 'ADMIN') return undefined;
@@ -124,7 +138,6 @@ export default function VentesAdminPanel() {
   }, [searchInput, compte?.code_role]);
 
   const handleStatutToggle = (value) => {
-    setLoading(true);
     setError('');
     setSelectedStatuts((current) =>
       current.includes(value)
@@ -134,7 +147,6 @@ export default function VentesAdminPanel() {
   };
 
   const handleZoneChange = (key, value) => {
-    setLoading(true);
     setError('');
     if (key === 'region') {
       setRegion(value);
@@ -150,7 +162,6 @@ export default function VentesAdminPanel() {
     setSelectedStatuts([]);
     setRegion('');
     setCommune('');
-    setLoading(true);
     setError('');
   };
 
@@ -196,11 +207,12 @@ export default function VentesAdminPanel() {
         searchInput={searchInput}
         onSearchChange={(value) => {
           setSearchInput(value);
-          setLoading(true);
           setError('');
         }}
         onReset={resetFilters}
         hasActiveFilters={hasSearchOrFilters}
+        filtersOpen={filtersOpen}
+        onToggleFilters={() => setFiltersOpen((open) => !open)}
       />
 
       <div className="mt-4">
@@ -217,14 +229,21 @@ export default function VentesAdminPanel() {
         <section className={`${CARD} mt-5`}>
           <p className="text-sm text-gray-700">
             {hasSearchOrFilters
-              ? 'Aucun dossier ne correspond a votre recherche.'
+              ? 'Aucun dossier ne correspond à votre recherche.'
               : "Aucun dossier n'attend votre action pour le moment."}
           </p>
         </section>
       )}
 
       {!loading && ventes.length > 0 && (
-        <ul className="mt-5 space-y-3">
+        <p className="mt-4 text-sm text-gray-600">
+          {ventes.length} dossier{ventes.length > 1 ? 's' : ''} affiché
+          {ventes.length > 1 ? 's' : ''}
+        </p>
+      )}
+
+      {!loading && ventes.length > 0 && (
+        <ul className="mt-3 space-y-3">
           {ventes.map((vente) => (
             <li key={vente.numero_vente}>
               <article className={CARD}>
@@ -256,7 +275,7 @@ export default function VentesAdminPanel() {
                     Déposé le {formatDateTime(vente.created_at_vente)}
                   </span>
                   {vente.geometre && (
-                    <span>Geometre : {vente.geometre.nom_compte}</span>
+                    <span>Géomètre : {vente.geometre.nom_compte}</span>
                   )}
                 </div>
 
@@ -289,7 +308,7 @@ export default function VentesAdminPanel() {
                             </div>
                             <div className="px-4 py-3 space-y-2">
                               <label className="block text-xs font-medium text-gray-700">
-                                Geometre
+                                Géomètre
                               </label>
                               <select
                                 value={selectedGeometre}
@@ -298,7 +317,7 @@ export default function VentesAdminPanel() {
                                 }
                                 className={`${INPUT_BASE} border-primary/20 w-full`}
                               >
-                                <option value="">Selectionner…</option>
+                                <option value="">Sélectionner…</option>
                                 {geometres.map((geometre) => (
                                   <option
                                     key={geometre.numero_compte}

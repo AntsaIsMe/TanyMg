@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
 import FilterCombobox from '../parcelle/FilterCombobox';
 
@@ -28,30 +28,22 @@ export default function DossierFiltres({
   onSearchChange,
   onReset,
   hasActiveFilters,
+  filtersOpen,
+  onToggleFilters,
 }) {
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const searchRef = useRef(null);
-  const clearRef = useRef(null);
 
   const activeFilterCount = useMemo(
     () =>
       selectedStatuts.length +
       (region ? 1 : 0) +
-      (commune ? 1 : 0) +
-      (searchInput ? 1 : 0),
-    [selectedStatuts.length, region, commune, searchInput]
-  );
-
-  const handleSearchChange = useCallback(
-    (event) => {
-      onSearchChange(event.target.value);
-    },
-    [onSearchChange]
+      (commune ? 1 : 0),
+    [selectedStatuts.length, region, commune]
   );
 
   const clearSearch = () => {
     onSearchChange('');
-    clearRef.current?.focus();
+    searchRef.current?.focus();
   };
 
   return (
@@ -69,16 +61,15 @@ export default function DossierFiltres({
             id="dossier-search"
             type="search"
             value={searchInput}
-            onChange={handleSearchChange}
-            placeholder="Numero, parcelle ou vendeur"
+            onChange={(event) => onSearchChange(event.target.value)}
+            placeholder="Numéro, parcelle ou vendeur"
             autoComplete="off"
             spellCheck={false}
-            aria-label="Rechercher un dossier par numero, parcelle ou vendeur"
+            aria-label="Rechercher un dossier par numéro, parcelle ou vendeur"
             className="min-h-11 min-w-0 flex-1 rounded-lg px-2 text-sm text-gray-900 placeholder:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
           />
           {searchInput && (
             <button
-              ref={clearRef}
               type="button"
               onClick={clearSearch}
               aria-label="Effacer la recherche"
@@ -89,9 +80,8 @@ export default function DossierFiltres({
           )}
           <button
             type="button"
-            onClick={() => setFiltersOpen((open) => !open)}
+            onClick={onToggleFilters}
             aria-expanded={filtersOpen}
-            aria-controls="dossier-filters"
             aria-label={`${filtersOpen ? 'Masquer' : 'Afficher'} les filtres${activeFilterCount > 0 ? ` (${activeFilterCount} actif${activeFilterCount > 1 ? 's' : ''})` : ''}`}
             className={`relative inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong ${
               filtersOpen
@@ -112,7 +102,7 @@ export default function DossierFiltres({
         </div>
         <p className="mt-2 text-xs text-gray-500">
           Sans recherche, seuls les dossiers qui attendent votre action sont
-          affiches. Une recherche affiche tous les resultats, tous statuts
+          affichés. Une recherche affiche tous les résultats, tous statuts
           confondus.
         </p>
       </div>
@@ -132,22 +122,20 @@ export default function DossierFiltres({
                   {statuts.map((item) => {
                     const isSelected = selectedStatuts.includes(item.value);
                     return (
-                      <label
-                        key={item.value}
-                        className={ROW_CLASS}
-                      >
+                      <label key={item.value} className={ROW_CLASS}>
                         <input
                           type="checkbox"
                           value={item.value}
                           checked={isSelected}
                           onChange={() => onStatutToggle(item.value)}
-                          aria-checked={isSelected}
                           className={CHECKBOX_CLASS}
                         />
-                        <span className="min-w-0 flex-1 text-sm">{item.label}</span>
+                        <span className="min-w-0 flex-1 text-sm">
+                          {item.label}
+                        </span>
                         {isSelected && (
                           <span className="shrink-0 text-xs text-primary-strong">
-                            Selectionne
+                            Sélectionné
                           </span>
                         )}
                       </label>
@@ -155,19 +143,19 @@ export default function DossierFiltres({
                   })}
                 </div>
                 <p className="mt-2 text-xs text-gray-500">
-                  Cochez un ou plusieurs statuts. Sans selection, le filtre par
-                  defaut s'applique en dehors de toute recherche.
+                  Cochez un ou plusieurs statuts. Sans sélection, le filtre par
+                  défaut s&apos;applique en dehors de toute recherche.
                 </p>
               </fieldset>
             </div>
 
             <FilterCombobox
               id="filter-region"
-              label="Region"
+              label="Région"
               value={region}
               options={territoire.regions.data}
               onChange={(value) => onZoneChange('region', value)}
-              placeholder="Toutes les regions"
+              placeholder="Toutes les régions"
               loading={territoire.regions.loading}
               error={territoire.regions.error}
             />
@@ -184,11 +172,11 @@ export default function DossierFiltres({
             />
           </div>
 
-          {(
-            territoire.regions.error ||
-            territoire.communes.error
-          ) && (
-            <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          {(territoire.regions.error || territoire.communes.error) && (
+            <p
+              role="alert"
+              className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+            >
               Impossible de charger les zones administratives.
             </p>
           )}
@@ -200,7 +188,7 @@ export default function DossierFiltres({
               disabled={!hasActiveFilters}
               className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-gray-200 px-4 text-sm font-medium text-primary-strong transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Reinitialiser les filtres
+              Réinitialiser les filtres
             </button>
           </div>
         </div>

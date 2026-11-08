@@ -170,6 +170,10 @@ function parseSearch(value) {
   return text;
 }
 
+function escapeLike(value) {
+  return value.replace(/[!%_]/g, (char) => `!${char}`);
+}
+
 function parseOptionalNumber(value, label, { min = 0 } = {}) {
   if (value === undefined || value === null || String(value).trim() === "") {
     return null;
@@ -804,11 +808,11 @@ export const getAll = async (req, res) => {
     }
 
     if (q) {
-      values.push(`%${q}%`);
+      values.push(`%${escapeLike(q)}%`);
       conditions.push(`(
-        v.numero_parcelle ILIKE $${values.length}
-        OR CAST(v.numero_vente AS text) ILIKE $${values.length}
-        OR f_unaccent(lower(vd.nom_compte)) LIKE f_unaccent(lower($${values.length}))
+        v.numero_parcelle ILIKE $${values.length} ESCAPE '!'
+        OR CAST(v.numero_vente AS text) ILIKE $${values.length} ESCAPE '!'
+        OR f_unaccent(lower(vd.nom_compte)) LIKE f_unaccent(lower($${values.length})) ESCAPE '!'
       )`);
     }
 
