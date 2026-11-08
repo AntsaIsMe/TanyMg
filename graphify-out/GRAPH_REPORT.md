@@ -1,17 +1,17 @@
 # Graph Report - tanyMG-ventes-a-confirmer  (2026-11-08)
 
 ## Corpus Check
-- 261 files · ~105,744 words
+- 261 files · ~105,774 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 8, .css 2, .example 1)
 
 ## Summary
-- 1317 nodes · 3427 edges · 67 communities (51 shown, 16 thin omitted)
+- 1317 nodes · 3428 edges · 66 communities (50 shown, 16 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 35 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7c9f57bc`
+- Built from commit: `d54e2287`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -27,7 +27,7 @@
 - ParcellePolygonMap.jsx
 - scripts
 - adminAreaResolver.js
-- DossierCountsProvider.jsx
+- venteRoutes.js
 - smoke-test.js
 - backend/scripts/seed-demo.js
 - dotenv
@@ -44,7 +44,6 @@
 - react
 - db.js
 - profileStyles.js
-- signupService.js
 - demandeDates.js
 - vente.js
 - demandeController.js
@@ -57,7 +56,7 @@
 - dependencies
 - DemandeDetails.jsx
 - transactionController.js
-- index.jsx
+- react-router-dom
 - VenteDetailPage.jsx
 - migrate-telephone.js
 - FitToParcelles.jsx
@@ -95,15 +94,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (67 total, 16 thin omitted)
+## Communities (66 total, 16 thin omitted)
 
 ### Community 0 - "venteController.js"
 Cohesion: 0.06
 Nodes (78): assignGeometre(), collectDocumentFiles(), computeAreas(), create(), DOCUMENT_FIELDS, DOCUMENT_LABELS, DOCUMENT_TYPES, enumValue() (+70 more)
 
 ### Community 1 - "ParcellesPage.jsx"
-Cohesion: 0.09
-Nodes (30): ApiError, readErrorMessage(), requestBlob(), requestPage(), listNotifications(), markNotificationRead(), appendFilters(), buildQuery() (+22 more)
+Cohesion: 0.06
+Nodes (44): ApiError, readErrorMessage(), requestBlob(), requestPage(), listNotifications(), markNotificationRead(), appendFilters(), buildQuery() (+36 more)
 
 ### Community 2 - "geocodeService.js"
 Cohesion: 0.10
@@ -122,8 +121,8 @@ Cohesion: 0.07
 Nodes (26): Cas d'erreur à connaître, curl (bash, macOS, Linux, Git Bash, WSL), Géocodage et filtres de parcelles, Pièges fréquents, TanyMG API — tester les routes en ligne de commande, Voir le code HTTP et les en-têtes, Vérification globale en une commande, Windows PowerShell (+18 more)
 
 ### Community 6 - "parcelleController.js"
-Cohesion: 0.19
-Nodes (16): create(), getAll(), getList(), getParcelleGeoJson(), parseLimit(), parsePage(), sendParcelleQueryError(), update() (+8 more)
+Cohesion: 0.17
+Nodes (18): create(), getAll(), getList(), getParcelleGeoJson(), parseLimit(), parsePage(), sendParcelleQueryError(), update() (+10 more)
 
 ### Community 7 - "backend/package.json"
 Cohesion: 0.09
@@ -141,9 +140,9 @@ Nodes (20): scripts, build:admin, dev, init-db, migrate:cin-numero, migrate:dema
 Cohesion: 0.23
 Nodes (15): ADMIN_LEVELS, AdminAreaError, CODE_COLUMN, configFor(), findByCode(), findByName(), findByNameUnaccented(), GEOM_COLUMN (+7 more)
 
-### Community 11 - "DossierCountsProvider.jsx"
-Cohesion: 0.24
-Nodes (9): listVentes(), DossierCountsContext, EMPTY_DOSSIER_COUNTS, compterActives(), DossierCountsProvider(), STATUTS_RECUS_A_TRAITER, STATUTS_VENTES_A_VALIDER, STATUTS_ACTIFS (+1 more)
+### Community 11 - "venteRoutes.js"
+Cohesion: 0.21
+Nodes (10): USE_REMOTE_STORAGE, LEVE_EXTENSIONS, MAX_VENTE_LEVE_FILE_SIZE, runVenteLeveUpload(), single, upload, router, router (+2 more)
 
 ### Community 12 - "smoke-test.js"
 Cohesion: 0.19
@@ -158,8 +157,8 @@ Cohesion: 0.10
 Nodes (24): pg@^8.23.1, backendRoot, clientConfig(), dbRoot, __dirname, main(), backendRoot, clientConfig() (+16 more)
 
 ### Community 15 - "geocodeController.js"
-Cohesion: 0.27
-Nodes (13): parseLimit(), parseQuery(), search(), sendGeocodeError(), suggestions(), toPlace(), toViewbox(), filterPointsInsideArea() (+5 more)
+Cohesion: 0.31
+Nodes (11): parseLimit(), parseQuery(), search(), sendGeocodeError(), suggestions(), toPlace(), toViewbox(), filterPointsInsideArea() (+3 more)
 
 ### Community 17 - "authController.js"
 Cohesion: 0.06
@@ -186,8 +185,8 @@ Cohesion: 0.50
 Nodes (3): Expanding the ESLint configuration, React Compiler, React + Vite
 
 ### Community 25 - "AGENTS.md"
-Cohesion: 0.18
-Nodes (9): antislop, Backend, DB, Frontend, Gotchas, graphify, Routes + controllers → nodibranch, Structure (+1 more)
+Cohesion: 0.20
+Nodes (8): antislop, Backend, DB, Frontend, Gotchas, graphify, Routes + controllers → nodibranch, Structure
 
 ### Community 26 - "init-db.js"
 Cohesion: 0.13
@@ -198,8 +197,8 @@ Cohesion: 0.13
 Nodes (19): ATTRIBUTION, BASE_URL, buildUrl(), cache, CACHE_MAX_ENTRIES, CACHE_TTL_MS, fetchJson(), inFlight (+11 more)
 
 ### Community 29 - "react"
-Cohesion: 0.15
-Nodes (25): useAuth(), refreshDossierCounts(), useDossierCounts(), AccessRestreint(), badgeClass(), DEFAULT_TABS, Footer(), Header() (+17 more)
+Cohesion: 0.16
+Nodes (21): useAuth(), DossierCountsContext, EMPTY_DOSSIER_COUNTS, refreshDossierCounts(), useDossierCounts(), compterActives(), DossierCountsProvider(), STATUTS_RECUS_A_TRAITER (+13 more)
 
 ### Community 40 - "db.js"
 Cohesion: 0.12
@@ -209,29 +208,25 @@ Nodes (3): pool, ALLOWED_ORDER_COLUMNS, ALLOWED_ORDER_COLUMNS
 Cohesion: 0.13
 Nodes (34): getCinBlob(), getCompteById(), getMe(), listPendingComptes(), login(), setCompteVerifie(), updateAdresse(), updateTelephone() (+26 more)
 
-### Community 42 - "signupService.js"
-Cohesion: 0.12
-Nodes (29): register(), registerAdmin(), validateAdminInvite(), AuthLayout(), RoleChoice(), HEADINGS, SignupForm(), INITIAL_VALUES (+21 more)
-
 ### Community 43 - "demandeDates.js"
 Cohesion: 0.15
 Nodes (28): createDemande(), DisponibilitePicker(), entryIntervals(), entryLineCount(), hasOverlap(), MODES, readEntryDraft(), ReserverModal() (+20 more)
 
 ### Community 44 - "vente.js"
-Cohesion: 0.08
-Nodes (36): buildPath(), getCommunes(), getFokontany(), getRegions(), FileField(), FormField(), INPUT_BASE, inputBorderClass() (+28 more)
+Cohesion: 0.06
+Nodes (55): register(), registerAdmin(), validateAdminInvite(), AuthLayout(), FileField(), FormField(), INPUT_BASE, inputBorderClass() (+47 more)
 
 ### Community 45 - "demandeController.js"
 Cohesion: 0.07
 Nodes (81): annuler(), assertActive(), assertParticipant(), choisir(), confirmerVente(), contreProposition(), create(), DemandeHttpError (+73 more)
 
 ### Community 46 - "requestData"
-Cohesion: 0.26
+Cohesion: 0.27
 Nodes (15): requestData(), annulerDemande(), choisirCreneau(), confirmerVente(), contreProposer(), getDemande(), planifierDemande(), refuserDemande() (+7 more)
 
 ### Community 47 - "compteUpload.js"
-Cohesion: 0.20
-Nodes (11): ALLOWED_EXTENSIONS, ALLOWED_MIME_TYPES, CIN_FIELDS, fields, MAX_CIN_FILE_SIZE, runCompteUpload(), upload, router (+3 more)
+Cohesion: 0.22
+Nodes (9): multer@^1.4.5-lts.1, ALLOWED_EXTENSIONS, ALLOWED_MIME_TYPES, CIN_FIELDS, fields, MAX_CIN_FILE_SIZE, runCompteUpload(), upload (+1 more)
 
 ### Community 48 - "fournirController.js"
 Cohesion: 0.25
@@ -242,28 +237,28 @@ Cohesion: 0.17
 Nodes (9): compte, environnement, fournir, geocodeError, geocodePlace, geocodeSuggestion, geometry, parcelle (+1 more)
 
 ### Community 50 - "territoireController.js"
-Cohesion: 0.52
-Nodes (6): firstString(), getCommunes(), getFokontany(), getRegions(), sendAreas(), listAdminAreas()
+Cohesion: 0.36
+Nodes (7): firstString(), getCommunes(), getFokontany(), getRegions(), sendAreas(), router, listAdminAreas()
 
 ### Community 51 - "express"
-Cohesion: 0.12
-Nodes (11): requireRole(), router, router, router, router, router, router, router (+3 more)
+Cohesion: 0.13
+Nodes (11): requireAuth(), requireRole(), router, router, router, router, router, router (+3 more)
 
 ### Community 52 - "dependencies"
 Cohesion: 0.25
 Nodes (8): dependencies, lucide-react@^1.65.0, react@^19.3.1, react-dom@^19.3.1, react-router-dom@^7.18.5, tailwindcss@^4.3.3, react-dom, tailwindcss
 
 ### Community 54 - "DemandeDetails.jsx"
-Cohesion: 0.27
-Nodes (13): buildQuery(), listDemandes(), CreneauItem(), DemandeDetails(), RDV_STATUTS, StatutDemandeBadge(), DossierFiltres(), DemandesAdminPanel() (+5 more)
+Cohesion: 0.21
+Nodes (16): buildQuery(), listDemandes(), listVentes(), CreneauItem(), DemandeDetails(), RDV_STATUTS, StatutDemandeBadge(), DossierFiltres() (+8 more)
 
 ### Community 55 - "transactionController.js"
 Cohesion: 0.70
 Nodes (4): getAll(), getOne(), parseId(), sendTransactionError()
 
-### Community 60 - "index.jsx"
-Cohesion: 0.33
-Nodes (4): VenteDemandesPage(), AdminDemandesPage(), DemandesRecuesPage(), MesDemandesPage()
+### Community 60 - "react-router-dom"
+Cohesion: 0.17
+Nodes (14): AccessRestreint(), VenteDemandesPage(), AdminDemandesPage(), DemandesRecuesPage(), MesDemandesPage(), DossierPage(), DEFAULT_TAB, DossiersPage() (+6 more)
 
 ### Community 61 - "VenteDetailPage.jsx"
 Cohesion: 0.07
@@ -282,8 +277,8 @@ Cohesion: 0.29
 Nodes (6): @tailwindcss/vite@^4.3.3, vite@^8.3.5, @vitejs/plugin-react@^6.1.2, @tailwindcss/vite, vite, @vitejs/plugin-react
 
 ### Community 66 - "venteUpload.js"
-Cohesion: 0.13
-Nodes (16): multer@^1.4.5-lts.1, USE_REMOTE_STORAGE, LEVE_EXTENSIONS, MAX_VENTE_LEVE_FILE_SIZE, runVenteLeveUpload(), single, upload, DOCUMENT_EXTENSIONS (+8 more)
+Cohesion: 0.25
+Nodes (8): DOCUMENT_EXTENSIONS, DOCUMENT_FIELDS, fields, MAX_VENTE_FILE_SIZE, runVenteUpload(), storage, TERRAIN_EXTENSIONS, upload
 
 ### Community 67 - "seed-imertsiatosika.js"
 Cohesion: 0.31
@@ -298,8 +293,8 @@ Cohesion: 0.40
 Nodes (5): scripts, build, dev, lint, preview
 
 ### Community 70 - "ParcellesPage.jsx"
-Cohesion: 0.06
-Nodes (53): getStatuts(), Empty(), ParcelleDetailView(), Row(), STATUTS_JURIDIQUES, addDetail(), BASE_STYLE, createPopupContent() (+45 more)
+Cohesion: 0.07
+Nodes (49): buildPath(), getCommunes(), getFokontany(), getRegions(), Empty(), ParcelleDetailView(), Row(), STATUTS_JURIDIQUES (+41 more)
 
 ## Knowledge Gaps
 - **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
@@ -308,15 +303,15 @@ Nodes (53): getStatuts(), Empty(), ParcelleDetailView(), Row(), STATUTS_JURIDIQU
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `3. SearchBox Integration` connect `geocodeService.js` to `geocodeController.js`?**
-  _High betweenness centrality (0.467) - this node is a cross-community bridge._
+  _High betweenness centrality (0.489) - this node is a cross-community bridge._
 - **Should `venteController.js` be split into smaller, more focused modules?**
   _Cohesion score 0.060191518467852256 - nodes in this community are weakly interconnected._
-- **Why does `suggestions()` connect `geocodeController.js` to `geocodeService.js`?**
-  _High betweenness centrality (0.465) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `FitToParcelles.jsx`, `ParcellesPage.jsx`, `geocodeService.js`, `frontend/package.json`, `OSMMap.jsx`, `ParcellesPage.jsx`, `ParcellePolygonMap.jsx`, `profileStyles.js`, `demandeDates.js`, `vente.js`, `requestData`, `dependencies`, `DemandeDetails.jsx`, `VenteDetailPage.jsx`?**
+  _High betweenness centrality (0.486) - this node is a cross-community bridge._
 - **Should `ParcellesPage.jsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.08970099667774087 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `FitToParcelles.jsx`, `ParcellesPage.jsx`, `geocodeService.js`, `frontend/package.json`, `OSMMap.jsx`, `ParcellesPage.jsx`, `ParcellePolygonMap.jsx`, `profileStyles.js`, `signupService.js`, `demandeDates.js`, `vente.js`, `DossierCountsProvider.jsx`, `requestData`, `dependencies`, `DemandeDetails.jsx`, `VenteDetailPage.jsx`?**
-  _High betweenness centrality (0.463) - this node is a cross-community bridge._
+  _Cohesion score 0.06201923076923077 - nodes in this community are weakly interconnected._
+- **Why does `suggestions()` connect `geocodeController.js` to `geocodeService.js`?**
+  _High betweenness centrality (0.486) - this node is a cross-community bridge._
 - **Should `geocodeService.js` be split into smaller, more focused modules?**
   _Cohesion score 0.10084033613445378 - nodes in this community are weakly interconnected._
 - **Should `frontend/package.json` be split into smaller, more focused modules?**
