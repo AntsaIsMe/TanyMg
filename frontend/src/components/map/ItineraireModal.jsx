@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Compass, AlertTriangle, MapPin } from 'lucide-react';
 import { useItineraire } from '../../hooks/useItineraire';
 import { useUserLocation } from '../../hooks/useUserLocation';
@@ -58,15 +59,19 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
     start(from, mode);
   }, [from, mode, start, parcelle?.numero_parcelle]);
 
+  // Destination : centre exact renvoyé par le serveur, sinon centre estimé
+  // depuis la géométrie (utile depuis /carte avant le calcul).
+  const destination = data?.destination ?? parcelle?.centre ?? null;
+
   // Lien Google Maps dérivé du départ et de la destination.
   const googleUrl = useMemo(() => {
-    if (!from || !parcelle?.centre) return null;
+    if (!from || !destination) return null;
     return googleMapsUrl({
       from,
-      to: [parcelle.centre.lat, parcelle.centre.lon],
+      to: [destination.lat, destination.lon],
       mode,
     });
-  }, [from, mode, parcelle]);
+  }, [from, destination, mode]);
 
   // À l'ouverture : gestion du focus et demande de géolocalisation.
   useEffect(() => {
@@ -153,9 +158,9 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[1200] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) close();
       }}
@@ -360,6 +365,7 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

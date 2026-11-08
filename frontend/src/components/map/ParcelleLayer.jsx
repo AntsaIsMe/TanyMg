@@ -34,7 +34,30 @@ const addDetail = (list, label, value) => {
   list.append(term, description);
 };
 
-const createPopupContent = (feature) => {
+const applyPopupButtonStyle = (element, primary) => {
+  element.className = `parcelle-popup__btn${primary ? '' : ' parcelle-popup__btn--secondary'}`;
+  element.style.display = 'block';
+  element.style.width = '100%';
+  element.style.marginTop = '8px';
+  element.style.textAlign = 'center';
+  element.style.padding = '6px 12px';
+  element.style.borderRadius = '4px';
+  element.style.textDecoration = 'none';
+  element.style.fontSize = '0.85rem';
+  element.style.fontWeight = '500';
+  element.style.fontFamily = 'inherit';
+  element.style.cursor = 'pointer';
+  if (primary) {
+    element.style.backgroundColor = '#179D75';
+    element.style.color = 'white';
+  } else {
+    element.style.backgroundColor = 'white';
+    element.style.color = '#0f6b4f';
+    element.style.border = '1px solid #0f6b4f';
+  }
+};
+
+const createPopupContent = (feature, onItineraire) => {
   const { properties } = feature;
   const container = document.createElement('div');
   container.className = 'parcelle-popup';
@@ -64,25 +87,9 @@ const createPopupContent = (feature) => {
 
   const createLink = (href, label, primary) => {
     const link = document.createElement('a');
-    link.className = `parcelle-popup__btn${primary ? '' : ' parcelle-popup__btn--secondary'}`;
-    link.textContent = label;
     link.href = href;
-    link.style.display = 'block';
-    link.style.marginTop = '8px';
-    link.style.textAlign = 'center';
-    link.style.padding = '6px 12px';
-    link.style.borderRadius = '4px';
-    link.style.textDecoration = 'none';
-    link.style.fontSize = '0.85rem';
-    link.style.fontWeight = '500';
-    if (primary) {
-      link.style.backgroundColor = '#179D75';
-      link.style.color = 'white';
-    } else {
-      link.style.backgroundColor = 'white';
-      link.style.color = '#0f6b4f';
-      link.style.border = '1px solid #0f6b4f';
-    }
+    link.textContent = label;
+    applyPopupButtonStyle(link, primary);
     return link;
   };
 
@@ -91,13 +98,30 @@ const createPopupContent = (feature) => {
     'Voir détails',
     true
   );
-  const itineraireBtn = createLink(
-    `/parcelle/${properties.numero_parcelle}?itineraire=1`,
-    'Itinéraire',
-    false
-  );
 
-  container.append(statut, details, btn, itineraireBtn);
+  container.append(statut, details, btn);
+
+  if (onItineraire) {
+    // Sur la carte (/carte), l'itinéraire s'ouvre directement dans la page.
+    const itineraireBtn = document.createElement('button');
+    itineraireBtn.type = 'button';
+    itineraireBtn.textContent = 'Itinéraire';
+    applyPopupButtonStyle(itineraireBtn, false);
+    itineraireBtn.addEventListener('click', (event) => {
+      event.preventDefault();
+      onItineraire(feature);
+    });
+    container.appendChild(itineraireBtn);
+  } else {
+    container.appendChild(
+      createLink(
+        `/parcelle/${properties.numero_parcelle}?itineraire=1`,
+        'Itinéraire',
+        false
+      )
+    );
+  }
+
   return container;
 };
 
@@ -108,7 +132,7 @@ const createPopupContent = (feature) => {
  * La parcelle sélectionnée par la recherche garde un contour accentué et son
  * popup s'ouvre sans déplacer la carte.
  */
-const ParcelleLayer = ({ featureCollection, selectedCode }) => {
+const ParcelleLayer = ({ featureCollection, selectedCode, onItineraire }) => {
   const geoJsonRef = useRef(null);
   const selectedRef = useRef(selectedCode);
 
@@ -141,7 +165,7 @@ const ParcelleLayer = ({ featureCollection, selectedCode }) => {
   }, [selectedCode, featureCollection]);
 
   const onEachFeature = (feature, layer) => {
-    layer.bindPopup(createPopupContent(feature), {
+    layer.bindPopup(createPopupContent(feature, onItineraire), {
       className: 'parcelle-popup-wrapper',
       maxWidth: 260,
       autoPan: false,
