@@ -232,9 +232,21 @@
  *               message: parcelle fetched successfully
  *               data:
  *                 numero_parcelle: PARC-TEST-001
- *                 superficie_calculee_parcelle: 1500.42
  *                 code_statut: disponible
  *                 numero_compte: 1
+ *                 identification:
+ *                   region: Analamanga
+ *                   commune: Antananarivo Renivohitra
+ *                   fokontany: Ivandry
+ *                   lieu_dit: Ambohijatovo
+ *                 mainData:
+ *                   surface: 1500.42
+ *                   surfaceDeclaree: 1500
+ *                   price: 250000000
+ *                 legalStatus:
+ *                   type: titre
+ *                   statutFoncier: titre_immacule
+ *                   duplicataTitre: false
  *       '404':
  *         description: Aucune parcelle avec ce numéro.
  *         content:
