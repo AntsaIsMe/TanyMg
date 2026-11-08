@@ -10,7 +10,7 @@ export default function StepIdentite({ values, errors, setValue }) {
         name="cin"
         label="N° CIN"
         required
-        hint="12 chiffres, sans espace"
+        hint={values.cin ? `${values.cin.length} chiffres sur 12` : '12 chiffres, sans espace'}
         error={errors.cin}
         value={values.cin}
         onChange={(e) => setValue('cin', e.target.value.replace(/\D/g, '').slice(0, 12))}

@@ -68,7 +68,7 @@ export default function AdminRegisterPage() {
   };
 
   return (
-    <AuthLayout asideTitle="Tany MG">
+    <AuthLayout>
       {status === 'checking' && (
         <>
           <h1 className="text-3xl font-semibold text-primary-strong lg:text-4xl">

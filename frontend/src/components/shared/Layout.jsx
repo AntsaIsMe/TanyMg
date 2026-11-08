@@ -1,6 +1,7 @@
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
+import AppBackground from './AppBackground';
 import { useAuth } from '../../auth/authContext';
 import DossierCountsProvider from '../dossiers/DossierCountsProvider';
 
@@ -18,6 +19,7 @@ export default function Layout() {
   return (
     <DossierCountsProvider>
       <div className="flex h-dvh flex-col relative">
+        <AppBackground />
         <Header />
         <main className="min-h-0 flex-1 overflow-y-auto relative">
           <Outlet />

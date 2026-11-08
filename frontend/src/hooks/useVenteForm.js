@@ -7,6 +7,8 @@ export function useVenteForm(stepCount) {
   const [values, setValues] = useState(INITIAL_VALUES);
   const [errors, setErrors] = useState({});
   const [step, setStep] = useState(0);
+  // Sens de la navigation, pour que la transition d'étape aille dans le bon sens.
+  const [direction, setDirection] = useState('forward');
   const [status, setStatus] = useState('idle'); // idle | loading | success | error
   const [submitError, setSubmitError] = useState('');
 
@@ -38,10 +40,12 @@ export function useVenteForm(stepCount) {
   };
 
   const next = () => {
+    setDirection('forward');
     if (validateStep()) setStep((s) => Math.min(s + 1, stepCount - 1));
   };
 
   const prev = () => {
+    setDirection('back');
     setErrors({});
     setStep((s) => Math.max(s - 1, 0));
   };
@@ -63,6 +67,7 @@ export function useVenteForm(stepCount) {
     values,
     errors,
     step,
+    direction,
     status,
     submitError,
     setValue,
