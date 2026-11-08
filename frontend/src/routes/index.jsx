@@ -15,6 +15,7 @@ import DemandesRecuesPage from '../pages/demandes/DemandesRecuesPage';
 import DemandeDetailPage from '../pages/demandes/DemandeDetailPage';
 import AdminDemandesPage from '../pages/demandes/AdminDemandesPage';
 import VenteDemandesPage from '../pages/admin/VenteDemandesPage';
+import VenteDetailPage from '../pages/vente/VenteDetailPage';
 
 export const router = createBrowserRouter([
   {
@@ -35,6 +36,7 @@ export const router = createBrowserRouter([
       { path: '/demandes/:id', element: <DemandeDetailPage />},
       { path: '/admin/demandes', element: <AdminDemandesPage />},
       { path: '/admin/dossiers', element: <VenteDemandesPage />},
+      { path: '/vente/:id', element: <VenteDetailPage />},
       { path: '/admin/approbations/:id', element: <AdminCompteReviewPage />},
       { path: '/comptes/:id', element: <AdminCompteReviewPage />},
       { path: '/profil/:id', element: <AdminCompteReviewPage />},

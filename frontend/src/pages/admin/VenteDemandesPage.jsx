@@ -76,13 +76,13 @@ export default function VenteDemandesPage() {
     setAssigningVenteId(numeroVente);
     setAssignError('');
     try {
-      await assignVenteGeometre(numeroVente, selectedGeometre || undefined);
+      const detail = await assignVenteGeometre(numeroVente, selectedGeometre || undefined);
       setAssigningVenteId(null);
       setSelectedGeometre('');
       setVentes((current) =>
         current.map((vente) =>
           vente.numero_vente === numeroVente
-            ? { ...vente, statut: { code: 'geometre_assigne', libelle: 'Géomètre assigné', couleur: '#2563eb' } }
+            ? { ...detail }
             : vente
         )
       );
@@ -191,7 +191,7 @@ export default function VenteDemandesPage() {
                   >
                     Voir le dossier
                   </Link>
-                  {STATUTS_AFFECTABLE.has(vente.statut.code) && (
+                  {!vente.geometre && STATUTS_AFFECTABLE.has(vente.statut.code) && (
                     <div className="relative inline-block">
                       <button
                         type="button"
