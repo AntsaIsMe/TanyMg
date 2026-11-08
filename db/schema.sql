@@ -12,6 +12,7 @@ DROP TABLE IF EXISTS disponibilite CASCADE;
 DROP TABLE IF EXISTS demande CASCADE;
 DROP TABLE IF EXISTS statut_demande CASCADE;
 DROP TABLE IF EXISTS document_vente CASCADE;
+DROP TABLE IF EXISTS vente_historique CASCADE;
 DROP TABLE IF EXISTS vente CASCADE;
 DROP TABLE IF EXISTS fournir CASCADE;
 DROP TABLE IF EXISTS environnement CASCADE;
@@ -187,9 +188,8 @@ CREATE TABLE statut_vente (
 
 INSERT INTO statut_vente (code_statut_vente, libelle_statut_vente, couleur_statut_vente) VALUES
     ('en_attente',        'En attente',        '#b45309'),
-    ('en_examen',         'En examen',         '#0891b2'),
-    ('geometre_assigne',  'Geometre assigne',  '#2563eb'),
-    ('geometre_soumis',   'Geometre soumis',   '#7c3aed'),
+    ('geometre_affecte',  'Geometre affecte',  '#2563eb'),
+    ('leve_recu',         'Leve recu',         '#7c3aed'),
     ('approuvee',         'Approuvee',         '#2e9e5b'),
     ('refusee',           'Refusee',           '#c0392b'),
     ('terminee',          'Terminee',          '#4b5363'),
@@ -242,6 +242,23 @@ CREATE INDEX idx_vente_region ON vente (code_region);
 CREATE INDEX idx_vente_commune ON vente (code_commune);
 CREATE INDEX idx_vente_fokontany ON vente (code_fokontany);
 CREATE INDEX idx_vente_geometre ON vente (numero_geometre);
+
+-- Journal des transitions du dossier : qui a fait quoi, quand et pourquoi.
+-- Les codes de statut sont conserves en texte pour garder la trace meme si un
+-- statut est retire de `statut_vente`.
+CREATE TABLE vente_historique (
+    numero_historique     BIGSERIAL PRIMARY KEY,
+    numero_vente          INTEGER NOT NULL REFERENCES vente(numero_vente) ON DELETE CASCADE,
+    numero_compte         UUID REFERENCES compte(numero_compte) ON DELETE SET NULL,
+    action_historique     VARCHAR(40) NOT NULL,
+    ancien_statut         VARCHAR(20),
+    nouveau_statut        VARCHAR(20),
+    motif_historique      TEXT,
+    created_at_historique TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_vente_historique_vente
+    ON vente_historique (numero_vente, created_at_historique);
 
 -- Une parcelle peut avoir plusieurs ventes dans son historique, mais une
 -- seule vente active a la fois. Une vente conclue libere la parcelle.

@@ -10,9 +10,8 @@ CREATE TABLE IF NOT EXISTS statut_vente (
 
 INSERT INTO statut_vente (code_statut_vente, libelle_statut_vente, couleur_statut_vente) VALUES
     ('en_attente',        'En attente',        '#b45309'),
-    ('en_examen',         'En examen',         '#0891b2'),
-    ('geometre_assigne',  'Geometre assigne',  '#2563eb'),
-    ('geometre_soumis',   'Geometre soumis',   '#7c3aed'),
+    ('geometre_affecte',  'Geometre affecte',  '#2563eb'),
+    ('leve_recu',         'Leve recu',         '#7c3aed'),
     ('approuvee',         'Approuvee',         '#2e9e5b'),
     ('refusee',           'Refusee',           '#c0392b'),
     ('terminee',          'Terminee',          '#4b5363'),
@@ -113,9 +112,40 @@ CREATE INDEX IF NOT EXISTS idx_vente_commune ON vente (code_commune);
 CREATE INDEX IF NOT EXISTS idx_vente_fokontany ON vente (code_fokontany);
 CREATE INDEX IF NOT EXISTS idx_vente_geometre ON vente (numero_geometre);
 
+-- Remappage des anciens codes vers le workflow actuel. Les codes cibles sont
+-- inseres plus haut, donc la mise a jour passe meme si les anciens existent
+-- encore. Les anciens statuts sont ensuite retires.
+UPDATE vente
+   SET code_statut_vente = 'geometre_affecte',
+       updated_at_vente = now()
+ WHERE code_statut_vente IN ('en_examen', 'geometre_assigne');
+
+UPDATE vente
+   SET code_statut_vente = 'leve_recu',
+       updated_at_vente = now()
+ WHERE code_statut_vente = 'geometre_soumis';
+
+DELETE FROM statut_vente
+ WHERE code_statut_vente IN ('en_examen', 'geometre_assigne', 'geometre_soumis');
+
 CREATE UNIQUE INDEX IF NOT EXISTS vente_numero_parcelle_active_unique
     ON vente (numero_parcelle)
     WHERE code_statut_vente <> 'conclue';
+
+-- Journal des transitions du dossier : qui a fait quoi, quand et pourquoi.
+CREATE TABLE IF NOT EXISTS vente_historique (
+    numero_historique     BIGSERIAL PRIMARY KEY,
+    numero_vente          INTEGER NOT NULL REFERENCES vente(numero_vente) ON DELETE CASCADE,
+    numero_compte         UUID REFERENCES compte(numero_compte) ON DELETE SET NULL,
+    action_historique     VARCHAR(40) NOT NULL,
+    ancien_statut         VARCHAR(20),
+    nouveau_statut        VARCHAR(20),
+    motif_historique      TEXT,
+    created_at_historique TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_vente_historique_vente
+    ON vente_historique (numero_vente, created_at_historique);
 
 -- Les frontieres administratives viennent de db/admin_schema.sql, applique
 -- apres db/schema.sql. Les FK ne sont creees que si ces tables existent.
