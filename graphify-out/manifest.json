@@ -1278,9 +1278,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/vente/VenteDetailPage.jsx": {
-    "mtime": 1794119608.7034254,
-    "seen": 1794119657.7967193,
-    "ast_hash": "07f4abce12de747bca07ea41e327c7ac",
+    "mtime": 1794119823.7287438,
+    "seen": 1794119856.907019,
+    "ast_hash": "2015f87925158327d33f74bd8895089d",
     "semantic_hash": ""
   },
   "frontend/src/components/vente/CinViewerModal.jsx": {

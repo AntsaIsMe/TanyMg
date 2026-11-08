@@ -1,17 +1,17 @@
 # Graph Report - tanyMG  (2026-11-08)
 
 ## Corpus Check
-- 227 files · ~104,242 words
+- 227 files · ~104,232 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: (none) 8, .rar 2, .css 2)
 
 ## Summary
-- 1212 nodes · 2961 edges · 64 communities (47 shown, 17 thin omitted)
+- 1212 nodes · 2958 edges · 64 communities (47 shown, 17 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 28 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7d7c5f80`
+- Built from commit: `1ba476f2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -82,11 +82,11 @@
   README.md → backend/src/middlewares/authMiddleware.js
 - `Backend` --references--> `seedDemo()`  [INFERRED]
   AGENTS.md → backend/scripts/seed-demo.js
+- `3. SearchBox Integration` --references--> `suggestions()`  [INFERRED]
+  frontend/src/plans/search-suggestions.md → backend/src/controllers/geocodeController.js
 - `Atomic commits` --references--> `build()`  [INFERRED]
   .opencode/skills/git-commit/SKILL.md → backend/scripts/build-admin-dataset.js
 - `Message format` --references--> `build()`  [INFERRED]
-  .opencode/skills/git-commit/SKILL.md → backend/scripts/build-admin-dataset.js
-- `Type chooser` --references--> `build()`  [INFERRED]
   .opencode/skills/git-commit/SKILL.md → backend/scripts/build-admin-dataset.js
 
 ## Import Cycles
@@ -159,8 +159,8 @@ Cohesion: 0.27
 Nodes (13): parseLimit(), parseQuery(), search(), sendGeocodeError(), suggestions(), toPlace(), toViewbox(), filterPointsInsideArea() (+5 more)
 
 ### Community 16 - "SellPage.jsx"
-Cohesion: 0.08
-Nodes (35): FormField(), INPUT_BASE, inputBorderClass(), PasswordField(), Alert(), TONES, Button(), VARIANTS (+27 more)
+Cohesion: 0.07
+Nodes (41): FormField(), Alert(), TONES, Button(), VARIANTS, CheckboxField(), RiverainsList(), Select() (+33 more)
 
 ### Community 17 - "authController.js"
 Cohesion: 0.06
@@ -223,8 +223,8 @@ Cohesion: 0.25
 Nodes (8): DOCUMENT_EXTENSIONS, DOCUMENT_FIELDS, fields, MAX_VENTE_FILE_SIZE, runVenteUpload(), storage, TERRAIN_EXTENSIONS, upload
 
 ### Community 42 - "signupService.js"
-Cohesion: 0.05
-Nodes (104): getCinBlob(), getCompteById(), getMe(), listPendingComptes(), login(), register(), registerAdmin(), setCompteVerifie() (+96 more)
+Cohesion: 0.06
+Nodes (98): getCinBlob(), getCompteById(), getMe(), listPendingComptes(), login(), register(), registerAdmin(), setCompteVerifie() (+90 more)
 
 ### Community 43 - "demandeDates.js"
 Cohesion: 0.19
@@ -289,11 +289,11 @@ Nodes (5): scripts, build, dev, lint, preview
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `3. SearchBox Integration` connect `geocodeService.js` to `geocodeController.js`?**
-  _High betweenness centrality (0.478) - this node is a cross-community bridge._
+  _High betweenness centrality (0.471) - this node is a cross-community bridge._
 - **Should `venteController.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06200411401704378 - nodes in this community are weakly interconnected._
 - **Why does `suggestions()` connect `geocodeController.js` to `geocodeService.js`?**
-  _High betweenness centrality (0.467) - this node is a cross-community bridge._
+  _High betweenness centrality (0.460) - this node is a cross-community bridge._
 - **Should `ParcellesPage.jsx` be split into smaller, more focused modules?**
   _Cohesion score 0.0684811237928007 - nodes in this community are weakly interconnected._
 - **Should `geocodeService.js` be split into smaller, more focused modules?**
