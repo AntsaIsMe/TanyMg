@@ -4,6 +4,7 @@ import { choisirCreneau } from '../../api/demandeApi';
 import { CARD } from '../../pages/profile/profileStyles';
 import DemandeDetails from './DemandeDetails';
 import DemandeActions from './DemandeActions';
+import DemandeAdminActions from './DemandeAdminActions';
 
 export default function DemandePanel({ demande, onUpdated }) {
   const { compte } = useAuth();
@@ -17,6 +18,11 @@ export default function DemandePanel({ demande, onUpdated }) {
       : demande.acheteur.numero_compte === compte?.numero_compte
         ? 'acheteur'
         : 'vendeur';
+
+  const isVenteAConfirmer =
+    viewerRole === 'admin' &&
+    demande.type_demande === 'achat' &&
+    demande.statut?.code === 'creneau_confirme';
 
   const handleChoose = async (creneau) => {
     setChoosingId(creneau.numero_disponibilite);
@@ -52,6 +58,9 @@ export default function DemandePanel({ demande, onUpdated }) {
         viewerRole={viewerRole}
         onUpdated={onUpdated}
       />
+      {isVenteAConfirmer && (
+        <DemandeAdminActions demande={demande} onDone={onUpdated} />
+      )}
     </article>
   );
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { listDemandes } from '../../api/demandeApi';
 import { listVentes } from '../../api/venteApi';
 import { useAuth } from '../../auth/authContext';
+import { isToday } from '../../utils/demandeDates';
 import { STATUTS_ACTIFS } from '../../utils/demandeStatut';
 import {
   DossierCountsContext,
@@ -58,6 +59,12 @@ export default function DossierCountsProvider({ children }) {
           listDemandes({ signal }),
         ]);
 
+        const ventesAConfirmer = demandes.filter(
+          (demande) =>
+            demande?.type_demande === 'achat' &&
+            demande?.statut?.code === 'creneau_confirme'
+        );
+
         const next = {
           ...EMPTY_DOSSIER_COUNTS,
           ventes: ventes.filter((vente) =>
@@ -66,8 +73,12 @@ export default function DossierCountsProvider({ children }) {
           demandes: demandes.filter(
             (demande) => demande?.statut?.code === 'a_planifier_admin'
           ).length,
+          ventesAConfirmer: ventesAConfirmer.length,
+          ventesAConfirmerAujourdhui: ventesAConfirmer.filter((demande) =>
+            isToday(demande?.rendez_vous?.debut_rdv)
+          ).length,
         };
-        next.total = next.ventes + next.demandes;
+        next.total = next.ventes + next.demandes + next.ventesAConfirmer;
 
         setCounts(next);
         return next;

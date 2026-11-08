@@ -632,8 +632,12 @@ export const annuler = async (req, res) => {
     await client.query("BEGIN");
     const row = await getDemandeRow(client, numeroDemande, { forUpdate: true });
     if (!row) throw new DemandeHttpError("Demande introuvable.", 404);
-    if (row.numero_acheteur !== req.auth.numero_compte) {
-      throw new DemandeHttpError("Seul l'acheteur peut annuler cette demande.", 403);
+    const isAdmin = req.auth.role_compte === "ADMIN";
+    if (!isAdmin && row.numero_acheteur !== req.auth.numero_compte) {
+      throw new DemandeHttpError(
+        "Seul l'acheteur ou un administrateur peut annuler cette demande.",
+        403
+      );
     }
     assertActive(row);
 

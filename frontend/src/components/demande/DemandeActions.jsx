@@ -150,7 +150,10 @@ export default function DemandeActions({ demande, viewerRole, onUpdated }) {
   const handleVente = async () => {
     const updated = await runAction(
       'vente',
-      () => confirmerVente(demande.numero_demande, prixConvenu),
+      () =>
+        confirmerVente(demande.numero_demande, prixConvenu).then(
+          (result) => result?.demande ?? result
+        ),
       'Vente confirmée.'
     );
     if (updated) setConfirmSale(false);
@@ -353,7 +356,8 @@ export default function DemandeActions({ demande, viewerRole, onUpdated }) {
             </button>
           </form>
 
-          {demande.type_demande === 'achat' && (
+          {demande.type_demande === 'achat' &&
+            demande.statut?.code !== 'creneau_confirme' && (
             <div className="rounded-xl border border-primary/15 p-4">
               <h3 className="text-sm font-semibold text-gray-900">Confirmer la vente</h3>
               <p className="mt-1 text-sm text-gray-600">

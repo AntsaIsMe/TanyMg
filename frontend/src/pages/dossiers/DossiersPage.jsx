@@ -8,6 +8,7 @@ import MesDemandesPanel from './MesDemandesPanel';
 import DemandesRecuesPanel from './DemandesRecuesPanel';
 import VentesAdminPanel from './VentesAdminPanel';
 import DemandesAdminPanel from './DemandesAdminPanel';
+import VentesAConfirmerPanel from './VentesAConfirmerPanel';
 
 const TABS = {
   USER: [
@@ -17,6 +18,12 @@ const TABS = {
   ADMIN: [
     { key: 'ventes', label: 'Dossiers de vente', countKey: 'ventes' },
     { key: 'demandes', label: 'Demandes', countKey: 'demandes' },
+    {
+      key: 'a-confirmer',
+      label: 'Ventes à confirmer',
+      countKey: 'ventesAConfirmerAujourdhui',
+      hideZeroCount: true,
+    },
   ],
 };
 
@@ -39,6 +46,7 @@ const PANELS = {
   ADMIN: {
     ventes: VentesAdminPanel,
     demandes: DemandesAdminPanel,
+    'a-confirmer': VentesAConfirmerPanel,
   },
 };
 

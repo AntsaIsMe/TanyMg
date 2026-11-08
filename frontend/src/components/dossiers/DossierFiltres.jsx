@@ -30,6 +30,7 @@ export default function DossierFiltres({
   hasActiveFilters,
   filtersOpen,
   onToggleFilters,
+  hint = 'Sans recherche, seuls les dossiers qui attendent votre action sont affichés. Une recherche affiche tous les résultats, tous statuts confondus.',
 }) {
   const searchRef = useRef(null);
 
@@ -100,11 +101,7 @@ export default function DossierFiltres({
             )}
           </button>
         </div>
-        <p className="mt-2 text-xs text-gray-500">
-          Sans recherche, seuls les dossiers qui attendent votre action sont
-          affichés. Une recherche affiche tous les résultats, tous statuts
-          confondus.
-        </p>
+        <p className="mt-2 text-xs text-gray-500">{hint}</p>
       </div>
 
       {filtersOpen && (
@@ -113,41 +110,43 @@ export default function DossierFiltres({
           className="mb-5 rounded-xl border border-gray-200 bg-white p-4"
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="col-span-full">
-              <fieldset className="border-b border-gray-100 pb-4">
-                <legend className="flex items-center gap-2 font-medium text-gray-700">
-                  Statuts
-                </legend>
-                <div className="mt-3 space-y-2">
-                  {statuts.map((item) => {
-                    const isSelected = selectedStatuts.includes(item.value);
-                    return (
-                      <label key={item.value} className={ROW_CLASS}>
-                        <input
-                          type="checkbox"
-                          value={item.value}
-                          checked={isSelected}
-                          onChange={() => onStatutToggle(item.value)}
-                          className={CHECKBOX_CLASS}
-                        />
-                        <span className="min-w-0 flex-1 text-sm">
-                          {item.label}
-                        </span>
-                        {isSelected && (
-                          <span className="shrink-0 text-xs text-primary-strong">
-                            Sélectionné
+            {statuts.length > 0 && (
+              <div className="col-span-full">
+                <fieldset className="border-b border-gray-100 pb-4">
+                  <legend className="flex items-center gap-2 font-medium text-gray-700">
+                    Statuts
+                  </legend>
+                  <div className="mt-3 space-y-2">
+                    {statuts.map((item) => {
+                      const isSelected = selectedStatuts.includes(item.value);
+                      return (
+                        <label key={item.value} className={ROW_CLASS}>
+                          <input
+                            type="checkbox"
+                            value={item.value}
+                            checked={isSelected}
+                            onChange={() => onStatutToggle(item.value)}
+                            className={CHECKBOX_CLASS}
+                          />
+                          <span className="min-w-0 flex-1 text-sm">
+                            {item.label}
                           </span>
-                        )}
-                      </label>
-                    );
-                  })}
-                </div>
-                <p className="mt-2 text-xs text-gray-500">
-                  Cochez un ou plusieurs statuts. Sans sélection, le filtre par
-                  défaut s&apos;applique en dehors de toute recherche.
-                </p>
-              </fieldset>
-            </div>
+                          {isSelected && (
+                            <span className="shrink-0 text-xs text-primary-strong">
+                              Sélectionné
+                            </span>
+                          )}
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-2 text-xs text-gray-500">
+                    Cochez un ou plusieurs statuts. Sans sélection, le filtre
+                    par défaut s&apos;applique en dehors de toute recherche.
+                  </p>
+                </fieldset>
+              </div>
+            )}
 
             <FilterCombobox
               id="filter-region"

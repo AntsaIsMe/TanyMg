@@ -5,6 +5,8 @@ export const EMPTY_DOSSIER_COUNTS = {
   recues: 0,
   ventes: 0,
   demandes: 0,
+  ventesAConfirmer: 0,
+  ventesAConfirmerAujourdhui: 0,
   total: 0,
 };
 
