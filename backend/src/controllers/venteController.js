@@ -19,6 +19,7 @@ import {
   resolveUploadPath,
   saveVenteDocument,
 } from "../services/venteStorage.js";
+import { isRemoteFile } from "../config/uploads.js";
 import {
   notifierAdminsLeveRecu,
   notifierAdminsNouvelleVente,
@@ -1179,6 +1180,11 @@ export const getDocument = async (req, res) => {
     if (role !== "ADMIN" && !(role === "USER" && proprietaire)) {
       return res.status(403).json({ error: "Acces refuse." });
     }
+
+    if (isRemoteFile(document.chemin_document)) {
+      return res.redirect(document.chemin_document);
+    }
+
     const absolutePath = resolveUploadPath(document.chemin_document);
     if (!absolutePath) {
       console.error("Chemin de document invalide", document.chemin_document);

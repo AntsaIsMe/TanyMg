@@ -5,6 +5,7 @@ import {
   UPLOADS_ROOT,
   resolveUploadPath,
   toRelativePath,
+  isRemoteFile,
 } from "../config/uploads.js";
 
 export const VENTES_UPLOADS_ROOT = path.join(UPLOADS_ROOT, "ventes");
@@ -30,6 +31,13 @@ function extensionFor(file) {
  * Le nom de fichier est genere : jamais le nom fourni par le client.
  */
 export async function saveVenteDocument(file, numeroVente, typeDocument) {
+  if (isRemoteFile(file.path)) {
+    return {
+      absolutePath: file.path,
+      relativePath: file.path,
+    };
+  }
+
   const directory = path.join(VENTES_UPLOADS_ROOT, String(numeroVente));
   await fs.mkdir(directory, { recursive: true });
 
@@ -45,6 +53,7 @@ export async function saveVenteDocument(file, numeroVente, typeDocument) {
 
 export async function removeVenteDocument(absolutePath) {
   if (!absolutePath) return;
+  if (isRemoteFile(absolutePath)) return;
   await fs.unlink(absolutePath).catch(() => {});
 }
 

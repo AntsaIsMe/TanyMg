@@ -1,8 +1,9 @@
 import { Router } from "express";
 import * as venteController from "../controllers/venteController.js";
-import { requireRole } from "../middlewares/authMiddleware.js";
 import { runVenteLeveUpload } from "../middlewares/venteLeveUpload.js";
 import { runVenteUpload } from "../middlewares/venteUpload.js";
+import { pushToRemote } from "../services/uploadcare.js";
+import { requireRole } from "../middlewares/authMiddleware.js";
 
 const router = Router();
 
@@ -23,10 +24,11 @@ router.post(
   "/:id/leve",
   requireRole("GEOM"),
   runVenteLeveUpload,
+  pushToRemote,
   venteController.uploadLeve
 );
 router.get("/:id/documents/:type", venteController.getDocument);
 router.get("/:id", venteController.getOne);
-router.post("/", runVenteUpload, venteController.create);
+router.post("/", runVenteUpload, pushToRemote, venteController.create);
 
 export default router;

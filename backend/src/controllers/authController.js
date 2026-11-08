@@ -14,7 +14,7 @@ import {
 } from "../services/compteRegistration.js";
 import { discardSavedFiles, saveCinFiles } from "../services/compteCin.js";
 import { removeCompteCin } from "../services/compteStorage.js";
-import { resolveUploadPath } from "../config/uploads.js";
+import { resolveUploadPath, isRemoteFile } from "../config/uploads.js";
 import {
   consumeInvitation,
   createInvitation,
@@ -635,6 +635,8 @@ export const getCompteCin = async (req, res) => {
     }
 
     const absolutePath = resolveUploadPath(relativePath);
+
+    if (isRemoteFile(relativePath)) return res.redirect(relativePath);
 
     if (!absolutePath) {
       throw new AuthError("Pièce introuvable.", 404);
