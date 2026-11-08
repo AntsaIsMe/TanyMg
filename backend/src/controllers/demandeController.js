@@ -2,6 +2,7 @@ import pool from "../config/db.js";
 import {
   DemandeError,
   STATUTS_ACTIFS,
+  STATUTS_DEMANDE_SET,
   assignerAdmin,
   canAccessDemande,
   getCompte,
@@ -85,6 +86,37 @@ function parseId(value) {
     throw new DemandeHttpError("Identifiant de demande invalide.");
   }
   return id;
+}
+
+function parseStatuts(value) {
+  if (value === undefined || value === null) return null;
+
+  const list = Array.isArray(value)
+    ? value
+    : String(value)
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+  if (list.length === 0) return null;
+
+  for (const statut of list) {
+    if (!STATUTS_DEMANDE_SET.has(statut)) {
+      throw new DemandeHttpError("Statut de demande inconnu.");
+    }
+  }
+  return list;
+}
+
+function parseSearch(value) {
+  if (value === undefined || value === null) return null;
+
+  const text = String(value).trim();
+  if (!text) return null;
+  if (text.length > 100) {
+    throw new DemandeHttpError("La recherche ne doit pas depasser 100 caracteres.");
+  }
+  return text;
 }
 
 function optionalText(value, { label, max = 2000, required = false } = {}) {
@@ -290,12 +322,23 @@ export const create = async (req, res) => {
 export const getAll = async (req, res) => {
   try {
     const statut = req.query.statut ? String(req.query.statut).trim() : null;
+    const statuts = parseStatuts(req.query.statuts);
+    const q = parseSearch(req.query.q);
+    const region = optionalText(req.query.region, { max: 10, label: "La region" });
+    const commune = optionalText(req.query.commune, { max: 20, label: "La commune" });
     const role = req.query.role ? String(req.query.role).trim() : null;
     if (role && !ROLES_DEMANDES.has(role)) {
       throw new DemandeHttpError("Le filtre role doit valoir 'acheteur' ou 'vendeur'.");
     }
 
-    const data = await listDemandes(pool, req.auth, { statut, role });
+    const data = await listDemandes(pool, req.auth, {
+      statut,
+      role,
+      statuts,
+      q,
+      region,
+      commune,
+    });
     return res.status(200).json({ message: "demandes fetched successfully", data });
   } catch (error) {
     return sendDemandeError(res, error);

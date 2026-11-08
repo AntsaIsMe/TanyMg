@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   listVentes,
@@ -9,31 +9,64 @@ import { useAuth } from '../../auth/authContext';
 import FormAlert from '../../components/auth/FormAlert';
 import { INPUT_BASE } from '../../components/auth/formStyles';
 import { refreshDossierCounts } from '../../components/dossiers/dossierCountsContext';
-import {
-  CARD,
-  PRIMARY_BUTTON,
-  SECONDARY_BUTTON,
-} from '../profile/profileStyles';
+import DossierFiltres from '../../components/dossiers/DossierFiltres';
+import { CARD, PRIMARY_BUTTON, SECONDARY_BUTTON } from '../profile/profileStyles';
 import StatutVenteBadge from '../../components/vente/StatutVenteBadge';
 import {
   STATUTS_VENTE,
   STATUTS_VENTE_AFFECTABLES,
 } from '../../constants/vente';
+import { useTerritoire } from '../../hooks/useTerritoire';
 import { formatDateTime } from '../../utils/demandeDates';
 
-/** Statuts où le dossier attend une décision de l'administrateur. */
-const STATUTS_ACTION_ADMIN = new Set(['en_attente', 'leve_recu']);
+/** Statuts dont le dossier attend une action de l'administrateur, par defaut. */
+const STATUTS_A_TRAITER = ['en_attente', 'leve_recu'];
 
 export default function VentesAdminPanel() {
   const { compte } = useAuth();
   const [ventes, setVentes] = useState([]);
   const [geometres, setGeometres] = useState([]);
-  const [statut, setStatut] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [q, setQ] = useState('');
+  const [selectedStatuts, setSelectedStatuts] = useState([]);
+  const [region, setRegion] = useState('');
+  const [commune, setCommune] = useState('');
   const [assigningVenteId, setAssigningVenteId] = useState(null);
   const [selectedGeometre, setSelectedGeometre] = useState('');
   const [assignError, setAssignError] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const statutsOptions = useMemo(
+    () =>
+      STATUTS_VENTE.map((item) => ({
+        value: item.value,
+        label: item.label,
+      })),
+    []
+  );
+
+  const territoire = useTerritoire({
+    regionCode: region,
+    communeCode: commune,
+  });
+
+  const hasSearchOrFilters = useMemo(
+    () =>
+      Boolean(q) ||
+      selectedStatuts.length > 0 ||
+      Boolean(region) ||
+      Boolean(commune),
+    [q, selectedStatuts.length, region, commune]
+  );
+
+  const statutsParam = useMemo(() => {
+    if (selectedStatuts.length > 0) return selectedStatuts;
+    if (q) return [];
+    return STATUTS_A_TRAITER;
+  }, [selectedStatuts, q]);
+
+  const debounceRef = useRef(null);
 
   useEffect(() => {
     if (compte?.code_role !== 'ADMIN') return undefined;
@@ -44,7 +77,10 @@ export default function VentesAdminPanel() {
     const load = async () => {
       try {
         const data = await listVentes({
-          statut: statut || undefined,
+          statuts: statutsParam,
+          q: q || undefined,
+          region: region || undefined,
+          commune: commune || undefined,
           signal: controller.signal,
         });
         if (active) {
@@ -60,22 +96,63 @@ export default function VentesAdminPanel() {
       }
     };
 
-    const loadGeometres = async () => {
+    load();
+
+    ;(async () => {
       try {
         const data = await listVenteGeometres();
         if (active) setGeometres(data);
       } catch {
         // Les geometres sont optionnels pour l'affichage de la liste.
       }
-    };
+    })();
 
-    load();
-    loadGeometres();
     return () => {
       active = false;
       controller.abort();
     };
-  }, [compte?.code_role, statut]);
+  }, [compte?.code_role, statutsParam, q, region, commune]);
+
+  useEffect(() => {
+    if (compte?.code_role !== 'ADMIN') return undefined;
+
+    clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      setQ(searchInput);
+    }, 300);
+    return () => clearTimeout(debounceRef.current);
+  }, [searchInput, compte?.code_role]);
+
+  const handleStatutToggle = (value) => {
+    setLoading(true);
+    setError('');
+    setSelectedStatuts((current) =>
+      current.includes(value)
+        ? current.filter((item) => item !== value)
+        : [...current, value]
+    );
+  };
+
+  const handleZoneChange = (key, value) => {
+    setLoading(true);
+    setError('');
+    if (key === 'region') {
+      setRegion(value);
+      setCommune('');
+    } else {
+      setCommune(value);
+    }
+  };
+
+  const resetFilters = () => {
+    setSearchInput('');
+    setQ('');
+    setSelectedStatuts([]);
+    setRegion('');
+    setCommune('');
+    setLoading(true);
+    setError('');
+  };
 
   const handleAssign = async (numeroVente) => {
     setAssigningVenteId(numeroVente);
@@ -99,50 +176,32 @@ export default function VentesAdminPanel() {
     }
   };
 
-  const dossiersAffiches = statut
-    ? ventes
-    : ventes.filter((vente) =>
-        STATUTS_ACTION_ADMIN.has(vente.statut?.code)
-      );
-
   return (
     <div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <p className="text-sm text-gray-600">
-          Examinez les dossiers déposés, envoyez un géomètre ou ouvrez le dossier
+          Examinez les dossiers de vente, envoyez un géomètre ou ouvrez le dossier
           pour prendre une décision.
         </p>
       </div>
 
-      <div className="mt-4 max-w-sm">
-        <label
-          htmlFor="filtre-statut-vente"
-          className="mb-1.5 block text-sm font-medium text-gray-800"
-        >
-          Filtrer par statut
-        </label>
-        <select
-          id="filtre-statut-vente"
-          value={statut}
-          onChange={(event) => {
-            setStatut(event.target.value);
-            setLoading(true);
-            setError('');
-          }}
-          className={`${INPUT_BASE} border-primary/20`}
-        >
-          <option value="">Dossiers à traiter</option>
-          {STATUTS_VENTE.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </select>
-        <p className="mt-2 text-xs text-gray-500">
-          Par défaut, seuls les dossiers qui attendent une action de votre part
-          sont affichés. Choisissez un statut pour consulter les autres dossiers.
-        </p>
-      </div>
+      <DossierFiltres
+        statuts={statutsOptions}
+        selectedStatuts={selectedStatuts}
+        onStatutToggle={handleStatutToggle}
+        region={region}
+        commune={commune}
+        territoire={territoire}
+        onZoneChange={handleZoneChange}
+        searchInput={searchInput}
+        onSearchChange={(value) => {
+          setSearchInput(value);
+          setLoading(true);
+          setError('');
+        }}
+        onReset={resetFilters}
+        hasActiveFilters={hasSearchOrFilters}
+      />
 
       <div className="mt-4">
         <FormAlert>{error}</FormAlert>
@@ -154,19 +213,19 @@ export default function VentesAdminPanel() {
         </p>
       )}
 
-      {!loading && dossiersAffiches.length === 0 && (
+      {!loading && ventes.length === 0 && (
         <section className={`${CARD} mt-5`}>
           <p className="text-sm text-gray-700">
-            {statut
-              ? 'Aucun dossier ne correspond à ce filtre.'
+            {hasSearchOrFilters
+              ? 'Aucun dossier ne correspond a votre recherche.'
               : "Aucun dossier n'attend votre action pour le moment."}
           </p>
         </section>
       )}
 
-      {!loading && dossiersAffiches.length > 0 && (
+      {!loading && ventes.length > 0 && (
         <ul className="mt-5 space-y-3">
-          {dossiersAffiches.map((vente) => (
+          {ventes.map((vente) => (
             <li key={vente.numero_vente}>
               <article className={CARD}>
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -197,7 +256,7 @@ export default function VentesAdminPanel() {
                     Déposé le {formatDateTime(vente.created_at_vente)}
                   </span>
                   {vente.geometre && (
-                    <span>Géomètre : {vente.geometre.nom_compte}</span>
+                    <span>Geometre : {vente.geometre.nom_compte}</span>
                   )}
                 </div>
 
@@ -230,7 +289,7 @@ export default function VentesAdminPanel() {
                             </div>
                             <div className="px-4 py-3 space-y-2">
                               <label className="block text-xs font-medium text-gray-700">
-                                Géomètre
+                                Geometre
                               </label>
                               <select
                                 value={selectedGeometre}
@@ -239,7 +298,7 @@ export default function VentesAdminPanel() {
                                 }
                                 className={`${INPUT_BASE} border-primary/20 w-full`}
                               >
-                                <option value="">Sélectionner…</option>
+                                <option value="">Selectionner…</option>
                                 {geometres.map((geometre) => (
                                   <option
                                     key={geometre.numero_compte}
@@ -252,7 +311,7 @@ export default function VentesAdminPanel() {
                               </select>
                               {geometres.length === 0 && (
                                 <p className="text-xs text-gray-700">
-                                  Aucun compte géomètre n&apos;est disponible.
+                                  Aucun compte géomètre n'est disponible.
                                 </p>
                               )}
                               {assignError && (

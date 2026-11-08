@@ -23,6 +23,8 @@ export const STATUTS_DEMANDE = [
   "expiree",
 ];
 
+export const STATUTS_DEMANDE_SET = new Set(STATUTS_DEMANDE);
+
 export const VENTE_STATUT_PUBLIEE = "approuvee";
 export const CONTACT_REPLI_DEFAUT = "TanyMG";
 
@@ -242,9 +244,25 @@ export function canAccessDemande(row, viewer) {
   );
 }
 
-export async function listDemandes(client, viewer, { statut = null, role = null } = {}) {
-  if (statut && !STATUTS_DEMANDE.includes(statut)) {
+export async function listDemandes(
+  client,
+  viewer,
+  { statut = null, role = null, statuts = null, q = null, region = null, commune = null } = {}
+) {
+  if (statut && !STATUTS_DEMANDE_SET.has(statut)) {
     throw new DemandeError("Statut de demande inconnu.");
+  }
+
+  if (statuts) {
+    for (const statutDemande of statuts) {
+      if (!STATUTS_DEMANDE_SET.has(statutDemande)) {
+        throw new DemandeError("Statut de demande inconnu.");
+      }
+    }
+  }
+
+  if (q && q.length > 100) {
+    throw new DemandeError("La recherche ne doit pas depasser 100 caracteres.");
   }
 
   const values = [];
@@ -265,9 +283,40 @@ export async function listDemandes(client, viewer, { statut = null, role = null 
     }
   }
 
-  if (statut) {
+  if (statuts) {
+    values.push(statuts);
+    conditions.push(`d.code_statut_demande = ANY($${values.length}::text[])`);
+  } else if (statut) {
     values.push(statut);
     conditions.push(`d.code_statut_demande = $${values.length}`);
+  }
+
+  if (q) {
+    values.push(`%${q}%`);
+    conditions.push(`(
+      d.numero_parcelle ILIKE $${values.length}
+      OR d.code_demande ILIKE $${values.length}
+      OR CAST(d.numero_demande AS text) ILIKE $${values.length}
+      OR f_unaccent(lower(v.nom_compte)) LIKE f_unaccent(lower($${values.length}))
+    )`);
+  }
+
+  if (region) {
+    values.push(region);
+    conditions.push(`EXISTS (
+      SELECT 1 FROM vente vw
+      WHERE vw.numero_parcelle = p.numero_parcelle
+        AND vw.code_region = $${values.length}
+    )`);
+  }
+
+  if (commune) {
+    values.push(commune);
+    conditions.push(`EXISTS (
+      SELECT 1 FROM vente vw
+      WHERE vw.numero_parcelle = p.numero_parcelle
+        AND vw.code_commune = $${values.length}
+    )`);
   }
 
   const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
