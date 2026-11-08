@@ -17,6 +17,13 @@ export function validateTerrain(v) {
   ['regionId', 'communeId', 'fokontanyId'].forEach((k) => {
     if (isEmpty(v[k])) errors[k] = REQUIRED;
   });
+  return errors;
+}
+
+/** Étape 3 : prix, surface et litige. */
+export function validatePrixSurfaceLitige(v) {
+  const errors = {};
+
   if (isEmpty(v.prix) || Number(v.prix) <= 0) errors.prix = 'Indiquez un prix valide';
   if (!isEmpty(v.surfaceDeclaree) && Number(v.surfaceDeclaree) <= 0) {
     errors.surfaceDeclaree = 'Surface invalide';
@@ -24,18 +31,30 @@ export function validateTerrain(v) {
   if (v.litige === undefined || v.litige === null) {
     errors.litige = REQUIRED;
   }
+
   return errors;
 }
 
-/** Étape 3 : pièces jointes et engagements. */
+/** Étape 4 : pièces jointes. */
 export function validatePieces(v) {
   const errors = {};
-
-  if (!v.terrainFile) errors.terrainFile = 'Le document terrain est requis';
 
   PIECES_VENTE.forEach(({ name }) => {
     if (!v.documents?.[name]) errors[name] = 'Pièce obligatoire';
   });
+
+  return errors;
+}
+
+/** Étape 5 : statut foncier, duplicata et engagements. */
+export function validateStatutFoncier(v) {
+  const errors = {};
+
+  if (isEmpty(v.statutFoncier)) errors.statutFoncier = REQUIRED;
+
+  if (v.duplicataTitre && !v.documents?.copieCertificatFoncier) {
+    errors.copieCertificatFoncier = 'Pièce obligatoire';
+  }
 
   if (!Object.values(v.engagements).every(Boolean)) {
     errors.engagements = 'Tous les engagements sont obligatoires';
@@ -45,4 +64,10 @@ export function validatePieces(v) {
 }
 
 /** Un validateur par étape, dans l'ordre du formulaire. */
-export const VALIDATORS = [validateIdentite, validateTerrain, validatePieces];
+export const VALIDATORS = [
+  validateIdentite,
+  validateTerrain,
+  validatePrixSurfaceLitige,
+  validatePieces,
+  validateStatutFoncier,
+];

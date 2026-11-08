@@ -20,6 +20,11 @@
  *           type: string
  *           nullable: true
  *           example: DEM-2026-000012
+ *         numero_vente:
+ *           type: integer
+ *           nullable: true
+ *           example: 12
+ *           description: Dossier de vente lie a la notification.
  *         canal_notification:
  *           type: string
  *           enum: [app, sms, whatsapp]

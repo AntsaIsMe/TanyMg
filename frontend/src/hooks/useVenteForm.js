@@ -50,11 +50,7 @@ export function useVenteForm(stepCount) {
     if (!validateStep()) return;
     setStatus('loading');
     try {
-      const body = venteService.buildVenteFormData(
-        values,
-        values.terrainFile,
-        values.documents
-      );
+      const body = venteService.buildVenteFormData(values, values.documents);
       await venteService.createVente(body);
       setStatus('success');
     } catch (err) {

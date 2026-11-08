@@ -52,7 +52,7 @@ const definition = {
     {
       name: "Vente",
       description:
-        "Depot d'un terrain a la vente : import du levé, documents obligatoires, parcelle et dossier en attente.",
+        "Depot d'un dossier de vente : declaration du vendeur, pieces obligatoires, examen par l'admin, affectation d'un geometre et renseignement de la parcelle.",
     },
     {
       name: "Utilisateur",

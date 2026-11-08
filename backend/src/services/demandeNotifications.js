@@ -9,20 +9,21 @@ export const NOTIFICATION_TYPES = {
   RDV_MODIFIE: "RDV_MODIFIE",
   VENTE_CONFIRMEE: "VENTE_CONFIRMEE",
   DEMANDE_CLOTUREE: "DEMANDE_CLOTUREE",
+  NOUVELLE_VENTE: "NOUVELLE_VENTE",
 };
 
 export async function creerNotification(
   client,
-  { numeroCompte, numeroDemande = null, type, message }
+  { numeroCompte, numeroDemande = null, numeroVente = null, type, message }
 ) {
   if (!numeroCompte) return null;
 
   const result = await client.query(
     `INSERT INTO notification (
-       numero_compte, numero_demande, type_notification, message_notification
-     ) VALUES ($1, $2, $3, $4)
+       numero_compte, numero_demande, numero_vente, type_notification, message_notification
+     ) VALUES ($1, $2, $3, $4, $5)
      RETURNING numero_notification`,
-    [numeroCompte, numeroDemande, type, message]
+    [numeroCompte, numeroDemande, numeroVente, type, message]
   );
 
   return result.rows[0].numero_notification;

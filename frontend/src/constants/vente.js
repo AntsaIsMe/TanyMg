@@ -14,8 +14,17 @@ export const QUALITES = [
 /** Pièces exigées pour le dépôt de vente (étape Pièces). */
 export const PIECES_VENTE = [
   { name: 'notoriete', label: 'Acte de notoriété' },
-  { name: 'cin_recto', label: 'CNI recto' },
-  { name: 'cin_verso', label: 'CNI verso' },
+  { name: 'certificatSituationJuridique', label: 'Certificat de situation juridique (-3 mois)' },
+  { name: 'planTopographique', label: 'Plan topographique / document parcellaire' },
+  { name: 'photoTerrain', label: 'Photo du terrain' },
+];
+
+/** Statut foncier du terrain (étape Statut foncier). */
+export const STATUT_FONCIER = [
+  { value: 'titre_immacule', label: 'Terrain titré et immaculé' },
+  { value: 'cadastre', label: 'Terrain cadastré' },
+  { value: 'non_titre_certificat', label: 'Propriété privée non titré avec certificat foncier' },
+  { value: 'autre', label: 'Autre' },
 ];
 
 /** Engagements à cocher avant envoi. */
@@ -30,24 +39,46 @@ export const ENGAGEMENTS = [
   },
   {
     name: 'presence',
-    label: 'Je serai présent (ou représenté) avec les riverains lors de la descente du géomètre.',
+    label: 'Je serai présent (ou représenté) lors de la descente du géomètre.',
   },
-  { name: 'cgu', label: "J'accepte les CGU et la protection des données personnelles." },
 ];
 
-/** Statut juridique de la parcelle (enum backend : titre, certificat_foncier, non_titre). */
-export const STATUT_JURIDIQUE = [
-  { value: 'titre', label: 'Titre foncier' },
-  { value: 'certificat_foncier', label: 'Certificat foncier' },
-  { value: 'non_titre', label: 'Non titré' },
+/** Statuts du dossier de vente, alignés sur `statut_vente`. */
+export const STATUTS_VENTE = [
+  { value: 'en_attente', label: 'En attente' },
+  { value: 'en_examen', label: 'En examen' },
+  { value: 'geometre_assigne', label: 'Géomètre assigné' },
+  { value: 'geometre_soumis', label: 'Géomètre soumis' },
+  { value: 'approuvee', label: 'Approuvée' },
+  { value: 'refusee', label: 'Refusée' },
+  { value: 'terminee', label: 'Terminée' },
+  { value: 'conclue', label: 'Conclue' },
 ];
 
-/** Méthode de levé (enum backend : gnss, digitalisation, plan_existant). */
-export const METHODE_LEVE = [
-  { value: 'gnss', label: 'GNSS (GPS)' },
-  { value: 'digitalisation', label: 'Digitalisation sur plan' },
-  { value: 'plan_existant', label: 'Plan existant' },
-];
+/** Un géomètre ne peut être affecté qu'avant l'approbation ou le refus. */
+export const STATUTS_VENTE_AFFECTABLES = new Set([
+  'en_attente',
+  'en_examen',
+  'geometre_assigne',
+]);
+
+export const LIBELLES_DOCUMENTS_VENTE = {
+  notoriete: 'Acte de notoriété',
+  certificat_situation_juridique: 'Certificat de situation juridique',
+  plan_topographique: 'Plan topographique',
+  photo_terrain: 'Photo du terrain',
+  copie_certificat_foncier: 'Copie du certificat foncier',
+  cin_recto: 'CIN recto',
+  cin_verso: 'CIN verso',
+};
+
+export const LIBELLES_STATUT_FONCIER = Object.fromEntries(
+  STATUT_FONCIER.map((item) => [item.value, item.label])
+);
+
+export const LIBELLES_QUALITE_VENDEUR = Object.fromEntries(
+  QUALITES.map((item) => [item.value, item.label])
+);
 
 /** Valeurs initiales du formulaire (une clé par champ du formulaire de vente). */
 export const INITIAL_VALUES = {
@@ -61,24 +92,21 @@ export const INITIAL_VALUES = {
   lieuDit: '',
   prix: '',
   surfaceDeclaree: '',
-  statutJuridique: 'non_titre',
-  methodeLeve: 'digitalisation',
-  referenceTitre: '',
-  precisionCm: '',
-  dateLeve: '',
   litige: false,
-  referenceParcelle: '',
-  // Étape 3 : pièces
-  terrainFile: null,
+  // Étape 4 : pièces
   documents: {
     notoriete: null,
-    cin_recto: null,
-    cin_verso: null,
+    certificatSituationJuridique: null,
+    planTopographique: null,
+    photoTerrain: null,
+    copieCertificatFoncier: null,
   },
+  // Étape 5 : statut foncier
+  statutFoncier: '',
+  duplicataTitre: false,
   engagements: {
     honneur: false,
     verification: false,
     presence: false,
-    cgu: false,
   },
 };

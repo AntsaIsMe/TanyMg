@@ -1,7 +1,9 @@
 /**
  * Annotations OpenAPI des endpoints /api/vente.
- * Le document terrain est analyse en memoire : seuls les trois documents du
- * dossier sont ecrits sous backend/uploads/ventes/.
+ *
+ * Le depot cree un dossier de vente sans parcelle : le vendeur declare le
+ * terrain, l'administrateur examine le dossier et affecte un geometre, puis
+ * la parcelle est renseignee et rattachee au dossier.
  */
 
 /**
@@ -9,14 +11,14 @@
  * /api/vente/preview:
  *   post:
  *     tags: [Vente]
- *     summary: Analyser un document terrain
+ *     summary: Analyser un document terrain (ancien flux)
  *     description: |
  *       Lit le fichier en memoire (aucun stockage) et renvoie les parcelles qu'il contient.
  *       Formats acceptes : `.geojson`, `.json`, `.js` (qgis2web), `.zip`, `.rar`.
  *
- *       Quand le fichier contient plusieurs polygones, l'interface affiche cet apercu et
- *       laisse l'utilisateur choisir la parcelle a deposer. L'index choisi est renvoye
- *       dans `feature_index` lors de la creation.
+ *       Cet endpoint servait a l'import direct du leve. Le formulaire `/vendre`
+ *       actuel ne l'utilise plus : le geometre renseigne la parcelle apres
+ *       affectation du dossier.
  *     operationId: previewVenteTerrain
  *     requestBody:
  *       required: true
@@ -89,6 +91,8 @@
  *     description: |
  *       Renvoie les dossiers du plus recent au plus ancien.
  *       Aucune pagination n'est appliquee.
+ *
+ *       Un dossier sans parcelle renvoie `numero_parcelle: null` et `parcelle: null`.
  *     operationId: getAllVentes
  *     parameters:
  *       - in: query
@@ -97,7 +101,15 @@
  *         description: Code du statut de vente.
  *         schema:
  *           type: string
- *           enum: [en_attente, approuvee, refusee, terminee]
+ *           enum:
+ *             - en_attente
+ *             - en_examen
+ *             - geometre_assigne
+ *             - geometre_soumis
+ *             - approuvee
+ *             - refusee
+ *             - terminee
+ *             - conclue
  *     responses:
  *       '200':
  *         description: Liste des dossiers.
@@ -109,21 +121,34 @@
  *               message: ventes fetched successfully
  *               data:
  *                 - numero_vente: 12
- *                   numero_parcelle: PARC-VENTE-001
- *                   numero_compte: 1
+ *                   numero_parcelle: null
+ *                   numero_compte: 22dffaf2-1c7c-44ef-aeef-32f2fa9f8748
  *                   statut:
  *                     code: en_attente
  *                     libelle: En attente
  *                     couleur: '#b45309'
+ *                   vendeur:
+ *                     cin: '101000123456'
+ *                     qualite: proprietaire
+ *                   localisation:
+ *                     region:
+ *                       code: MG11
+ *                       nom: Analamanga
+ *                     commune:
+ *                       code: MG11107019
+ *                       nom: Antananarivo Atsimondrano
+ *                     fokontany:
+ *                       code: MG11107019004
+ *                       nom: Antanety II
+ *                     lieu_dit: Ambohimanga
+ *                   declaration:
+ *                     prix: 35000000
+ *                     superficie_declaree: 1500
+ *                     litige: false
+ *                     statut_foncier: titre_immacule
+ *                     duplicata_titre: false
  *                   created_at_vente: '2026-11-05T09:30:00.000Z'
- *                   parcelle:
- *                     numero_parcelle: PARC-VENTE-001
- *                     prix_parcelle: 35000000
- *                     superficie_calculee_parcelle: 1487.32
- *                     superficie_declaree_parcelle: 1500
- *                     code_statut: disponible
- *                     libelle_statut: Disponible
- *                     couleur_statut: '#2e9e5b'
+ *                   parcelle: null
  *       '400':
  *         description: Statut de vente inconnu.
  *         content:
@@ -137,20 +162,25 @@
  *
  *   post:
  *     tags: [Vente]
- *     summary: Deposer un terrain a la vente
+ *     summary: Deposer un dossier de vente
  *     description: |
- *       Cree en une transaction :
+ *       Cree un **dossier de vente** au statut `en_attente`, **sans parcelle**.
  *
- *       - une **parcelle** avec le statut `disponible` et la geometrie choisie ;
- *       - un **dossier de vente** avec le statut `en_attente` ;
- *       - les trois **documents obligatoires** sous `uploads/ventes/`.
+ *       Le vendeur declare son identite, la localisation du terrain, le prix,
+ *       la surface, le statut foncier et les trois engagements. Il joint les
+ *       quatre pieces obligatoires, plus la copie du certificat foncier si le
+ *       terrain est un duplicata de titre.
  *
- *       Le compte vendeur est celui de `VENTE_DEFAULT_SELLER_TELEPHONE`
- *       (`0344980505` par defaut) tant que l'authentification n'est pas branchee.
+ *       Ensuite, l'administrateur examine le dossier (`en_examen`), affecte un
+ *       geometre (`geometre_assigne`), recoit le leve (`geometre_soumis`) puis
+ *       approuve ou refuse le dossier avec un commentaire.
  *
- *       La reference de parcelle est generee automatiquement (`PARC-VENTE-001`, ...)
- *       sauf si `reference_parcelle` est fournie. Le document terrain n'est jamais stocke.
- *       En cas d'erreur, la transaction est annulee et les fichiers deja ecrits sont supprimes.
+ *       Le compte vendeur est celui du jeton JWT (`Authorization: Bearer`).
+ *       En l'absence de compte authentifie, le backend retombe sur
+ *       `VENTE_DEFAULT_SELLER_TELEPHONE` (`0344980505` par defaut).
+ *
+ *       En cas d'erreur, la transaction est annulee et les fichiers deja ecrits
+ *       sont supprimes.
  *     operationId: createVente
  *     requestBody:
  *       required: true
@@ -159,17 +189,19 @@
  *           schema:
  *             $ref: '#/components/schemas/VenteCreateRequest'
  *           encoding:
- *             document_terrain:
- *               contentType: application/octet-stream
  *             document_notoriete:
  *               contentType: application/octet-stream
- *             cin_recto:
+ *             document_certificatSituationJuridique:
  *               contentType: application/octet-stream
- *             cin_verso:
+ *             document_planTopographique:
+ *               contentType: application/octet-stream
+ *             document_photoTerrain:
+ *               contentType: application/octet-stream
+ *             document_copieCertificatFoncier:
  *               contentType: application/octet-stream
  *     responses:
  *       '201':
- *         description: Parcelle et dossier de vente crees.
+ *         description: Dossier de vente cree, sans parcelle.
  *         content:
  *           application/json:
  *             schema:
@@ -178,36 +210,41 @@
  *               message: vente created successfully
  *               data:
  *                 numero_vente: 12
- *                 numero_parcelle: PARC-VENTE-001
- *                 numero_compte: 1
+ *                 numero_parcelle: null
+ *                 numero_compte: 22dffaf2-1c7c-44ef-aeef-32f2fa9f8748
  *                 statut:
  *                   code: en_attente
  *                   libelle: En attente
  *                   couleur: '#b45309'
+ *                 vendeur:
+ *                   cin: '101000123456'
+ *                   qualite: proprietaire
+ *                 localisation:
+ *                   region:
+ *                     code: MG11
+ *                     nom: Analamanga
+ *                   commune:
+ *                     code: MG11107019
+ *                     nom: Antananarivo Atsimondrano
+ *                   fokontany:
+ *                     code: MG11107019004
+ *                     nom: Antanety II
+ *                   lieu_dit: Ambohimanga
+ *                 declaration:
+ *                   prix: 35000000
+ *                   superficie_declaree: 1500
+ *                   litige: false
+ *                   statut_foncier: titre_immacule
+ *                   duplicata_titre: false
+ *                 engagements:
+ *                   honneur: true
+ *                   verification: true
+ *                   presence: true
+ *                 geometre: null
+ *                 commentaire_admin: null
  *                 created_at_vente: '2026-11-05T09:30:00.000Z'
  *                 updated_at_vente: '2026-11-05T09:30:00.000Z'
- *                 parcelle:
- *                   numero_parcelle: PARC-VENTE-001
- *                   prix_parcelle: 35000000
- *                   superficie_calculee_parcelle: 1487.32
- *                   superficie_declaree_parcelle: 1500
- *                   statut_juridique_parcelle: non_titre
- *                   reference_titre_parcelle: null
- *                   methode_leve_parcelle: digitalisation
- *                   precision_cm_parcelle: null
- *                   date_leve_parcelle: null
- *                   litige_parcelle: false
- *                   code_statut: disponible
- *                   libelle_statut: Disponible
- *                   couleur_statut: '#2e9e5b'
- *                   geom_parcelle:
- *                     type: MultiPolygon
- *                     coordinates:
- *                       - - - [47.5, -18.9]
- *                           - [47.501, -18.9]
- *                           - [47.501, -18.901]
- *                           - [47.5, -18.901]
- *                           - [47.5, -18.9]
+ *                 parcelle: null
  *                 documents:
  *                   - type_document: notoriete
  *                     nom_original_document: notoriete.pdf
@@ -215,36 +252,43 @@
  *                     taille_document: 245760
  *                     created_at_document: '2026-11-05T09:30:00.000Z'
  *                     url: /api/vente/12/documents/notoriete
- *                   - type_document: cin_recto
- *                     nom_original_document: cin-recto.jpg
- *                     mime_document: image/jpeg
+ *                   - type_document: certificat_situation_juridique
+ *                     nom_original_document: certificat.pdf
+ *                     mime_document: application/pdf
  *                     taille_document: 184320
  *                     created_at_document: '2026-11-05T09:30:00.000Z'
- *                     url: /api/vente/12/documents/cin_recto
- *                   - type_document: cin_verso
- *                     nom_original_document: cin-verso.jpg
- *                     mime_document: image/jpeg
+ *                     url: /api/vente/12/documents/certificat_situation_juridique
+ *                   - type_document: plan_topographique
+ *                     nom_original_document: plan.pdf
+ *                     mime_document: application/pdf
  *                     taille_document: 178176
  *                     created_at_document: '2026-11-05T09:30:00.000Z'
- *                     url: /api/vente/12/documents/cin_verso
+ *                     url: /api/vente/12/documents/plan_topographique
+ *                   - type_document: photo_terrain
+ *                     nom_original_document: terrain.jpg
+ *                     mime_document: image/jpeg
+ *                     taille_document: 204800
+ *                     created_at_document: '2026-11-05T09:30:00.000Z'
+ *                     url: /api/vente/12/documents/photo_terrain
  *       '400':
  *         description: |
- *           Document terrain ou document obligatoire absent, index de parcelle invalide,
- *           prix manquant, valeur hors enumeration, ou date mal formee.
+ *           Piece obligatoire absente, CIN invalide, region/commune/fokontany
+ *           inconnus ou incoherents, prix invalide, statut foncier inconnu,
+ *           duplicata sans copie du certificat, ou engagement non accepte.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
  *             example:
- *               error: Les trois documents sont requis : notoriete, CIN recto et CIN verso.
+ *               error: La piece "acte de notoriete" est requise.
  *       '409':
- *         description: La reference de parcelle personnalisee est deja utilisee.
+ *         description: Conflit d'unicite en base.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
  *             example:
- *               error: La reference PARC-VENTE-001 est deja utilisee.
+ *               error: Un conflit d'unicite empeche l'enregistrement du dossier.
  *       '413':
  *         description: Fichier trop volumineux (10 Mo maximum par fichier).
  *         content:
@@ -259,10 +303,100 @@
 
 /**
  * @openapi
+ * /api/vente/geometres:
+ *   get:
+ *     tags: [Vente]
+ *     summary: Lister les geometres disponibles
+ *     description: Reserve aux administrateurs. Les comptes verifies sont listes en premier.
+ *     operationId: listVenteGeometres
+ *     responses:
+ *       '200':
+ *         description: Comptes de role `GEOM`.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: geometres fetched successfully
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/VenteGeometreOption'
+ *       '403':
+ *         description: Compte non administrateur.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '500':
+ *         $ref: '#/components/responses/InternalError'
+ */
+
+/**
+ * @openapi
+ * /api/vente/{id}/geometre:
+ *   patch:
+ *     tags: [Vente]
+ *     summary: Affecter un geometre a un dossier
+ *     description: |
+ *       Reserve aux administrateurs. Le dossier passe en `geometre_assigne`.
+ *       L'affectation reste possible tant que le dossier n'a pas ete approuve,
+ *       refuse ou conclu.
+ *     operationId: assignVenteGeometre
+ *     parameters:
+ *       - $ref: '#/components/parameters/VenteId'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/VenteGeometreAssignRequest'
+ *     responses:
+ *       '200':
+ *         description: Dossier mis a jour avec le geometre affecte.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/VenteEnvelope'
+ *       '400':
+ *         description: Identifiant de vente ou de geometre invalide.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '403':
+ *         description: Compte non administrateur.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '404':
+ *         description: Dossier ou geometre introuvable.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '409':
+ *         description: Le dossier est deja approuve, refuse ou conclu.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       '500':
+ *         $ref: '#/components/responses/InternalError'
+ */
+
+/**
+ * @openapi
  * /api/vente/{id}:
  *   get:
  *     tags: [Vente]
  *     summary: Consulter un dossier de vente
+ *     description: |
+ *       Renvoie le dossier, ses declarations et ses documents. `parcelle` vaut
+ *       `null` tant que le geometre n'a pas renseigne la parcelle.
  *     operationId: getVente
  *     parameters:
  *       - $ref: '#/components/parameters/VenteId'
@@ -277,36 +411,41 @@
  *               message: vente fetched successfully
  *               data:
  *                 numero_vente: 12
- *                 numero_parcelle: PARC-VENTE-001
- *                 numero_compte: 1
+ *                 numero_parcelle: null
+ *                 numero_compte: 22dffaf2-1c7c-44ef-aeef-32f2fa9f8748
  *                 statut:
  *                   code: en_attente
  *                   libelle: En attente
  *                   couleur: '#b45309'
+ *                 vendeur:
+ *                   cin: '101000123456'
+ *                   qualite: proprietaire
+ *                 localisation:
+ *                   region:
+ *                     code: MG11
+ *                     nom: Analamanga
+ *                   commune:
+ *                     code: MG11107019
+ *                     nom: Antananarivo Atsimondrano
+ *                   fokontany:
+ *                     code: MG11107019004
+ *                     nom: Antanety II
+ *                   lieu_dit: Ambohimanga
+ *                 declaration:
+ *                   prix: 35000000
+ *                   superficie_declaree: 1500
+ *                   litige: false
+ *                   statut_foncier: titre_immacule
+ *                   duplicata_titre: false
+ *                 engagements:
+ *                   honneur: true
+ *                   verification: true
+ *                   presence: true
+ *                 geometre: null
+ *                 commentaire_admin: null
  *                 created_at_vente: '2026-11-05T09:30:00.000Z'
  *                 updated_at_vente: '2026-11-05T09:30:00.000Z'
- *                 parcelle:
- *                   numero_parcelle: PARC-VENTE-001
- *                   prix_parcelle: 35000000
- *                   superficie_calculee_parcelle: 1487.32
- *                   superficie_declaree_parcelle: 1500
- *                   statut_juridique_parcelle: non_titre
- *                   reference_titre_parcelle: null
- *                   methode_leve_parcelle: digitalisation
- *                   precision_cm_parcelle: null
- *                   date_leve_parcelle: null
- *                   litige_parcelle: false
- *                   code_statut: disponible
- *                   libelle_statut: Disponible
- *                   couleur_statut: '#2e9e5b'
- *                   geom_parcelle:
- *                     type: MultiPolygon
- *                     coordinates:
- *                       - - - [47.5, -18.9]
- *                           - [47.501, -18.9]
- *                           - [47.501, -18.901]
- *                           - [47.5, -18.901]
- *                           - [47.5, -18.9]
+ *                 parcelle: null
  *                 documents:
  *                   - type_document: notoriete
  *                     nom_original_document: notoriete.pdf

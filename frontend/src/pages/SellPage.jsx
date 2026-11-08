@@ -2,11 +2,19 @@ import { useVenteForm } from '../hooks/useVenteForm';
 import StepIndicator from '../components/vente/StepIndicator';
 import StepIdentite from '../components/vente/StepIdentite';
 import StepTerrain from '../components/vente/StepTerrain';
+import StepPrixSurfaceLitige from '../components/vente/StepPrixSurfaceLitige';
 import StepPieces from '../components/vente/StepPieces';
+import StepStatutFoncier from '../components/vente/StepStatutFoncier';
 import Alert from '../components/vente/Alert';
 import Button from '../components/vente/Button';
 
-const STEPS = ['Identité', 'Terrain', 'Pièces'];
+const STEPS = [
+  'Identité',
+  'Terrain',
+  'Prix, Surface & Litige',
+  'Pièces',
+  'Statut foncier',
+];
 
 export default function SellPage() {
   const {
@@ -25,18 +33,49 @@ export default function SellPage() {
 
   const isLast = step === STEPS.length - 1;
 
-  const stepComponents = [
-    <StepIdentite key="identite" values={values} errors={errors} setValue={setValue} />,
-    <StepTerrain key="terrain" values={values} errors={errors} setValue={setValue} />,
-    <StepPieces
-      key="pieces"
-      values={values}
-      errors={errors}
-      setValue={setValue}
-      setDocuments={setDocuments}
-      setEngagement={setEngagement}
-    />,
-  ];
+  const renderStep = () => {
+    switch (step) {
+      case 0:
+        return (
+          <StepIdentite key="step-0" values={values} errors={errors} setValue={setValue} />
+        );
+      case 1:
+        return (
+          <StepTerrain key="step-1" values={values} errors={errors} setValue={setValue} />
+        );
+      case 2:
+        return (
+          <StepPrixSurfaceLitige
+            key="step-2"
+            values={values}
+            errors={errors}
+            setValue={setValue}
+          />
+        );
+      case 3:
+        return (
+          <StepPieces
+            key="step-3"
+            values={values}
+            errors={errors}
+            setDocuments={setDocuments}
+          />
+        );
+      case 4:
+        return (
+          <StepStatutFoncier
+            key="step-4"
+            values={values}
+            errors={errors}
+            setValue={setValue}
+            setDocuments={setDocuments}
+            setEngagement={setEngagement}
+          />
+        );
+      default:
+        return null;
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -49,9 +88,6 @@ export default function SellPage() {
       <div className="mx-auto w-full max-w-xl space-y-6 rounded-2xl border border-primary bg-bg p-5 sm:p-8">
         <header className="space-y-1">
           <h1 className="text-2xl font-semibold">Mettre mon terrain en vente</h1>
-          <p className="text-sm">
-            Ces informations permettent à l'administrateur de vérifier votre dossier avant la descente du géomètre.
-          </p>
         </header>
 
         {status === 'success' ? (
@@ -62,7 +98,7 @@ export default function SellPage() {
           <form noValidate onSubmit={handleSubmit} className="space-y-6">
             <StepIndicator steps={STEPS} current={step} />
 
-            {stepComponents[step]}
+            {renderStep()}
 
             {status === 'error' && (
               <Alert tone="danger" title="Envoi impossible">{submitError}</Alert>
