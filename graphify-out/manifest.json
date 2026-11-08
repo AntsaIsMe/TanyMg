@@ -1,8 +1,8 @@
 {
   "backend/package.json": {
-    "mtime": 1794073130.3759503,
-    "seen": 1794106747.434682,
-    "ast_hash": "8505f8bf614751fc23f0e1e65cb80e77",
+    "mtime": 1794131896.2177103,
+    "seen": 1794134620.2232807,
+    "ast_hash": "3991b20b6bdd5052478160a53b5f0e0d",
     "semantic_hash": ""
   },
   "backend/scripts/build-admin-dataset.js": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "backend/src/controllers/authController.js": {
-    "mtime": 1794073029.580855,
-    "seen": 1794106747.4393141,
-    "ast_hash": "8cfa2a43069fb74109d165447cff2c60",
+    "mtime": 1794134428.5829117,
+    "seen": 1794134620.2269335,
+    "ast_hash": "e58debf0c31dd3504246206777f9bbdc",
     "semantic_hash": ""
   },
   "backend/src/controllers/environnementController.js": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "backend/src/controllers/venteController.js": {
-    "mtime": 1794118838.8630152,
-    "seen": 1794119657.7377517,
-    "ast_hash": "18f172db475b419040c12eb3ef8946ea",
+    "mtime": 1794133002.5615165,
+    "seen": 1794134620.2291937,
+    "ast_hash": "845887a9140febf5982dc57d72bf2c6b",
     "semantic_hash": ""
   },
   "backend/src/docs/auth.docs.js": {
@@ -216,15 +216,15 @@
     "semantic_hash": ""
   },
   "backend/src/middlewares/venteUpload.js": {
-    "mtime": 1794105703.39316,
-    "seen": 1794106747.445248,
-    "ast_hash": "b6b0e36cfff27a6f27c2805abb1c0e15",
+    "mtime": 1794133055.232682,
+    "seen": 1794134620.2340276,
+    "ast_hash": "a9d942c3dcdd1a3a2a225179a5a874ea",
     "semantic_hash": ""
   },
   "backend/src/routes/authRoutes.js": {
-    "mtime": 1794073029.5879548,
-    "seen": 1794106747.4452534,
-    "ast_hash": "1b71a3adba4ff37eeb1e3127a8f8d14f",
+    "mtime": 1794132857.5894172,
+    "seen": 1794134620.2340329,
+    "ast_hash": "cc82a1cd2f54c8eabc53f3a920b5853e",
     "semantic_hash": ""
   },
   "backend/src/routes/environnementRoutes.js": {
@@ -264,15 +264,15 @@
     "semantic_hash": ""
   },
   "backend/src/routes/userRoutes.js": {
-    "mtime": 1794042541.0874276,
-    "seen": 1794059091.7455776,
-    "ast_hash": "783688a78020c5ec38372f225c893391",
+    "mtime": 1794133061.116485,
+    "seen": 1794134620.236337,
+    "ast_hash": "5af6be776315c5c5d84757817a87c143",
     "semantic_hash": ""
   },
   "backend/src/routes/venteRoutes.js": {
-    "mtime": 1794118849.185319,
-    "seen": 1794119657.7494392,
-    "ast_hash": "cbc03b1b29131a60edf0a32893c1f98f",
+    "mtime": 1794133200.5571444,
+    "seen": 1794134620.2363412,
+    "ast_hash": "b7b27946a16276bee02dcb1e1111f6fd",
     "semantic_hash": ""
   },
   "backend/src/services/adminAreaResolver.js": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "backend/src/services/venteStorage.js": {
-    "mtime": 1794042541.0918207,
-    "seen": 1794059091.7471015,
-    "ast_hash": "df3bd693f692e2f6c0182a9f6d3aa2f3",
+    "mtime": 1794133044.052914,
+    "seen": 1794134620.2405803,
+    "ast_hash": "b3fc20dc3455b0c055f6f86aa3fb07fd",
     "semantic_hash": ""
   },
   "backend/src/utils/publicUrls.js": {
@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "frontend/src/api/client.js": {
-    "mtime": 1794073029.5951593,
-    "seen": 1794106747.4526262,
-    "ast_hash": "3815144779e2d7ec195b7e0c9ab4a15b",
+    "mtime": 1794134897.4363127,
+    "seen": 1794134924.3899357,
+    "ast_hash": "a653c4de741f9e404a9920c3ecb0ffa0",
     "semantic_hash": ""
   },
   "frontend/src/api/geocodeApi.js": {
@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "frontend/src/auth/AuthProvider.jsx": {
-    "mtime": 1794073029.5960624,
-    "seen": 1794106747.4539888,
-    "ast_hash": "e46b4899233b2e5fb28bd6376cd7aa9c",
+    "mtime": 1794134887.226991,
+    "seen": 1794134924.3914866,
+    "ast_hash": "296497b477ae3ddae66c66031aede330",
     "semantic_hash": ""
   },
   "frontend/src/auth/authContext.js": {
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/map/ParcelleDetailView.jsx": {
-    "mtime": 1794119468.8979592,
-    "seen": 1794119657.7699637,
-    "ast_hash": "9d849d5798ced18e3cff3c4ca9b22817",
+    "mtime": 1794134736.7492611,
+    "seen": 1794134766.9158452,
+    "ast_hash": "1f853e2381ebc15eea6e9e024d7c00b2",
     "semantic_hash": ""
   },
   "frontend/src/components/map/ParcelleLayer.jsx": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/parcelle/ParcelleStatusBadge.jsx": {
-    "mtime": 1793764592.3392844,
-    "seen": 1793990505.4315522,
-    "ast_hash": "5685cafae57f01d83360ccb1288fee16",
+    "mtime": 1794128053.4101346,
+    "seen": 1794134620.2541096,
+    "ast_hash": "569c37f29e8cea6fe5d026bcd90b945f",
     "semantic_hash": ""
   },
   "frontend/src/components/shared/BackButton.jsx": {
@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/OneParcelle.jsx": {
-    "mtime": 1794073130.39607,
-    "seen": 1794106747.4675908,
-    "ast_hash": "88c86d7eedf5d45db2b5b765bc895fd8",
+    "mtime": 1794134522.5954666,
+    "seen": 1794134620.264394,
+    "ast_hash": "a813100d42fa880573496c7a3c47f73b",
     "semantic_hash": ""
   },
   "frontend/src/pages/ParcellesPage.jsx": {
@@ -720,21 +720,21 @@
     "semantic_hash": ""
   },
   "backend/src/config/uploads.js": {
-    "mtime": 1794042541.0790024,
-    "seen": 1794059091.737801,
-    "ast_hash": "a45be30965e4612ad784b0964c839e1b",
+    "mtime": 1794132787.3931372,
+    "seen": 1794134620.2269285,
+    "ast_hash": "4e5e4266b2d68d804f7dfe8962511830",
     "semantic_hash": ""
   },
   "backend/src/middlewares/compteUpload.js": {
-    "mtime": 1794042541.086311,
-    "seen": 1794059091.743249,
-    "ast_hash": "16f850b03f9d3bd6ed7ed078b1e75084",
+    "mtime": 1794133055.232682,
+    "seen": 1794134620.2339652,
+    "ast_hash": "51c9f181009b8a5ed919da824c69df3f",
     "semantic_hash": ""
   },
   "backend/src/services/compteStorage.js": {
-    "mtime": 1794042541.0898097,
-    "seen": 1794059091.7460415,
-    "ast_hash": "4e8cea974fe205531c5c3808a7274a20",
+    "mtime": 1794133200.5571444,
+    "seen": 1794134620.2367556,
+    "ast_hash": "c95407cfbde4640c71b2f5cfd4cd2728",
     "semantic_hash": ""
   },
   "backend/src/services/compteCin.js": {
@@ -744,9 +744,9 @@
     "semantic_hash": ""
   },
   "backend/src/services/compteRegistration.js": {
-    "mtime": 1794073029.5901794,
-    "seen": 1794106747.4486995,
-    "ast_hash": "1c64bed40f4d406f94d6f0b01aa2d8d4",
+    "mtime": 1794134451.0092273,
+    "seen": 1794134620.2367513,
+    "ast_hash": "be759b73e9c9b5bbc78f52eaad3ee418",
     "semantic_hash": ""
   },
   "frontend/src/components/auth/AuthLayout.jsx": {
@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   "frontend/src/services/signupService.js": {
-    "mtime": 1794073029.617034,
-    "seen": 1794106747.4723747,
-    "ast_hash": "93fdb5737ec259beba640fd515b74003",
+    "mtime": 1794134466.8484983,
+    "seen": 1794134620.2715592,
+    "ast_hash": "27ead50e1cd414a583916b0e8c98ba07",
     "semantic_hash": ""
   },
   "backend/scripts/migrate-invitation.js": {
@@ -828,9 +828,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/auth/SignupForm.jsx": {
-    "mtime": 1794119256.5020347,
-    "seen": 1794119657.7662005,
-    "ast_hash": "ffe337035af396b0912d5a4935ee77da",
+    "mtime": 1794134569.2487123,
+    "seen": 1794134620.2494397,
+    "ast_hash": "43868b3c1e6c07307d1742e7f2364143",
     "semantic_hash": ""
   },
   "frontend/src/pages/auth/AdminRegisterPage.jsx": {
@@ -858,9 +858,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/profile/VerificationCard.jsx": {
-    "mtime": 1794127540.8392217,
-    "seen": 1794127716.9174604,
-    "ast_hash": "4d045eacea642c9eb61cf7c5d2a6efc2",
+    "mtime": 1794134532.5085151,
+    "seen": 1794134620.2699018,
+    "ast_hash": "c2b2fe86ec11396ca7114b59dc517a33",
     "semantic_hash": ""
   },
   "frontend/src/pages/profile/profileStyles.js": {
@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/profile/AdminCompteReviewPage.jsx": {
-    "mtime": 1794073029.6104674,
-    "seen": 1794106747.4700007,
-    "ast_hash": "b9125d6ee275d8e1bf17033ab9da6063",
+    "mtime": 1794134697.3049397,
+    "seen": 1794134722.8370988,
+    "ast_hash": "ddb8b01ee2e14af685c6a54b2633484c",
     "semantic_hash": ""
   },
   "backend/scripts/migrate-lot1.js": {
@@ -1074,9 +1074,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/demande/ReserverModal.jsx": {
-    "mtime": 1794073130.3910668,
-    "seen": 1794106747.4564064,
-    "ast_hash": "b0f67f2525b68e1a3cf08c6f6e6ef65b",
+    "mtime": 1794134499.6097822,
+    "seen": 1794134620.25056,
+    "ast_hash": "47f0855d8e89396f77509660d5a5095d",
     "semantic_hash": ""
   },
   "frontend/src/components/demande/StatutDemandeBadge.jsx": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/parcelle/AcheterButton.jsx": {
-    "mtime": 1794073130.3920684,
-    "seen": 1794106747.4601023,
-    "ast_hash": "18be2804019f0a287c01b492a53b56d7",
+    "mtime": 1794134732.7092571,
+    "seen": 1794134766.9172864,
+    "ast_hash": "9bf1bd3dc99201697e571d2124e11daf",
     "semantic_hash": ""
   },
   "frontend/src/components/shared/AccessRestreint.jsx": {
@@ -1296,9 +1296,9 @@
     "semantic_hash": ""
   },
   "backend/src/middlewares/venteLeveUpload.js": {
-    "mtime": 1794118588.1451728,
-    "seen": 1794119657.7436078,
-    "ast_hash": "56bb1e48d66351f1ce6fdf241b56a9a7",
+    "mtime": 1794133055.232682,
+    "seen": 1794134620.2339733,
+    "ast_hash": "d738b9e0832e0ac0abc6cb5a1161d7f4",
     "semantic_hash": ""
   },
   "backend/src/services/venteLeve.js": {
@@ -1325,10 +1325,40 @@
     "ast_hash": "f392bdb77a8be8efacafc0b2dce752c1",
     "semantic_hash": ""
   },
+  "backend/src/services/compteView.js": {
+    "mtime": 1794134420.3652165,
+    "seen": 1794134620.2367604,
+    "ast_hash": "e385e0b049f9eaa4c2e41c6403dcbe43",
+    "semantic_hash": ""
+  },
+  "backend/src/services/uploadcare.js": {
+    "mtime": 1794133200.5571444,
+    "seen": 1794134620.2398534,
+    "ast_hash": "a6bc1c492cfcc706dd19a75e64bad30b",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/verification/VerificationRequiredModal.jsx": {
+    "mtime": 1794134740.6946497,
+    "seen": 1794134766.923721,
+    "ast_hash": "8968be3b4a52ffecdd6b4b19e6092570",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/compteVerification.js": {
+    "mtime": 1794134483.1771247,
+    "seen": 1794134620.2705014,
+    "ast_hash": "fdd27a075c4587a41623ff4cd2e3403b",
+    "semantic_hash": ""
+  },
+  "frontend/src/auth/authStorage.js": {
+    "mtime": 1794134882.654221,
+    "seen": 1794134924.3916914,
+    "ast_hash": "a548b0b6759ee6a70b16cf2df77c6ecc",
+    "semantic_hash": ""
+  },
   "backend/package-lock.json": {
-    "mtime": 1794042541.07017,
-    "seen": 1794059091.7664542,
-    "ast_hash": "26c25226590af45d9631ad2331035192",
+    "mtime": 1794131931.5098622,
+    "seen": 1794134620.275917,
+    "ast_hash": "ba5ebfdedd101e25fd4900ad65035e00",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

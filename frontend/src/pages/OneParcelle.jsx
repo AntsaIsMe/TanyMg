@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useParcelle } from "../hooks/useParcelle";
 import { useAuth } from "../auth/authContext";
+import { estCompteVerifie } from "../services/compteVerification";
 import ParcelleDetailView from "../components/map/ParcelleDetailView";
 import BackButton from "../components/shared/BackButton";
 import ReserverModal from "../components/demande/ReserverModal";
+import VerificationRequiredModal from "../components/verification/VerificationRequiredModal";
 
 /**
  * Page component for displaying a single parcel's detailed information.
@@ -13,7 +15,8 @@ export default function OneParcelle() {
     const { id } = useParams();
     const { parcelle, loading, error } = useParcelle(id);
     const { compte } = useAuth();
-    const [reserveOpen, setReserveOpen] = useState(false);
+    const [reserveType, setReserveType] = useState(null);
+    const [verificationOpen, setVerificationOpen] = useState(false);
 
     if (loading) {
         return (
@@ -44,8 +47,16 @@ export default function OneParcelle() {
     const canReserve =
         parcelle.code_statut === "disponible" &&
         compte?.code_role === "USER" &&
-        compte?.verifie === true &&
         parcelle.numero_compte !== compte?.numero_compte;
+
+    const handleAction = (type) => {
+        if (!estCompteVerifie(compte)) {
+            setVerificationOpen(true);
+            return;
+        }
+
+        setReserveType(type);
+    };
 
     return (
         <div className="px-4 relative">
@@ -55,12 +66,19 @@ export default function OneParcelle() {
             <ParcelleDetailView
                 parcelle={parcelle}
                 canReserve={canReserve}
-                onReserve={() => setReserveOpen(true)}
+                onAction={handleAction}
             />
-            {reserveOpen && (
+            {reserveType && (
                 <ReserverModal
                     parcelle={parcelle}
-                    onClose={() => setReserveOpen(false)}
+                    initialType={reserveType}
+                    onClose={() => setReserveType(null)}
+                />
+            )}
+            {verificationOpen && (
+                <VerificationRequiredModal
+                    compte={compte}
+                    onClose={() => setVerificationOpen(false)}
                 />
             )}
         </div>

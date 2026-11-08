@@ -35,9 +35,9 @@ const TYPES = [
   },
 ];
 
-export default function ReserverModal({ parcelle, onClose, onCreated }) {
+export default function ReserverModal({ parcelle, initialType = 'visite', onClose, onCreated }) {
   const [step, setStep] = useState(1);
-  const [type, setType] = useState('visite');
+  const [type, setType] = useState(initialType === 'achat' ? 'achat' : 'visite');
   const [disponibilites, setDisponibilites] = useState([]);
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);

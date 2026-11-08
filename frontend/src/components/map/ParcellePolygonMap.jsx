@@ -55,7 +55,7 @@ export default function ParcellePolygonMap({
 
   return (
     <figure className={className}>
-      <div className="h-64 w-full overflow-hidden rounded-lg border border-primary/15 sm:h-72">
+      <div className="isolate h-64 w-full overflow-hidden rounded-lg border border-primary/15 sm:h-72">
         <MapContainer
           center={center}
           zoom={16}

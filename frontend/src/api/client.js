@@ -4,6 +4,7 @@
  * Seul ce module a le droit d'appeler `fetch`. Les services, les hooks et les
  * composants passent par les fonctions exposées ici.
  */
+import { readSession } from '../auth/authStorage';
 
 const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL ?? '';
 
@@ -41,9 +42,7 @@ export async function requestJson(
 
   if (body !== undefined && !isFormData) headers['Content-Type'] = 'application/json';
 
-  // ponytail: auto-inject token from sessionStorage if not explicitly provided
-  const session = sessionStorage.getItem('tany.session');
-  const activeToken = token || (session ? JSON.parse(session).token : null);
+  const activeToken = token || readSession()?.token || null;
 
   if (activeToken) headers.Authorization = `Bearer ${activeToken}`;
 
@@ -82,8 +81,7 @@ export async function requestJson(
  */
 export async function requestBlob(path, { token } = {}) {
   const headers = {};
-  const session = sessionStorage.getItem('tany.session');
-  const activeToken = token || (session ? JSON.parse(session).token : null);
+  const activeToken = token || readSession()?.token || null;
 
   if (activeToken) headers.Authorization = `Bearer ${activeToken}`;
 

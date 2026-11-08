@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Clock3, ShieldAlert, ShieldCheck } from "lucide-react";
 import { uploadCin } from "../../api/authApi";
 import { useAuth } from "../../auth/authContext";
+import { verificationStatusOf } from "../../services/compteVerification";
 import FileField from "../../components/auth/FileField";
 import FormAlert from "../../components/auth/FormAlert";
 import { validateCinFile } from "../../services/signupService";
@@ -35,22 +36,9 @@ const STATUS = {
   },
 };
 
-function statusOf(compte) {
-  if (compte.statut_validation) {
-    if (compte.statut_validation === "valide") return "verifie";
-    return compte.statut_validation;
-  }
-  if (compte.verification_statut) {
-    if (compte.verification_statut === "valide") return "verifie";
-    return compte.verification_statut;
-  }
-  if (compte.verifie) return "verifie";
-  return compte.cin_soumis ? "en_attente" : "non_verifie";
-}
-
 export default function VerificationCard({ compte }) {
   const { setCompte } = useAuth();
-  const status = statusOf(compte);
+  const status = verificationStatusOf(compte);
   const [open, setOpen] = useState(status === "non_verifie");
   const [files, setFiles] = useState({ recto: null, verso: null });
   const [errors, setErrors] = useState({});

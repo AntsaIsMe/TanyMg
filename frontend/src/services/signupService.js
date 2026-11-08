@@ -45,8 +45,8 @@ export const SIGNUP_STEPS = [
 
 /** Champs validés par étape, utilisés pour ne remplacer que leurs erreurs. */
 export const STEP_FIELDS = {
-  identite: ['nom', 'telephone', 'adresse', 'cinNumero'],
-  profil: ['role', 'cinRecto', 'cinVerso'],
+  identite: ['nom', 'telephone', 'adresse'],
+  profil: ['role', 'cinNumero', 'cinRecto', 'cinVerso'],
   compte: ['password', 'confirmPassword'],
 };
 
@@ -136,19 +136,37 @@ export const validateSignupStep = (stepKey, values, { requireRole = true } = {})
       nom: validateNom(values.nom.trim()),
       telephone: validateTelephone(values.telephone),
       adresse: validateAdresse(values.adresse.trim()),
-      cinNumero: validateCinNumero(values.cinNumero),
     });
   }
 
   if (stepKey === 'profil') {
+    // Le CIN est facultatif, mais ses trois éléments vont ensemble.
+    const cinNumero = normalizeCinNumero(values.cinNumero);
+    const cinStarted = Boolean(
+      cinNumero || values.cinRecto || values.cinVerso
+    );
+
     return compact({
       role: requireRole
         ? findSignupRole(values.role)
           ? undefined
           : 'Choisissez votre profil.'
         : undefined,
-      cinRecto: validateCinFile(values.cinRecto, 'La face'),
-      cinVerso: validateCinFile(values.cinVerso, 'Le dos'),
+      cinNumero:
+        validateCinNumero(values.cinNumero) ??
+        (cinStarted && !cinNumero
+          ? 'Le numéro CIN est requis quand vous ajoutez les photos.'
+          : undefined),
+      cinRecto:
+        validateCinFile(values.cinRecto, 'La face') ??
+        (cinStarted && !values.cinRecto
+          ? 'La face recto est requise quand vous renseignez le CIN.'
+          : undefined),
+      cinVerso:
+        validateCinFile(values.cinVerso, 'Le dos') ??
+        (cinStarted && !values.cinVerso
+          ? 'La face verso est requise quand vous renseignez le CIN.'
+          : undefined),
     });
   }
 

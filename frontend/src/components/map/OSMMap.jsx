@@ -201,7 +201,7 @@ const OSMMap = () => {
         : undefined;
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative isolate h-full w-full">
       <SearchBox
         onPlaceSelected={handlePlaceSelected}
         activeArea={activeArea}
