@@ -5,8 +5,34 @@ import { createExtractorFromData } from "node-unrar-js";
 const ACCEPTED_TERRAIN_EXTENSIONS = new Set([".geojson", ".json", ".js", ".zip", ".rar"]);
 const POLYGON_TYPES = new Set(["Polygon", "MultiPolygon"]);
 const MAX_FEATURES = 100;
-const MAX_ARCHIVE_ENTRIES = 300;
-const MAX_UNCOMPRESSED_BYTES = 20 * 1024 * 1024;
+const MAX_ARCHIVE_ENTRIES = 200;
+const MAX_UNCOMPRESSED_BYTES = 50 * 1024 * 1024;
+
+/** Detecte une archive a partir de ses octets, pas de son extension. */
+function detectArchiveType(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 4) return null;
+
+  if (buffer[0] === 0x50 && buffer[1] === 0x4b) return "zip";
+  if (
+    buffer[0] === 0x52 &&
+    buffer[1] === 0x61 &&
+    buffer[2] === 0x72 &&
+    buffer[3] === 0x21
+  ) {
+    return "rar";
+  }
+
+  return null;
+}
+
+function assertSafeEntryName(name) {
+  const normalized = String(name || "").replace(/\\/g, "/");
+  if (normalized.includes("\0") || normalized.split("/").includes("..")) {
+    throw new TerrainImportError(
+      "Archive refusee : un chemin contient '..' ou un caractere interdit."
+    );
+  }
+}
 
 /**
  * Erreur de lecture du document terrain, convertie en reponse 400 par le controleur.
@@ -253,6 +279,17 @@ function collectionFromZip(buffer) {
     throw new TerrainImportError("Archive ZIP trop volumineuse : trop de fichiers.");
   }
 
+  let uncompressedBytes = 0;
+  for (const entry of entries) {
+    assertSafeEntryName(entry.entryName);
+    uncompressedBytes += Number(entry.header.size || 0);
+    if (uncompressedBytes > MAX_UNCOMPRESSED_BYTES) {
+      throw new TerrainImportError(
+        "Archive ZIP trop volumineuse une fois decompressee (maximum 50 Mo)."
+      );
+    }
+  }
+
   const candidates = entries
     .filter((entry) => isDataEntry(entry.entryName))
     .sort((a, b) => entryScore(b.entryName) - entryScore(a.entryName));
@@ -286,6 +323,17 @@ async function collectionFromRar(buffer) {
 
   if (headers.length > MAX_ARCHIVE_ENTRIES) {
     throw new TerrainImportError("Archive RAR trop volumineuse : trop de fichiers.");
+  }
+
+  let uncompressedBytes = 0;
+  for (const header of headers) {
+    assertSafeEntryName(header.name);
+    uncompressedBytes += Number(header.unpSize || 0);
+    if (uncompressedBytes > MAX_UNCOMPRESSED_BYTES) {
+      throw new TerrainImportError(
+        "Archive RAR trop volumineuse une fois decompressee (maximum 50 Mo)."
+      );
+    }
   }
 
   const candidates = headers
@@ -333,10 +381,16 @@ export async function extractFeatures(buffer, filename) {
   }
 
   let collection;
-  if (extension === ".zip") {
+  const archiveType = detectArchiveType(buffer);
+
+  if (archiveType === "zip") {
     collection = collectionFromZip(buffer);
-  } else if (extension === ".rar") {
+  } else if (archiveType === "rar") {
     collection = await collectionFromRar(buffer);
+  } else if (extension === ".zip" || extension === ".rar") {
+    throw new TerrainImportError(
+      "Le fichier ne correspond pas a une archive ZIP ou RAR valide."
+    );
   } else {
     collection = collectionFromText(buffer.toString("utf8"), filename);
     if (!collection) {
@@ -386,6 +440,28 @@ export function readPropertyNumber(properties, keys) {
       typeof raw === "string" ? raw.replace(/\s/g, "").replace(",", ".") : raw;
     const number = Number(value);
     if (Number.isFinite(number) && number >= 0) return number;
+  }
+
+  return null;
+}
+
+/** Cherche une valeur texte dans les proprietes, sans tenir compte des accents. */
+export function readPropertyString(properties, keys) {
+  if (!properties || typeof properties !== "object") return null;
+
+  const normalizeKey = (value) =>
+    String(value ?? "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+
+  const wanted = new Set(keys.map(normalizeKey));
+  for (const [entryKey, raw] of Object.entries(properties)) {
+    if (!wanted.has(normalizeKey(entryKey))) continue;
+    if (raw === null || raw === undefined) continue;
+
+    const text = String(raw).trim();
+    if (text) return text;
   }
 
   return null;

@@ -12,7 +12,6 @@ import {
   TerrainImportError,
   extractFeatures,
   readPropertyNumber,
-  selectFeature,
 } from "../services/geojsonImport.js";
 import {
   removeVenteDirectory,
@@ -20,7 +19,26 @@ import {
   resolveUploadPath,
   saveVenteDocument,
 } from "../services/venteStorage.js";
-import { notifierAdminsNouvelleVente } from "../services/venteNotifications.js";
+import {
+  notifierAdminsLeveRecu,
+  notifierAdminsNouvelleVente,
+  notifierGeometreAffecte,
+  notifierVendeurDecision,
+} from "../services/venteNotifications.js";
+import {
+  APPROVABLE_STATUSES,
+  ASSIGNABLE_STATUSES,
+  HISTORIQUE_ACTIONS,
+  LEVE_STATUSES,
+  REFUSABLE_STATUSES,
+  VENTE_STATUTS,
+  VENTE_STATUSES,
+  enregistrerHistorique,
+} from "../services/venteWorkflow.js";
+import {
+  genererNumeroParcelle,
+  statutJuridiqueDepuisFoncier,
+} from "../services/venteLeve.js";
 
 const QUALITES_VENDEUR = new Set([
   "proprietaire",
@@ -33,21 +51,6 @@ const STATUTS_FONCIERS = new Set([
   "cadastre",
   "non_titre_certificat",
   "autre",
-]);
-const VENTE_STATUSES = new Set([
-  "en_attente",
-  "en_examen",
-  "geometre_assigne",
-  "geometre_soumis",
-  "approuvee",
-  "refusee",
-  "terminee",
-  "conclue",
-]);
-const ASSIGNABLE_STATUSES = new Set([
-  "en_attente",
-  "en_examen",
-  "geometre_assigne",
 ]);
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -112,6 +115,30 @@ function sendVenteError(res, error) {
 
 function fileFor(req, field) {
   return req.files?.[field]?.[0] || null;
+}
+
+function roleCourant(req) {
+  return req.auth?.role_compte || null;
+}
+
+function numeroCompteCourant(req) {
+  return req.auth?.numero_compte || null;
+}
+
+/**
+ * Vue volontairement limitee pour le geometre : identite du vendeur et
+ * localisation uniquement.
+ */
+function toGeometreVente(detail) {
+  return {
+    numero_vente: detail.numero_vente,
+    statut: detail.statut,
+    vendeur: {
+      nom_compte: detail.vendeur.nom_compte,
+      telephone_compte: detail.vendeur.telephone_compte,
+    },
+    localisation: detail.localisation,
+  };
 }
 
 function parseOptionalNumber(value, label, { min = 0 } = {}) {
@@ -285,6 +312,7 @@ async function getVenteDetail(client, numeroVente) {
             p.prix_parcelle,
             p.superficie_calculee_parcelle,
             p.superficie_declaree_parcelle,
+            ROUND(ST_Area(p.geom_parcelle::geography)::numeric, 2) AS superficie_geodesique,
             p.statut_juridique_parcelle,
             p.reference_titre_parcelle,
             p.methode_leve_parcelle,
@@ -320,6 +348,23 @@ async function getVenteDetail(client, numeroVente) {
      FROM document_vente
      WHERE numero_vente = $1
      ORDER BY type_document`,
+    [numeroVente]
+  );
+
+  const historique = await client.query(
+    `SELECT h.numero_historique,
+            h.action_historique,
+            h.ancien_statut,
+            h.nouveau_statut,
+            h.motif_historique,
+            h.created_at_historique,
+            h.numero_compte,
+            c.nom_compte,
+            c.telephone_compte
+       FROM vente_historique h
+       LEFT JOIN compte c ON c.numero_compte = h.numero_compte
+      WHERE h.numero_vente = $1
+      ORDER BY h.created_at_historique ASC, h.numero_historique ASC`,
     [numeroVente]
   );
 
@@ -374,6 +419,7 @@ async function getVenteDetail(client, numeroVente) {
           prix_parcelle: row.prix_parcelle,
           superficie_calculee_parcelle: row.superficie_calculee_parcelle,
           superficie_declaree_parcelle: row.superficie_declaree_parcelle,
+          superficie_geodesique: row.superficie_geodesique,
           statut_juridique_parcelle: row.statut_juridique_parcelle,
           reference_titre_parcelle: row.reference_titre_parcelle,
           methode_leve_parcelle: row.methode_leve_parcelle,
@@ -386,6 +432,21 @@ async function getVenteDetail(client, numeroVente) {
           geom_parcelle: row.geom_json ? JSON.parse(row.geom_json) : null,
         }
       : null,
+    historique: historique.rows.map((entry) => ({
+      numero_historique: entry.numero_historique,
+      action: entry.action_historique,
+      ancien_statut: entry.ancien_statut,
+      nouveau_statut: entry.nouveau_statut,
+      motif: entry.motif_historique,
+      created_at: entry.created_at_historique,
+      acteur: entry.numero_compte
+        ? {
+            numero_compte: entry.numero_compte,
+            nom_compte: entry.nom_compte,
+            telephone_compte: entry.telephone_compte,
+          }
+        : null,
+    })),
     documents: documents.rows.map((document) => ({
       type_document: document.type_document,
       nom_original_document: document.nom_original_document,
@@ -630,6 +691,14 @@ export const create = async (req, res) => {
       );
     }
 
+    await enregistrerHistorique(client, {
+      numeroVente,
+      numeroCompte,
+      action: HISTORIQUE_ACTIONS.DEPOT,
+      ancienStatut: null,
+      nouveauStatut: VENTE_STATUTS.EN_ATTENTE,
+    });
+
     await notifierAdminsNouvelleVente(client, { numeroVente });
 
     const detail = await getVenteDetail(client, numeroVente);
@@ -667,12 +736,37 @@ export const getAll = async (req, res) => {
       throw new VenteError("Statut de vente inconnu.");
     }
 
-    const values = [];
-    let where = "";
-    if (statut) {
-      values.push(statut);
-      where = `WHERE v.code_statut_vente = $${values.length}`;
+    const role = roleCourant(req);
+    const numeroCompte = numeroCompteCourant(req);
+
+    if (!["ADMIN", "USER", "GEOM"].includes(role)) {
+      throw new VenteError("Acces refuse.", 403);
     }
+
+    const values = [];
+    const conditions = [];
+
+    if (role === "GEOM") {
+      values.push(numeroCompte);
+      conditions.push(`v.numero_geometre = $${values.length}`);
+      conditions.push(
+        `v.code_statut_vente = '${VENTE_STATUTS.GEOMETRE_AFFECTE}'`
+      );
+    } else if (role === "USER") {
+      values.push(numeroCompte);
+      conditions.push(`v.numero_compte = $${values.length}`);
+      if (statut) {
+        values.push(statut);
+        conditions.push(`v.code_statut_vente = $${values.length}`);
+      }
+    } else if (statut) {
+      values.push(statut);
+      conditions.push(`v.code_statut_vente = $${values.length}`);
+    }
+
+    const where = conditions.length
+      ? `WHERE ${conditions.join(" AND ")}`
+      : "";
 
     const result = await pool.query(
       `SELECT v.numero_vente,
@@ -720,54 +814,58 @@ export const getAll = async (req, res) => {
       values
     );
 
-    const data = result.rows.map((row) => ({
-      numero_vente: row.numero_vente,
-      numero_parcelle: row.numero_parcelle,
-      numero_compte: row.numero_compte,
-      statut: {
-        code: row.code_statut_vente,
-        libelle: row.libelle_statut_vente,
-        couleur: row.couleur_statut_vente,
-      },
-      vendeur: {
+    const data = result.rows.map((row) => {
+      const detail = {
+        numero_vente: row.numero_vente,
+        numero_parcelle: row.numero_parcelle,
         numero_compte: row.numero_compte,
-        nom_compte: row.vendeur_nom_compte,
-        telephone_compte: row.vendeur_telephone_compte,
-        cin: row.cin_vendeur,
-        qualite: row.qualite_vendeur,
-      },
-      localisation: {
-        region: { code: row.code_region, nom: row.nom_region },
-        commune: { code: row.code_commune, nom: row.nom_commune },
-        fokontany: { code: row.code_fokontany, nom: row.nom_fokontany },
-        lieu_dit: row.lieu_dit,
-      },
-      declaration: {
-        prix: row.prix_declare_vente,
-        superficie_declaree: row.superficie_declaree_vente,
-        litige: row.litige_vente,
-        statut_foncier: row.statut_foncier_vente,
-        duplicata_titre: row.duplicata_titre_vente,
-      },
-      geometre: row.numero_geometre
-        ? {
-            numero_compte: row.numero_geometre,
-            nom_compte: row.geometre_nom_compte,
-          }
-        : null,
-      created_at_vente: row.created_at_vente,
-      parcelle: row.numero_parcelle
-        ? {
-            numero_parcelle: row.numero_parcelle,
-            prix_parcelle: row.prix_parcelle,
-            superficie_calculee_parcelle: row.superficie_calculee_parcelle,
-            superficie_declaree_parcelle: row.superficie_declaree_parcelle,
-            code_statut: row.code_statut,
-            libelle_statut: row.libelle_statut,
-            couleur_statut: row.couleur_statut,
-          }
-        : null,
-    }));
+        statut: {
+          code: row.code_statut_vente,
+          libelle: row.libelle_statut_vente,
+          couleur: row.couleur_statut_vente,
+        },
+        vendeur: {
+          numero_compte: row.numero_compte,
+          nom_compte: row.vendeur_nom_compte,
+          telephone_compte: row.vendeur_telephone_compte,
+          cin: row.cin_vendeur,
+          qualite: row.qualite_vendeur,
+        },
+        localisation: {
+          region: { code: row.code_region, nom: row.nom_region },
+          commune: { code: row.code_commune, nom: row.nom_commune },
+          fokontany: { code: row.code_fokontany, nom: row.nom_fokontany },
+          lieu_dit: row.lieu_dit,
+        },
+        declaration: {
+          prix: row.prix_declare_vente,
+          superficie_declaree: row.superficie_declaree_vente,
+          litige: row.litige_vente,
+          statut_foncier: row.statut_foncier_vente,
+          duplicata_titre: row.duplicata_titre_vente,
+        },
+        geometre: row.numero_geometre
+          ? {
+              numero_compte: row.numero_geometre,
+              nom_compte: row.geometre_nom_compte,
+            }
+          : null,
+        created_at_vente: row.created_at_vente,
+        parcelle: row.numero_parcelle
+          ? {
+              numero_parcelle: row.numero_parcelle,
+              prix_parcelle: row.prix_parcelle,
+              superficie_calculee_parcelle: row.superficie_calculee_parcelle,
+              superficie_declaree_parcelle: row.superficie_declaree_parcelle,
+              code_statut: row.code_statut,
+              libelle_statut: row.libelle_statut,
+              couleur_statut: row.couleur_statut,
+            }
+          : null,
+      };
+
+      return role === "GEOM" ? toGeometreVente(detail) : detail;
+    });
 
     return res.status(200).json({
       message: "ventes fetched successfully",
@@ -802,7 +900,7 @@ export const listGeometres = async (req, res) => {
 
 /**
  * PATCH /api/vente/:id/geometre
- * Affecte un geometre au dossier et passe le dossier en `geometre_assigne`.
+ * Affecte un geometre au dossier et passe le dossier en `geometre_affecte`.
  */
 export const assignGeometre = async (req, res) => {
   const client = await pool.connect();
@@ -829,7 +927,8 @@ export const assignGeometre = async (req, res) => {
       throw new VenteError("Dossier de vente introuvable.", 404);
     }
 
-    if (!ASSIGNABLE_STATUSES.has(venteResult.rows[0].code_statut_vente)) {
+    const ancienStatut = venteResult.rows[0].code_statut_vente;
+    if (!ASSIGNABLE_STATUSES.has(ancienStatut)) {
       throw new VenteError(
         "Ce dossier ne peut plus recevoir un geometre a ce stade.",
         409
@@ -852,17 +951,136 @@ export const assignGeometre = async (req, res) => {
       `UPDATE vente
           SET numero_geometre = $1,
               date_affectation_geometre = now(),
-              code_statut_vente = 'geometre_assigne',
+              code_statut_vente = $2,
               updated_at_vente = now()
-        WHERE numero_vente = $2`,
-      [numeroGeometre, numeroVente]
+        WHERE numero_vente = $3`,
+      [numeroGeometre, VENTE_STATUTS.GEOMETRE_AFFECTE, numeroVente]
     );
+
+    await enregistrerHistorique(client, {
+      numeroVente,
+      numeroCompte: numeroCompteCourant(req),
+      action: HISTORIQUE_ACTIONS.AFFECTATION,
+      ancienStatut,
+      nouveauStatut: VENTE_STATUTS.GEOMETRE_AFFECTE,
+    });
+
+    await notifierGeometreAffecte(client, {
+      numeroVente,
+      numeroGeometre,
+    });
 
     const detail = await getVenteDetail(client, numeroVente);
     await client.query("COMMIT");
 
     return res.status(200).json({
       message: "geometre assigned successfully",
+      data: detail,
+    });
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    return sendVenteError(res, error);
+  } finally {
+    client.release();
+  }
+};
+
+/**
+ * PATCH /api/vente/:id/statut
+ * Approuve ou refuse un dossier de vente avec un commentaire optionnel (requis
+ * en cas de refus). Reserve aux administrateurs.
+ */
+export const updateVenteStatut = async (req, res) => {
+  const client = await pool.connect();
+
+  try {
+    const numeroVente = parseVenteId(req.params.id);
+    const body = req.body || {};
+    const statut = body.statut;
+    const motif = String(body.motif ?? body.commentaire ?? "").trim();
+
+    if (!statut || ![VENTE_STATUTS.APPROUVEE, VENTE_STATUTS.REFUSEE].includes(statut)) {
+      throw new VenteError("Le statut doit etre 'approuvee' ou 'refusee'.", 400);
+    }
+
+    if (statut === VENTE_STATUTS.REFUSEE && !motif) {
+      throw new VenteError("Un motif est obligatoire pour un refus.", 400);
+    }
+
+    await client.query("BEGIN");
+
+    const venteResult = await client.query(
+      `SELECT code_statut_vente, numero_compte
+         FROM vente
+        WHERE numero_vente = $1
+        FOR UPDATE`,
+      [numeroVente]
+    );
+
+    if (venteResult.rows.length === 0) {
+      throw new VenteError("Dossier de vente introuvable.", 404);
+    }
+
+    const vente = venteResult.rows[0];
+    const ancienStatut = vente.code_statut_vente;
+
+    if (
+      statut === VENTE_STATUTS.APPROUVEE &&
+      !APPROVABLE_STATUSES.has(ancienStatut)
+    ) {
+      throw new VenteError(
+        "Un dossier ne peut etre approuve qu'a partir du statut 'leve_recu'.",
+        409
+      );
+    }
+
+    if (
+      statut === VENTE_STATUTS.REFUSEE &&
+      !REFUSABLE_STATUSES.has(ancienStatut)
+    ) {
+      throw new VenteError(
+        "Ce dossier ne peut plus etre refuse a ce stade.",
+        409
+      );
+    }
+
+    await client.query(
+      `UPDATE vente
+          SET code_statut_vente = $1,
+              commentaire_admin_vente = $2,
+              updated_at_vente = now()
+        WHERE numero_vente = $3`,
+      [
+        statut,
+        statut === VENTE_STATUTS.REFUSEE ? motif : null,
+        numeroVente,
+      ]
+    );
+
+    await enregistrerHistorique(client, {
+      numeroVente,
+      numeroCompte: numeroCompteCourant(req),
+      action:
+        statut === VENTE_STATUTS.APPROUVEE
+          ? HISTORIQUE_ACTIONS.APPROBATION
+          : HISTORIQUE_ACTIONS.REFUS,
+      ancienStatut,
+      nouveauStatut: statut,
+      motif: statut === VENTE_STATUTS.REFUSEE ? motif : null,
+    });
+
+    await notifierVendeurDecision(client, {
+      numeroVente,
+      numeroCompte: vente.numero_compte,
+      statut,
+      motif: statut === VENTE_STATUTS.REFUSEE ? motif : null,
+    });
+
+    const detail = await getVenteDetail(client, numeroVente);
+    await client.query("COMMIT");
+
+    return res.status(200).json({
+      message: `vente ${statut} successfully`,
       data: detail,
     });
   } catch (error) {
@@ -885,10 +1103,42 @@ export const getOne = async (req, res) => {
       return res.status(404).json({ error: "vente not found" });
     }
 
-    return res.status(200).json({
-      message: "vente fetched successfully",
-      data: detail,
-    });
+    const role = roleCourant(req);
+    const numeroCompte = numeroCompteCourant(req);
+
+    if (role === "ADMIN") {
+      return res.status(200).json({
+        message: "vente fetched successfully",
+        data: detail,
+      });
+    }
+
+    if (role === "USER") {
+      if (detail.numero_compte !== numeroCompte) {
+        return res.status(403).json({ error: "Acces refuse." });
+      }
+      return res.status(200).json({
+        message: "vente fetched successfully",
+        data: detail,
+      });
+    }
+
+    if (role === "GEOM") {
+      const affecte =
+        detail.geometre?.numero_compte === numeroCompte &&
+        LEVE_STATUSES.has(detail.statut.code);
+
+      if (!affecte) {
+        return res.status(403).json({ error: "Acces refuse." });
+      }
+
+      return res.status(200).json({
+        message: "vente fetched successfully",
+        data: toGeometreVente(detail),
+      });
+    }
+
+    return res.status(403).json({ error: "Acces refuse." });
   } catch (error) {
     return sendVenteError(res, error);
   }
@@ -908,9 +1158,13 @@ export const getDocument = async (req, res) => {
     }
 
     const result = await pool.query(
-      `SELECT chemin_document, nom_original_document, mime_document
-       FROM document_vente
-       WHERE numero_vente = $1 AND type_document = $2`,
+      `SELECT d.chemin_document,
+              d.nom_original_document,
+              d.mime_document,
+              v.numero_compte
+       FROM document_vente d
+       JOIN vente v ON v.numero_vente = d.numero_vente
+       WHERE d.numero_vente = $1 AND d.type_document = $2`,
       [numeroVente, type]
     );
 
@@ -919,6 +1173,12 @@ export const getDocument = async (req, res) => {
     }
 
     const document = result.rows[0];
+    const role = roleCourant(req);
+    const proprietaire = document.numero_compte === numeroCompteCourant(req);
+
+    if (role !== "ADMIN" && !(role === "USER" && proprietaire)) {
+      return res.status(403).json({ error: "Acces refuse." });
+    }
     const absolutePath = resolveUploadPath(document.chemin_document);
     if (!absolutePath) {
       console.error("Chemin de document invalide", document.chemin_document);
@@ -948,3 +1208,262 @@ export const getDocument = async (req, res) => {
     return sendVenteError(res, error);
   }
 };
+
+/**
+ * POST /api/vente/:id/leve
+ * Recoit le leve du geometre, enregistre le polygone et controle les
+ * empiètements avec les parcelles existantes.
+ */
+export const uploadLeve = async (req, res) => {
+  const client = await pool.connect();
+
+  try {
+    const numeroVente = parseVenteId(req.params.id);
+    const numeroGeometre = numeroCompteCourant(req);
+
+    if (!req.file) {
+      throw new VenteError("Le fichier de leve est requis.", 400);
+    }
+
+    if (!numeroGeometre) {
+      throw new VenteError("Acces refuse.", 403);
+    }
+
+    const acces = await pool.query(
+      `SELECT numero_geometre, code_statut_vente
+         FROM vente
+        WHERE numero_vente = $1`,
+      [numeroVente]
+    );
+
+    if (acces.rows.length === 0) {
+      throw new VenteError("Dossier de vente introuvable.", 404);
+    }
+
+    if (acces.rows[0].numero_geometre !== numeroGeometre) {
+      throw new VenteError("Ce dossier ne vous est pas affecte.", 403);
+    }
+
+    if (!LEVE_STATUSES.has(acces.rows[0].code_statut_vente)) {
+      throw new VenteError(
+        "Le leve ne peut plus etre envoye pour ce dossier.",
+        409
+      );
+    }
+
+    const imported = await extractFeatures(
+      req.file.buffer,
+      req.file.originalname
+    );
+    const feature = imported.features[0];
+    const geometrie = JSON.stringify(feature.geometry);
+
+    await client.query("BEGIN");
+
+    const venteResult = await client.query(
+      `SELECT v.numero_vente,
+              v.numero_parcelle,
+              v.numero_compte,
+              v.code_statut_vente,
+              v.numero_geometre,
+              v.prix_declare_vente,
+              v.superficie_declaree_vente,
+              v.litige_vente,
+              v.statut_foncier_vente,
+              f.nom_fokontany
+         FROM vente v
+         LEFT JOIN fokontany f ON f.code_fokontany = v.code_fokontany
+        WHERE v.numero_vente = $1
+        FOR UPDATE OF v`,
+      [numeroVente]
+    );
+
+    if (venteResult.rows.length === 0) {
+      throw new VenteError("Dossier de vente introuvable.", 404);
+    }
+
+    const vente = venteResult.rows[0];
+
+    if (vente.numero_geometre !== numeroGeometre) {
+      throw new VenteError("Ce dossier ne vous est pas affecte.", 403);
+    }
+
+    if (!LEVE_STATUSES.has(vente.code_statut_vente)) {
+      throw new VenteError(
+        "Le leve ne peut plus etre envoye pour ce dossier.",
+        409
+      );
+    }
+
+    const ancienStatut = vente.code_statut_vente;
+    const correction = Boolean(vente.numero_parcelle);
+    let numeroParcelle = vente.numero_parcelle;
+
+    await client.query("SAVEPOINT avant_ecriture_parcelle");
+
+    const statutJuridique = statutJuridiqueDepuisFoncier(
+      vente.statut_foncier_vente
+    );
+
+    if (numeroParcelle) {
+      await client.query(
+        `UPDATE parcelle
+            SET geom_parcelle = ST_Multi(
+                  ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON($1), 4326))
+                ),
+                superficie_declaree_parcelle = $2,
+                prix_parcelle = $3,
+                statut_juridique_parcelle = $4,
+                methode_leve_parcelle = 'digitalisation',
+                date_leve_parcelle = CURRENT_DATE,
+                litige_parcelle = $5
+          WHERE numero_parcelle = $6`,
+        [
+          geometrie,
+          vente.superficie_declaree_vente,
+          vente.prix_declare_vente,
+          statutJuridique,
+          vente.litige_vente,
+          numeroParcelle,
+        ]
+      );
+    } else {
+      numeroParcelle = await genererNumeroParcelle(client, {
+        properties: feature.properties,
+        nomFokontany: vente.nom_fokontany,
+      });
+
+      await client.query(
+        `INSERT INTO parcelle (
+           numero_parcelle,
+           geom_parcelle,
+           superficie_declaree_parcelle,
+           prix_parcelle,
+           statut_juridique_parcelle,
+           methode_leve_parcelle,
+           date_leve_parcelle,
+           litige_parcelle,
+           code_statut,
+           numero_compte
+         ) VALUES (
+           $1,
+           ST_Multi(ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON($2), 4326))),
+           $3,
+           $4,
+           $5,
+           'digitalisation',
+           CURRENT_DATE,
+           $6,
+           'disponible',
+           $7
+         )`,
+        [
+          numeroParcelle,
+          geometrie,
+          vente.superficie_declaree_vente,
+          vente.prix_declare_vente,
+          statutJuridique,
+          vente.litige_vente,
+          vente.numero_compte,
+        ]
+      );
+    }
+
+    const conflits = await client.query(
+      `SELECT p.numero_parcelle,
+              p.superficie_calculee_parcelle
+         FROM parcelle p
+        WHERE p.numero_parcelle <> $1
+          AND ST_Intersects(
+                p.geom_parcelle,
+                ST_SetSRID(ST_GeomFromGeoJSON($2), 4326)
+              )
+        ORDER BY p.numero_parcelle`,
+      [numeroParcelle, geometrie]
+    );
+
+    if (conflits.rowCount > 0) {
+      await client.query("ROLLBACK TO SAVEPOINT avant_ecriture_parcelle");
+
+      const references = conflits.rows
+        .map((parcelle) => parcelle.numero_parcelle)
+        .join(", ");
+      const motif = `Empiètement détecté avec les parcelles : ${references}.`;
+
+      await client.query(
+        `UPDATE vente
+            SET code_statut_vente = $1,
+                commentaire_admin_vente = $2,
+                updated_at_vente = now()
+          WHERE numero_vente = $3`,
+        [VENTE_STATUTS.REFUSEE, motif, numeroVente]
+      );
+
+      await enregistrerHistorique(client, {
+        numeroVente,
+        numeroCompte: numeroGeometre,
+        action: HISTORIQUE_ACTIONS.REFUS_AUTO,
+        ancienStatut,
+        nouveauStatut: VENTE_STATUTS.REFUSEE,
+        motif,
+      });
+
+      await notifierVendeurDecision(client, {
+        numeroVente,
+        numeroCompte: vente.numero_compte,
+        statut: VENTE_STATUTS.REFUSEE,
+        motif,
+      });
+
+      const detail = await getVenteDetail(client, numeroVente);
+      await client.query("COMMIT");
+
+      return res.status(200).json({
+        message: "leve refuse automatiquement",
+        refus_automatique: {
+          parcelles: conflits.rows,
+        },
+        data: toGeometreVente(detail),
+      });
+    }
+
+    await client.query(
+      `UPDATE vente
+          SET numero_parcelle = $1,
+              code_statut_vente = $2,
+              commentaire_admin_vente = NULL,
+              updated_at_vente = now()
+        WHERE numero_vente = $3`,
+      [numeroParcelle, VENTE_STATUTS.LEVE_RECU, numeroVente]
+    );
+
+    await enregistrerHistorique(client, {
+      numeroVente,
+      numeroCompte: numeroGeometre,
+      action: correction
+        ? HISTORIQUE_ACTIONS.LEVE_CORRECTION
+        : HISTORIQUE_ACTIONS.LEVE,
+      ancienStatut,
+      nouveauStatut: VENTE_STATUTS.LEVE_RECU,
+    });
+
+    await notifierAdminsLeveRecu(client, {
+      numeroVente,
+      numeroParcelle,
+    });
+
+    const detail = await getVenteDetail(client, numeroVente);
+    await client.query("COMMIT");
+
+    return res.status(200).json({
+      message: `leve enregistre pour la parcelle ${numeroParcelle}`,
+      data: toGeometreVente(detail),
+    });
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    return sendVenteError(res, error);
+  } finally {
+    client.release();
+  }
+};
+
