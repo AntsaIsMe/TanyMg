@@ -475,6 +475,60 @@ export const components = {
     GeoJsonMultiPolygon: geometry,
     Parcelle: parcelle,
     Environnement: environnement,
+
+    ItineraireEnvelope: {
+      type: "object",
+      required: ["message", "data"],
+      properties: {
+        message: { type: "string", example: "itineraire fetched successfully" },
+        data: {
+          type: "object",
+          required: ["found", "mode", "distance_m", "duration_s", "geometry", "destination"],
+          properties: {
+            found: { type: "boolean", example: true, description: "Un itinéraire routier a été trouvé." },
+            mode: { type: "string", enum: ["driving", "foot"], example: "driving", description: "Profil de routage demandé." },
+            distance_m: { type: "integer", example: 5663, description: "Distance totale de l'itinéraire, en mètres." },
+            duration_s: { type: "integer", example: 916, description: "Durée estimée de l'itinéraire, en secondes." },
+            geometry: {
+              type: "object",
+              description: "Tracé de l'itinéraire, GeoJSON LineString ([longitude, latitude]).",
+              required: ["type", "coordinates"],
+              properties: {
+                type: { type: "string", enum: ["LineString"], example: "LineString" },
+                coordinates: {
+                  type: "array",
+                  items: {
+                    type: "array",
+                    items: { type: "number", minItems: 2, maxItems: 2 },
+                    minItems: 2,
+                  },
+                  example: [[47.5, -18.9], [47.52, -18.88]],
+                },
+              },
+            },
+            destination: {
+              type: "object",
+              description: "Centre de la parcelle (calculé avec ST_PointOnSurface).",
+              required: ["lat", "lon"],
+              properties: {
+                lat: { type: "number", example: -18.8823 },
+                lon: { type: "number", example: 47.5209 },
+              },
+            },
+            arrival: {
+              type: "object",
+              description: "Dernier point routier du tracé, raccord au dernier tronçon vers le centre.",
+              required: ["lat", "lon"],
+              properties: {
+                lat: { type: "number", example: -18.8794 },
+                lon: { type: "number", example: 47.5212 },
+              },
+            },
+            attribution: { type: "string", example: "© OpenRouteService, OpenStreetMap contributors" },
+          },
+        },
+      },
+    },
     Statut: statut,
     Fournir: fournir,
     Compte: compte,

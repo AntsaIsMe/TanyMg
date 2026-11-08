@@ -119,7 +119,9 @@ export const getOne = async (req, res) => {
     const result = await pool.query(
       `SELECT p.*,
               s.libelle_statut, s.couleur_statut,
-              r.nom_region as region, c.nom_commune as commune, f.nom_fokontany as fokontany
+              r.nom_region as region, c.nom_commune as commune, f.nom_fokontany as fokontany,
+              ST_Y(ST_PointOnSurface(p.geom_parcelle)) AS centre_lat,
+              ST_X(ST_PointOnSurface(p.geom_parcelle)) AS centre_lon
        FROM parcelle p
        LEFT JOIN statut s ON p.code_statut = s.code_statut
        LEFT JOIN region r ON ST_Intersects(p.geom_parcelle, r.geom_region)
@@ -129,11 +131,14 @@ export const getOne = async (req, res) => {
        LIMIT 1`,
       [id]
     );
-
     if (result.rows.length === 0) {
       return res.status(404).json({ error: "parcelle not found" });
     }
     const parcelle = result.rows[0];
+
+    const centreLat = Number(parcelle.centre_lat ?? 0);
+    const centreLon = Number(parcelle.centre_lon ?? 0);
+    const centre = Number.isFinite(centreLat) && Number.isFinite(centreLon) ? { lat: centreLat, lon: centreLon } : null;
 
     // 2. Fetch environments (networks only: risks were removed from the fiche)
     const envResult = await pool.query(
@@ -177,6 +182,7 @@ export const getOne = async (req, res) => {
       libelle_statut: parcelle.libelle_statut,
       couleur_statut: parcelle.couleur_statut,
       numero_compte: parcelle.numero_compte,
+      centre,
       identification: {
         reference: parcelle.numero_parcelle,
         region: parcelle.region,
