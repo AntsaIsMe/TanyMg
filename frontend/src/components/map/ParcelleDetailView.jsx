@@ -174,32 +174,16 @@ const ParcelleDetailView = ({ parcelle, canReserve = false, onAction }) => {
         },
       ],
     },
-    {
-      id: 'couts',
-      label: 'Coûts',
-      sections: [
-        {
-          id: 'costs',
-          title: 'Coûts',
-          span: canReserve ? 'md:col-span-6' : 'md:col-span-12',
-          content: (
-            <div>
-              <Row label="Prix de vente">{formatPrice(parcelle.estimatedCosts?.basePrice)}</Row>
-              <Row label="Frais de mutation">{formatPrice(parcelle.estimatedCosts?.mutationFees)}</Row>
-              <Row label="Frais de bornage">{formatPrice(parcelle.estimatedCosts?.boundaryFees)}</Row>
-              <div className="flex items-baseline justify-between pt-4">
-                <span className="text-sm font-bold text-gray-900">Total</span>
-                <span className="text-xl font-bold text-primary">{formatPrice(parcelle.estimatedCosts?.total)}</span>
-              </div>
-            </div>
-          ),
-        },
-        ...(canReserve
-          ? [
+    ...(canReserve
+      ? [
+          {
+            id: 'actions',
+            label: 'Actions',
+            sections: [
               {
                 id: 'actions',
                 title: 'Actions',
-                span: 'md:col-span-6',
+                span: 'md:col-span-12',
                 content: (
                   <div className="space-y-4">
                     <p className="text-sm text-gray-600 max-w-prose">
@@ -224,10 +208,10 @@ const ParcelleDetailView = ({ parcelle, canReserve = false, onAction }) => {
                   </div>
                 ),
               },
-            ]
-          : []),
-      ],
-    },
+            ],
+          },
+        ]
+      : []),
   ];
 
   const last = groups.length - 1;
