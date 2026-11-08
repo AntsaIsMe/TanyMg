@@ -17,17 +17,73 @@
   animation: shimmer 1.5s infinite;
 }
 
-@keyframes step-in {
-  from { opacity: 0; transform: translateX(1rem); }
+/* Entrée d'une étape de formulaire : le sens indique où mène la navigation. */
+@keyframes step-enter {
+  from { opacity: 0; transform: translateX(var(--step-shift, 1rem)); }
   to { opacity: 1; transform: translateX(0); }
 }
 
+/* Apparition d'un bloc révélé par une action (alerte, champ conditionnel). */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(-0.3rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Ouverture d'une liste ou d'une pastille. */
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-2px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.step-motion {
+  animation: step-enter 220ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.step-motion[data-dir='back'] {
+  --step-shift: -1rem;
+}
+
+.rise-in {
+  animation: rise-in 160ms ease-out both;
+}
+
+.pop-in {
+  animation: pop-in 140ms ease-out both;
+}
+
 .auth-step {
-  animation: step-in 220ms ease-out;
+  animation: step-enter 220ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+/* Icône de marque : respiration lente, coupée si le mouvement est réduit. */
+@keyframes brand-float {
+  0%, 100% { transform: translateY(-5px); }
+  50% { transform: translateY(5px); }
+}
+
+.brand-float {
+  animation: brand-float 6s ease-in-out infinite;
+}
+
+/* Bulles d'arrière-plan : dérive lente, purement décorative. */
+@keyframes bubble-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -16px, 0) scale(1.05); }
+}
+
+.bubble-drift {
+  animation: bubble-drift 10s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-step { animation: none; }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .parcelle-popup {
