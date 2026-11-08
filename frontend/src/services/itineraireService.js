@@ -8,6 +8,10 @@
  * Le dernier tronçon est une estimation à vol d'oiseau entre `arrival`
  * (dernier point du tracé) et `destination` (centre de la parcelle). Sa
  * durée à pied est estimée à 4,5 km/h et présentée comme telle.
+ *
+ * `distanceM` et `durationS` exposés à l'UI sont les totaux : trajet routier
+ * plus dernier tronçon. Les valeurs propres au tracé restent disponibles
+ * sous `routeDistanceM` et `routeDurationS`.
  */
 
 const WALK_SPEED_KMH = 4.5;
@@ -16,13 +20,13 @@ const WALK_SPEED_KMH = 4.5;
 export const haversineMeters = ([lat1, lon1], [lat2, lon2]) => {
   const toRad = (deg) => (deg * Math.PI) / 180;
   const R = 6371000;
-  const φ1 = toRad(lat1);
-  const φ2 = toRad(lat2);
-  const Δφ = toRad(lat2 - lat1);
-  const Δλ = toRad(lon2 - lon1);
+  const phi1 = toRad(lat1);
+  const phi2 = toRad(lat2);
+  const dPhi = toRad(lat2 - lat1);
+  const dLambda = toRad(lon2 - lon1);
   const a =
-    Math.sin(Δφ / 2) ** 2 +
-    Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) ** 2;
+    Math.sin(dPhi / 2) ** 2 +
+    Math.cos(phi1) * Math.cos(phi2) * Math.sin(dLambda / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
 
@@ -38,7 +42,7 @@ export const walkDurationSeconds = (meters) => {
  * Sous 1 km : mètres arrondis. Au-delà : km avec une décimale.
  */
 export const formatDistance = (meters) => {
-  if (!Number.isFinite(meters)) return '�?';
+  if (!Number.isFinite(meters)) return '–';
   if (meters < 1000) return `${Math.round(meters)} m`;
   return `${(meters / 1000).toFixed(1)} km`;
 };
@@ -48,7 +52,7 @@ export const formatDistance = (meters) => {
  * Sous 1 heure : minutes. Au-delà : h min.
  */
 export const formatDuration = (seconds) => {
-  if (!Number.isFinite(seconds)) return '�?';
+  if (!Number.isFinite(seconds)) return '–';
   const totalMinutes = Math.round(seconds / 60);
   if (totalMinutes < 60) return `${totalMinutes} min`;
   const h = Math.floor(totalMinutes / 60);
@@ -67,72 +71,67 @@ export const googleMapsUrl = ({ from, to, mode = 'driving' }) => {
   return `https://www.google.com/maps/dir/?api=1&origin=${flat},${flon}&destination=${tlat},${tlon}&travelmode=${travelmode}`;
 };
 
+const buildLastLeg = (start, destination) => {
+  const distanceM = haversineMeters(start, [destination.lat, destination.lon]);
+  const durationS = walkDurationSeconds(distanceM);
+  return {
+    distanceM,
+    distanceKm: distanceM / 1000,
+    durationS,
+    durationMin: Math.round(durationS / 60),
+    from: { lat: start[0], lon: start[1] },
+    to: destination,
+  };
+};
+
 /**
  * Normalise la réponse API en un contrat utilisable par l'UI.
  *
  * @param {Object} data - réponse brute de l'API
- * @param {number[]} [from] - [lat, lon] du point de départ (pour le dernier
- *   tronçon à vol d'oiseau quand aucune route n'est trouvée)
+ * @param {number[]} [from] - [lat, lon] du point de départ
  * @returns {Object} { found, mode, distanceKm, distanceM, durationMin, durationS, geometry, destination, arrival, lastLeg }
  */
 export const normalizeItineraire = (data, from) => {
+  const destination = data?.destination
+    ? { lat: data.destination.lat, lon: data.destination.lon }
+    : null;
+
   if (!data || !data.found) {
-    const destination = data?.destination
-      ? { lat: data.destination.lat, lon: data.destination.lon }
+    // Aucune route : la distance affichée est celle à vol d'oiseau.
+    const lastLeg = from && destination
+      ? buildLastLeg(from, destination)
       : null;
-    let lastLeg = null;
-    if (from && destination) {
-      const lastLegM = haversineMeters(from, [destination.lat, destination.lon]);
-      lastLeg = {
-        distanceM: lastLegM,
-        distanceKm: lastLegM / 1000,
-        durationS: walkDurationSeconds(lastLegM),
-        durationMin: Math.round(walkDurationSeconds(lastLegM) / 60),
-        from,
-        to: destination,
-      };
-    }
+
     return {
       found: false,
       mode: data?.mode ?? 'driving',
       destination,
       arrival: null,
       geometry: null,
-      distanceM: null,
-      distanceKm: null,
-      durationS: null,
-      durationMin: null,
+      distanceM: lastLeg?.distanceM ?? null,
+      distanceKm: lastLeg?.distanceKm ?? null,
+      durationS: lastLeg?.durationS ?? null,
+      durationMin: lastLeg?.durationMin ?? null,
       lastLeg,
+      attribution: data?.attribution,
     };
   }
 
-  const { geometry } = data;
-  const coords =
-    geometry?.coordinates?.map(([lon, lat]) => [lat, lon]) ?? [];
-  const destination = data.destination
-    ? { lat: data.destination.lat, lon: data.destination.lon }
+  const geometry = data.geometry;
+  const coords = geometry?.coordinates?.map(([lon, lat]) => [lat, lon]) ?? [];
+  const arrival = coords.length > 0
+    ? { lat: coords[coords.length - 1][0], lon: coords[coords.length - 1][1] }
     : null;
-  const arrival =
-    coords.length > 0 ? { lat: coords[coords.length - 1][0], lon: coords[coords.length - 1][1] } : null;
 
-  const distanceM = Number.isFinite(data.distance_m) ? data.distance_m : 0;
-  const durationS = Number.isFinite(data.duration_s) ? data.duration_s : 0;
+  const routeDistanceM = Number.isFinite(data.distance_m) ? data.distance_m : 0;
+  const routeDurationS = Number.isFinite(data.duration_s) ? data.duration_s : 0;
 
-  let lastLeg = null;
-  if (arrival && destination) {
-    const lastLegM = haversineMeters(
-      [arrival.lat, arrival.lon],
-      [destination.lat, destination.lon]
-    );
-    lastLeg = {
-      distanceM: lastLegM,
-      distanceKm: lastLegM / 1000,
-      durationS: walkDurationSeconds(lastLegM),
-      durationMin: Math.round(walkDurationSeconds(lastLegM) / 60),
-      from: arrival,
-      to: destination,
-    };
-  }
+  const lastLeg = arrival && destination
+    ? buildLastLeg([arrival.lat, arrival.lon], destination)
+    : null;
+
+  const distanceM = routeDistanceM + (lastLeg?.distanceM ?? 0);
+  const durationS = routeDurationS + (lastLeg?.durationS ?? 0);
 
   return {
     found: true,
@@ -141,6 +140,8 @@ export const normalizeItineraire = (data, from) => {
     distanceKm: distanceM / 1000,
     durationS,
     durationMin: Math.round(durationS / 60),
+    routeDistanceM,
+    routeDurationS,
     geometry: { type: 'LineString', coordinates: coords },
     destination,
     arrival,

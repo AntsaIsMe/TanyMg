@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   GeoJSON,
   MapContainer,
@@ -6,6 +6,7 @@ import {
   Popup,
   TileLayer,
   useMap,
+  useMapEvents,
 } from 'react-leaflet';
 import L from 'leaflet';
 
@@ -42,9 +43,9 @@ const ROUTE_STYLE = {
 };
 
 const LAST_LEG_STYLE = {
-  color: '#c0392b',
+  color: '#b45309',
   weight: 4,
-  opacity: 0.9,
+  opacity: 0.95,
   lineCap: 'round',
   lineJoin: 'round',
   dashArray: '8 8',
@@ -53,19 +54,43 @@ const LAST_LEG_STYLE = {
 function FitToBounds({ features }) {
   const map = useMap();
 
-  useEffect(() => {
+  const bounds = useMemo(() => {
     const valid = features
-      .map((f) => (f?.geometry ? L.geoJSON(f).getBounds() : null))
-      .filter((b) => b && b.isValid());
-    if (valid.length === 0) return;
+      .map((feature) => {
+        if (!feature) return null;
+        try {
+          const box = L.geoJSON(feature).getBounds();
+          return box.isValid() ? box : null;
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean);
+    if (valid.length === 0) return null;
+    return valid.reduce((acc, box) => acc.extend(box), valid[0]);
+  }, [features]);
 
-    const bounds = valid.reduce((acc, b) => acc.extend(b), valid[0]);
-    map.fitBounds(bounds, {
-      padding: [48, 48],
-      maxZoom: 17,
-      animate: false,
-    });
-  }, [features, map]);
+  useEffect(() => {
+    if (!bounds) return;
+    map.fitBounds(bounds, { padding: [48, 48], maxZoom: 17, animate: false });
+  }, [bounds, map]);
+
+  return null;
+}
+
+function MapEvents({ enabled, onFromChange, onReady }) {
+  const map = useMap();
+
+  useEffect(() => {
+    onReady(map);
+  }, [onReady, map]);
+
+  useMapEvents({
+    click(event) {
+      if (!enabled || !onFromChange) return;
+      onFromChange([event.latlng.lat, event.latlng.lng]);
+    },
+  });
 
   return null;
 }
@@ -75,7 +100,7 @@ function FitToBounds({ features }) {
  *
  * - Polygone de la parcelle en fond (demi-teinte).
  * - Tracé routier en vert plein.
- * - Dernier tronçon (point routier → centre de parcelle) en rouge pointillé.
+ * - Dernier tronçon (point routier → centre de parcelle) en pointillés.
  * - Marqueurs de départ et d'arrivée.
  * - Clic sur la carte pour choisir un nouveau point de départ.
  *
@@ -93,15 +118,15 @@ export default function ItineraireMap({
   onFromChange,
   className = '',
 }) {
-  const [mapClickEnabled, setMapClickEnabled] = useState(true);
+  const mapRef = useRef(null);
+
+  const destination = data?.destination ?? null;
+  const arrival = data?.arrival ?? null;
 
   const routeCoords = useMemo(() => {
     if (!data?.found || !data?.geometry?.coordinates) return null;
     return { type: 'LineString', coordinates: data.geometry.coordinates };
   }, [data]);
-
-  const destination = data?.destination ?? null;
-  const arrival = data?.arrival ?? null;
 
   const lastLegFeature = useMemo(() => {
     if (data?.found && arrival && destination) {
@@ -132,29 +157,32 @@ export default function ItineraireMap({
   const features = useMemo(
     () =>
       [geometry, routeCoords, lastLegFeature, straightLineFeature].filter(
-        (f) => f && f.type === 'LineString' || (f && f.type === 'MultiPolygon')
+        (feature) =>
+          feature &&
+          (feature.type === 'LineString' || feature.type === 'MultiPolygon')
       ),
     [geometry, routeCoords, lastLegFeature, straightLineFeature]
   );
 
-  const map = useMap();
+  const handleReady = useCallback((map) => {
+    mapRef.current = map;
+  }, []);
 
-  const handleMapClick = useCallback((event) => {
-    if (!mapClickEnabled || !onFromChange) return;
-    const { lat, lng } = event.latlng;
-    onFromChange([lat, lng]);
-  }, [mapClickEnabled, onFromChange]);
+  const handleRecenter = useCallback(() => {
+    if (!from || !mapRef.current) return;
+    mapRef.current.flyTo(from, 16, { duration: 0.8 });
+  }, [from]);
 
-  useEffect(() => {
-    map.on('click', handleMapClick);
-    return () => map.off('click', handleMapClick);
-  }, [map, handleMapClick]);
+  const center = from ?? [
+    destination?.lat ?? -19,
+    destination?.lon ?? 47.5,
+  ];
 
   return (
-    <div className={className}>
+    <div className={`relative ${className}`}>
       <div className="isolate h-full w-full overflow-hidden rounded-lg border border-primary/15">
         <MapContainer
-          center={from ?? [destination?.lat ?? -19, destination?.lon ?? 47.5]}
+          center={center}
           zoom={15}
           scrollWheelZoom={false}
           className="h-full w-full"
@@ -164,11 +192,15 @@ export default function ItineraireMap({
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
 
+          <MapEvents
+            enabled
+            onFromChange={onFromChange}
+            onReady={handleReady}
+          />
+
           {geometry && <GeoJSON data={geometry} style={POLYGON_STYLE} />}
 
-          {routeCoords && (
-            <GeoJSON data={routeCoords} style={ROUTE_STYLE} />
-          )}
+          {routeCoords && <GeoJSON data={routeCoords} style={ROUTE_STYLE} />}
 
           {straightLineFeature && (
             <GeoJSON data={straightLineFeature} style={LAST_LEG_STYLE} />
@@ -180,12 +212,15 @@ export default function ItineraireMap({
 
           {from && (
             <Marker position={from} icon={ICON_START}>
-              <Popup>Votre d\u00e9part</Popup>
+              <Popup>Votre départ</Popup>
             </Marker>
           )}
 
           {destination && (
-            <Marker position={[destination.lat, destination.lon]} icon={ICON_ARRIVAL}>
+            <Marker
+              position={[destination.lat, destination.lon]}
+              icon={ICON_ARRIVAL}
+            >
               <Popup>Centre de la parcelle</Popup>
             </Marker>
           )}
@@ -197,19 +232,11 @@ export default function ItineraireMap({
       {from && onFromChange && (
         <button
           type="button"
-          onClick={() => {
-            setMapClickEnabled(false);
-            const bounds = L.geoJSON(
-              { type: 'Point', coordinates: [from[1], from[0]] }
-            ).getBounds();
-            map.flyTo(bounds.getCenter(), 16, { duration: 1 });
-            setTimeout(() => setMapClickEnabled(true), 1200);
-          }}
-          aria-label="Replacer le d\u00e9part au centre de la carte"
-          className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 rounded-lg border border-primary/20 bg-white px-3 py-2 text-sm font-medium text-primary-strong shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
+          onClick={handleRecenter}
+          aria-label="Recentrer la carte sur le point de départ"
+          className="absolute bottom-2 left-1/2 z-20 -translate-x-1/2 cursor-pointer rounded-lg border border-primary/20 bg-white px-3 py-2 text-sm font-medium text-primary-strong shadow-md transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
         >
-          <span aria-hidden="true">&#8627;</span>
-          D\u00e9part ici
+          Recentrer le départ
         </button>
       )}
     </div>

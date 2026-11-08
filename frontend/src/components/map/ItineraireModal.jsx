@@ -21,13 +21,13 @@ const MODES = [
 /**
  * Dialogue d'itinéraire vers une parcelle.
  *
- * Ouvert depuis la fiche de la parcelle. À l'ouverture, demande la
- * géolocalisation. Si elle est refusée, l'utilisateur peut cliquer sur la
- * carte pour choisir son point de départ ; aucun blocage.
+ * Ouvert depuis la fiche de la parcelle ou depuis le popup de la carte. À
+ * l'ouverture, demande la géolocalisation. Si elle est refusée, l'utilisateur
+ * peut cliquer sur la carte pour choisir son point de départ ; aucun blocage.
  *
- * Affiche le tracé (voiture ou à pied), la distance et la durée, le dernier
- * tronçon vers le centre de la parcelle, et un lien externe Google Maps
- * toujours disponible (y compris en cas d'erreur de routage).
+ * Affiche le tracé (voiture ou à pied), la distance et la durée totales, le
+ * dernier tronçon vers le centre de la parcelle, et un lien externe Google
+ * Maps toujours disponible (y compris en cas d'erreur de routage).
  *
  * @param {Object} props
  * @param {boolean} props.isOpen
@@ -38,7 +38,8 @@ const MODES = [
 export default function ItineraireModal({ isOpen, parcelle, geometry, onClose }) {
   const panelRef = useRef(null);
   const previouslyFocusedRef = useRef(null);
-  const { location: userLocation } = useUserLocation();
+  const { location: userLocation, status: locationStatus, requestLocation } =
+    useUserLocation({ auto: false });
 
   const [manualFrom, setManualFrom] = useState(null);
   const [mode, setMode] = useState('driving');
@@ -46,15 +47,7 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
   // Départ : point cliqué sur la carte, sinon position géolocalisée.
   const from = manualFrom ?? userLocation ?? null;
 
-  const {
-    status,
-    data,
-    error,
-    locationError,
-    start,
-    reset,
-    requestLocation,
-  } = useItineraire({
+  const { status, data, error, start, reset } = useItineraire({
     parcelle: parcelle?.numero_parcelle ?? null,
     mode,
   });
@@ -74,8 +67,10 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
       mode,
     });
   }, [from, mode, parcelle]);
+
+  // À l'ouverture : gestion du focus et demande de géolocalisation.
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) return undefined;
     previouslyFocusedRef.current = document.activeElement;
 
     const node = panelRef.current;
@@ -109,8 +104,6 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
 
     document.addEventListener('keydown', handleKeyDown);
 
-    requestLocation();
-
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
@@ -118,7 +111,13 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
         previouslyFocusedRef.current.focus();
       }
     };
-  }, [isOpen, requestLocation, onClose]);
+  }, [isOpen, onClose]);
+
+  // Demande la position à l'ouverture, une seule fois.
+  useEffect(() => {
+    if (!isOpen || userLocation) return;
+    requestLocation().catch(() => undefined);
+  }, [isOpen, userLocation, requestLocation]);
 
   const handleMapFromChange = useCallback((nextFrom) => {
     setManualFrom(nextFrom);
@@ -127,7 +126,7 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
   const handleRetryLocation = useCallback(() => {
     setManualFrom(null);
     reset();
-    requestLocation();
+    requestLocation().catch(() => undefined);
   }, [reset, requestLocation]);
 
   const close = useCallback(() => {
@@ -136,14 +135,20 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
   }, [reset, onClose]);
 
   const titre = `Itinéraire vers la parcelle ${parcelle?.numero_parcelle ?? ''}`;
-  const distanceText = data?.distanceM != null ? formatDistance(data.distanceM) : '–';
-  const durationText = data?.durationS != null ? formatDuration(data.durationS) : '–';
-  const lastLegText =
-    data?.lastLeg != null
-      ? `${formatDistance(data.lastLeg.distanceM)}, environ ${formatDuration(data.lastLeg.durationS)}`
-      : null;
+  const distanceText = Number.isFinite(data?.distanceM)
+    ? formatDistance(data.distanceM)
+    : '–';
+  const durationText = Number.isFinite(data?.durationS)
+    ? formatDuration(data.durationS)
+    : '–';
+  const lastLegText = data?.lastLeg
+    ? `${formatDistance(data.lastLeg.distanceM)}, environ ${formatDuration(data.lastLeg.durationS)}`
+    : null;
 
-  const isLoading = status === 'locating' || status === 'loading';
+  const locating = locationStatus === 'locating';
+  const loading = locating || status === 'loading';
+  const locationDenied =
+    locationStatus === 'denied' || locationStatus === 'unavailable';
   const hasError = status === 'error';
 
   if (!isOpen) return null;
@@ -160,7 +165,7 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
         role="dialog"
         aria-modal="true"
         aria-labelledby="itineraire-titre"
-        className="max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl border border-primary/20 bg-bg shadow-2xl sm:max-w-4xl sm:rounded-2xl sm:mt-6 sm:mb-6"
+        className="max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl border border-primary/20 bg-bg shadow-2xl sm:max-w-4xl sm:rounded-2xl sm:my-6"
       >
         <div className="flex items-start justify-between gap-4 border-b border-primary/10 bg-secondary px-4 py-3 sm:px-5 sm:py-4">
           <div>
@@ -188,21 +193,21 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
               Mode de déplacement
             </span>
             <div className="flex flex-1 gap-2 ml-4">
-              {MODES.map((m) => {
-                const active = mode === m.value;
+              {MODES.map((item) => {
+                const active = mode === item.value;
                 return (
                   <button
-                    key={m.value}
+                    key={item.value}
                     type="button"
-                    onClick={() => setMode(m.value)}
+                    onClick={() => setMode(item.value)}
                     aria-pressed={active}
-                    className={`flex-1 cursor-pointer items-center justify-center rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                    className={`flex-1 cursor-pointer rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                       active
                         ? 'bg-primary-strong text-white border-primary-strong'
                         : 'border-primary/30 text-primary-strong hover:bg-secondary'
-                    } disabled:cursor-not-allowed disabled:opacity-70`}
+                    }`}
                   >
-                    {m.label}
+                    {item.label}
                   </button>
                 );
               })}
@@ -216,10 +221,10 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
               data={data}
               from={from}
               onFromChange={handleMapFromChange}
-              className="h-[300px] sm:h-[420px]"
+              className="h-[300px] sm:h-[400px]"
             />
-            {isLoading && (
-              <div className="absolute inset-0 flex items-center justify-center bg-white/90 backdrop-blur-sm z-10 rounded-lg border border-primary/15">
+            {loading && (
+              <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg border border-primary/15 bg-white/90">
                 <Compass className="h-6 w-6 animate-spin text-primary-strong" aria-hidden="true" />
                 <span className="ml-2 text-sm text-gray-600">Calcul du trajet…</span>
               </div>
@@ -227,15 +232,15 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
           </section>
 
           {/* États et messages */}
-          {isLoading ? (
+          {loading ? (
             <div className="rounded-xl border border-primary/20 bg-secondary p-4">
               <div className="flex items-start gap-3">
                 <Compass className="mt-0.5 h-5 w-5 text-primary-strong" aria-hidden="true" />
                 <div>
                   <p className="text-sm font-medium text-primary-strong">
-                    {status === 'locating' ? 'Localisation en cours…' : 'Calcul du trajet…'}
+                    {locating ? 'Localisation en cours…' : 'Calcul du trajet…'}
                   </p>
-                  {status === 'locating' && (
+                  {locating && (
                     <p className="mt-1 text-xs text-gray-600">
                       Autorisez la localisation ou cliquez sur la carte pour choisir votre départ.
                     </p>
@@ -243,7 +248,7 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
                 </div>
               </div>
             </div>
-          ) : locationError === 'denied' ? (
+          ) : locationDenied && !from ? (
             <div className="rounded-xl border border-primary/20 bg-secondary p-4">
               <div className="flex items-start gap-3">
                 <AlertTriangle className="mt-0.5 h-5 w-5 text-primary-strong" aria-hidden="true" />
@@ -273,9 +278,7 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
                   <p className="text-sm font-medium text-danger">
                     Service de routage indisponible
                   </p>
-                  <p className="mt-1 text-sm text-gray-700">
-                    {error}
-                  </p>
+                  <p className="mt-1 text-sm text-gray-700">{error}</p>
                   <button
                     type="button"
                     onClick={() => {
@@ -304,24 +307,21 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
                   </p>
                 </div>
               </div>
-              <div className="mt-3 pt-3 border-t border-primary/10 text-xs text-gray-600">
-                {data.lastLeg && (
-                  <>
-                    Distance à vol d'oiseau :{' '}
-                    {formatDistance(data.lastLeg.distanceM)}
-                    ({formatDuration(data.lastLeg.durationS)} à pied).
-                  </>
-                )}
-              </div>
+              {data.lastLeg && (
+                <div className="mt-3 border-t border-primary/10 pt-3 text-xs text-gray-600">
+                  Distance à vol d'oiseau : {formatDistance(data.lastLeg.distanceM)}
+                  {' '}({formatDuration(data.lastLeg.durationS)} à pied).
+                </div>
+              )}
             </div>
           ) : data ? (
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-primary/15 bg-secondary p-4">
-                <div className="flex items-baseline gap-1 mb-1">
+                <div className="mb-1 flex items-baseline gap-1">
                   <span className="text-sm font-semibold text-primary-strong">
                     {distanceText}
                   </span>
-                  <span className="text-xs text-gray-500">distance</span>
+                  <span className="text-xs text-gray-500">distance totale</span>
                 </div>
                 <div className="flex items-baseline gap-1">
                   <span className="text-sm font-semibold text-primary-strong">
@@ -332,7 +332,7 @@ export default function ItineraireModal({ isOpen, parcelle, geometry, onClose })
                   </span>
                 </div>
                 {data.lastLeg && (
-                  <div className="mt-3 pt-3 border-t border-primary/10 text-xs text-gray-600">
+                  <div className="mt-3 border-t border-primary/10 pt-3 text-xs text-gray-600">
                     Dernier tronçon à pied : {lastLegText}
                   </div>
                 )}
