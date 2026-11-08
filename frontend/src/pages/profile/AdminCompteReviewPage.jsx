@@ -74,7 +74,7 @@ export default function AdminCompteReviewPage() {
     setModalOpen(true);
   };
 
-  const currentStatut = compte?.statut_validation || (compte?.verifie ? "valide" : "en_attente");
+  const currentStatut = compte?.verification_statut ?? compte?.statut_validation;
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
