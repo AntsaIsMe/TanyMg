@@ -14,33 +14,13 @@ import {
 } from "../services/compteRegistration.js";
 import { discardSavedFiles, saveCinFiles } from "../services/compteCin.js";
 import { removeCompteCin } from "../services/compteStorage.js";
+import { COMPTE_COLUMNS } from "../services/compteView.js";
 import { resolveUploadPath, isRemoteFile } from "../config/uploads.js";
 import {
   consumeInvitation,
   createInvitation,
   findValidInvitation,
 } from "../services/invitationService.js";
-
-const COMPTE_COLUMNS = `
-  c.numero_compte,
-  c.nom_compte,
-  c.telephone_compte,
-  c.code_role,
-  r.libelle AS role_compte,
-  c.adresse,
-  c.cin_numero,
-  c.verifie,
-  (c.cin_recto IS NOT NULL AND c.cin_verso IS NOT NULL) AS cin_soumis,
-  v.code_validation,
-  COALESCE(v.statut, CASE WHEN c.verifie THEN 'valide' ELSE 'en_attente' END) AS statut_validation,
-  v.commentaire AS commentaire_validation,
-  CASE
-    WHEN v.statut = 'valide' OR c.verifie THEN 'valide'
-    WHEN v.statut = 'refuse' THEN 'refuse'
-    WHEN c.cin_recto IS NOT NULL AND c.cin_verso IS NOT NULL THEN 'en_attente'
-    ELSE 'non_verifie'
-  END AS verification_statut,
-  c.created_at_compte`;
 
 const TELEPHONE_PATTERN = /^0\d{9}$/;
 
@@ -469,6 +449,14 @@ export const uploadCin = async (req, res) => {
       [saved.recto, saved.verso, numeroCompte]
     );
     written = true;
+
+    await pool.query(
+      `INSERT INTO validation_compte (numero_compte, statut)
+       VALUES ($1, 'en_attente')
+       ON CONFLICT (numero_compte)
+       DO UPDATE SET statut = 'en_attente', commentaire = NULL, updated_at = now()`,
+      [numeroCompte]
+    );
 
     // Les anciennes pièces ne sont supprimées qu'après l'écriture en base.
     await Promise.all(

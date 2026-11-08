@@ -8,6 +8,7 @@
 import bcrypt from "bcrypt";
 import pool from "../config/db.js";
 import { discardSavedFiles, saveCinFiles } from "./compteCin.js";
+import { COMPTE_COLUMNS } from "./compteView.js";
 
 const TELEPHONE_PATTERN = /^0\d{9}$/;
 const NOM_MIN_LENGTH = 2;
@@ -92,6 +93,30 @@ function readCinNumero(value) {
   return cinNumero;
 }
 
+function readCinFiles(files) {
+  return {
+    recto: files?.cin_recto?.[0] ?? null,
+    verso: files?.cin_verso?.[0] ?? null,
+  };
+}
+
+/**
+ * Le CIN est facultatif, mais dès qu'un des trois éléments est renseigné,
+ * le numéro et les deux faces doivent l'être aussi.
+ */
+function hasCompleteCin(cinNumero, files) {
+  const started = Boolean(cinNumero || files.recto || files.verso);
+  if (!started) return false;
+
+  if (!cinNumero || !files.recto || !files.verso) {
+    throw new RegistrationError(
+      "Renseignez le numéro CIN et les deux faces de la carte, ou laissez les trois champs vides."
+    );
+  }
+
+  return true;
+}
+
 function readAdresse(value) {
   if (value === undefined || value === null) return null;
   const adresse = String(value).trim();
@@ -145,20 +170,7 @@ async function assertPasswordIsFree(telephone, password) {
  */
 async function readPublicCompte(client, numeroCompte) {
   const result = await client.query(
-    `SELECT c.numero_compte,
-            c.nom_compte,
-            c.telephone_compte,
-            c.adresse,
-            c.cin_recto,
-            c.cin_verso,
-            c.cin_numero,
-            c.verifie,
-            v.code_validation,
-            COALESCE(v.statut, 'en_attente') AS statut_validation,
-            v.commentaire AS commentaire_validation,
-            c.created_at_compte,
-            c.code_role,
-            r.libelle AS role_compte
+    `SELECT ${COMPTE_COLUMNS}
        FROM compte c
        JOIN role r ON c.code_role = r.code_role
        LEFT JOIN validation_compte v ON v.numero_compte = c.numero_compte
@@ -203,6 +215,9 @@ export async function registerCompte({
     cinNumero: readCinNumero(cinNumero),
   };
 
+  const cinFiles = readCinFiles(files);
+  const cinComplete = hasCompleteCin(values.cinNumero, cinFiles);
+
   const duplicate = await pool.query(
     "SELECT 1 FROM compte WHERE telephone_compte = $1 AND code_role = $2",
     [values.telephone, values.codeRole]
@@ -243,17 +258,19 @@ export async function registerCompte({
 
     const { numero_compte: numeroCompte } = inserted.rows[0];
 
-    await client.query(
-      `INSERT INTO validation_compte (numero_compte, statut) VALUES ($1, 'en_attente') ON CONFLICT DO NOTHING`,
-      [numeroCompte]
-    );
-
     saved = await saveCinFiles(files, numeroCompte);
 
     if (saved.recto || saved.verso) {
       await client.query(
         "UPDATE compte SET cin_recto = $1, cin_verso = $2 WHERE numero_compte = $3",
         [saved.recto, saved.verso, numeroCompte]
+      );
+    }
+
+    if (cinComplete) {
+      await client.query(
+        `INSERT INTO validation_compte (numero_compte, statut) VALUES ($1, 'en_attente') ON CONFLICT DO NOTHING`,
+        [numeroCompte]
       );
     }
 
