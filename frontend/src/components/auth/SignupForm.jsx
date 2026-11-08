@@ -157,28 +157,37 @@ export default function SignupForm({
               )}
 
               <fieldset className="space-y-4 border-t border-primary/15 pt-4">
-              <div>
-                  <legend className="font-medium text-primary">
-                    CIN (Facultatif)
-                  </legend>
-                  <p className='text-sm text-gray-500/60'>Vous pourrez toujours les remplir plus tard</p>
-              </div>
-              <div className='flex flex-col gap-4 max-sm:flex-col'>
-                <FileField
-                  id="cinRecto"
-                  label="Face"
-                  file={values.cinRecto}
-                  onChange={(file) => setFile('cinRecto', file)}
-                  error={errors.cinRecto}
+                <legend className="font-medium text-primary">
+                  CIN (facultatif)
+                </legend>
+                <p className="text-sm text-gray-500/80">
+                  Renseignez le numéro et les deux faces, ou laissez les trois champs vides. Sans CIN, le compte reste non vérifié.
+                </p>
+                <FormField
+                  id="cinNumero"
+                  label="Numéro CIN"
+                  value={values.cinNumero}
+                  onChange={(event) => setField('cinNumero', event.target.value)}
+                  error={errors.cinNumero}
+                  placeholder="ex. 101 234 567 890"
+                  maxLength={20}
                 />
-                <FileField
-                  id="cinVerso"
-                  label="Dos"
-                  file={values.cinVerso}
-                  onChange={(file) => setFile('cinVerso', file)}
-                  error={errors.cinVerso}
-                />
-              </div>
+                <div className="flex flex-col gap-4">
+                  <FileField
+                    id="cinRecto"
+                    label="Face"
+                    file={values.cinRecto}
+                    onChange={(file) => setFile('cinRecto', file)}
+                    error={errors.cinRecto}
+                  />
+                  <FileField
+                    id="cinVerso"
+                    label="Dos"
+                    file={values.cinVerso}
+                    onChange={(file) => setFile('cinVerso', file)}
+                    error={errors.cinVerso}
+                  />
+                </div>
               </fieldset>
             </>
           )}
@@ -221,16 +230,6 @@ export default function SignupForm({
                 error={errors.adresse}
                 autoComplete="street-address"
                 maxLength={255}
-              />
-
-              <FormField
-                id="cinNumero"
-                label="Numéro CIN"
-                value={values.cinNumero}
-                onChange={(event) => setField('cinNumero', event.target.value)}
-                error={errors.cinNumero}
-                placeholder="ex. 101 234 567 890"
-                maxLength={20}
               />
             </>
           )}

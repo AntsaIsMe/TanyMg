@@ -16,6 +16,14 @@ CREATE TABLE IF NOT EXISTS validation_compte (
 CREATE INDEX IF NOT EXISTS validation_compte_statut_idx ON validation_compte (statut);
 
 -- Initialisation des comptes existants
+-- Un compte non vérifié sans les deux faces CIN n'a pas de validation en attente.
+DELETE FROM validation_compte v
+USING compte c
+WHERE v.numero_compte = c.numero_compte
+  AND c.verifie = false
+  AND v.statut = 'en_attente'
+  AND (c.cin_recto IS NULL OR c.cin_verso IS NULL);
+
 INSERT INTO validation_compte (numero_compte, statut, commentaire)
 SELECT
     c.numero_compte,
@@ -25,4 +33,6 @@ SELECT
     END,
     NULL
 FROM compte c
+WHERE c.verifie = true
+   OR (c.cin_recto IS NOT NULL AND c.cin_verso IS NOT NULL)
 ON CONFLICT (numero_compte) DO NOTHING;
