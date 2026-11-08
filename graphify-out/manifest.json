@@ -402,9 +402,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/map/OSMMap.jsx": {
-    "mtime": 1793953552.8578413,
-    "seen": 1793990505.4315329,
-    "ast_hash": "15bdb95acb52c0d929f6a40222f15ae5",
+    "mtime": 1794135488.074307,
+    "seen": 1794136741.114683,
+    "ast_hash": "e27ccc1679fd4d796741e6856ff139a9",
     "semantic_hash": ""
   },
   "frontend/src/components/map/ParcelleDetailView.jsx": {
@@ -498,21 +498,21 @@
     "semantic_hash": ""
   },
   "frontend/src/components/shared/Footer.jsx": {
-    "mtime": 1794073029.603814,
-    "seen": 1794106747.4628205,
-    "ast_hash": "8816461ea0f6264b5a1bcd65ef4e8ead",
+    "mtime": 1794136644.5304475,
+    "seen": 1794136741.120981,
+    "ast_hash": "f1a78557b0d950036fe9966740a06ab0",
     "semantic_hash": ""
   },
   "frontend/src/components/shared/Header.jsx": {
-    "mtime": 1794119439.2225032,
-    "seen": 1794119657.7766025,
-    "ast_hash": "b18d77c69be72fc77505d85e0557e573",
+    "mtime": 1794136635.8549924,
+    "seen": 1794136741.120988,
+    "ast_hash": "c5fb1515bc4d48e5d9380c7056c83d7b",
     "semantic_hash": ""
   },
   "frontend/src/components/shared/Layout.jsx": {
-    "mtime": 1794042541.1173117,
-    "seen": 1794059091.756379,
-    "ast_hash": "ea720521a5e6ce5223ce54b10f57c4ea",
+    "mtime": 1794136626.676277,
+    "seen": 1794136741.1209924,
+    "ast_hash": "de1bce1a08187ef86c4a852c6b7e81f8",
     "semantic_hash": ""
   },
   "frontend/src/hooks/useGeocoding.js": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "frontend/src/routes/index.jsx": {
-    "mtime": 1794108362.390083,
-    "seen": 1794108539.6564915,
-    "ast_hash": "527390254a41db819ed9a4b6cfdd4b0e",
+    "mtime": 1794136617.4643056,
+    "seen": 1794136741.1348248,
+    "ast_hash": "49d0437b723625c7a19881760b3a793d",
     "semantic_hash": ""
   },
   "frontend/src/services/geocodeService.js": {
@@ -1098,9 +1098,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/shared/NotificationBell.jsx": {
-    "mtime": 1794107920.8319361,
-    "seen": 1794108164.1002417,
-    "ast_hash": "542f4a6999e064072f974c710b314e9a",
+    "mtime": 1794136651.269279,
+    "seen": 1794136741.1209974,
+    "ast_hash": "42989db9f6cd4a09097efbae148bbde8",
     "semantic_hash": ""
   },
   "frontend/src/components/vente/Alert.jsx": {
@@ -1206,9 +1206,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/demandes/AdminDemandesPage.jsx": {
-    "mtime": 1794073130.39607,
-    "seen": 1794106747.4699752,
-    "ast_hash": "e31849a1275ada98a7963d11f7757456",
+    "mtime": 1794136612.070278,
+    "seen": 1794136741.132813,
+    "ast_hash": "89bd562cf2bc31aa885d9d3d311335fb",
     "semantic_hash": ""
   },
   "frontend/src/pages/demandes/DemandeDetailPage.jsx": {
@@ -1218,15 +1218,15 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/demandes/DemandesRecuesPage.jsx": {
-    "mtime": 1794073130.397579,
-    "seen": 1794106747.4699886,
-    "ast_hash": "bb42d2f882a507b63f06f1ade62e46a9",
+    "mtime": 1794136612.070278,
+    "seen": 1794136741.1331525,
+    "ast_hash": "9ff045663866557ec6d0c8b7dbe3f63a",
     "semantic_hash": ""
   },
   "frontend/src/pages/demandes/MesDemandesPage.jsx": {
-    "mtime": 1794073130.397579,
-    "seen": 1794106747.4699934,
-    "ast_hash": "3425a98e5223abe04b81d2e3f70d4282",
+    "mtime": 1794136612.070278,
+    "seen": 1794136741.1331587,
+    "ast_hash": "53e503619215497d0dcf4719fe62cdb9",
     "semantic_hash": ""
   },
   "frontend/src/services/venteService.js": {
@@ -1272,9 +1272,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/VenteDemandesPage.jsx": {
-    "mtime": 1794119487.355085,
-    "seen": 1794119657.7906692,
-    "ast_hash": "2e36ff7f8c87ee364069e76462898ec6",
+    "mtime": 1794136612.070278,
+    "seen": 1794136741.1321898,
+    "ast_hash": "4889687326708119c2414c6822ee9684",
     "semantic_hash": ""
   },
   "frontend/src/pages/vente/VenteDetailPage.jsx": {
@@ -1314,9 +1314,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/map/ParcellePolygonMap.jsx": {
-    "mtime": 1794119459.8052754,
-    "seen": 1794119657.7706988,
-    "ast_hash": "6a5db77203d46180a1b41473ada47096",
+    "mtime": 1794135488.074307,
+    "seen": 1794136741.115793,
+    "ast_hash": "c9875edaa09b3477152cdf490fed8217",
     "semantic_hash": ""
   },
   "db/geoJson.json": {
@@ -1353,6 +1353,54 @@
     "mtime": 1794134882.654221,
     "seen": 1794134924.3916914,
     "ast_hash": "a548b0b6759ee6a70b16cf2df77c6ecc",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/dossiers/DossierCountsProvider.jsx": {
+    "mtime": 1794136670.255219,
+    "seen": 1794136741.1136305,
+    "ast_hash": "49cd4f5f494bcc275995f4ddbf0ea1ea",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/dossiers/dossierCountsContext.js": {
+    "mtime": 1794136568.5703485,
+    "seen": 1794136741.113642,
+    "ast_hash": "da871388f392c98a0cbfa0c5d1e28b14",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/dossiers/DemandesAdminPanel.jsx": {
+    "mtime": 1794136594.1218092,
+    "seen": 1794136741.1331644,
+    "ast_hash": "7fde86321a195c93d446f4bd80a59e8c",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/dossiers/DemandesRecuesPanel.jsx": {
+    "mtime": 1794136702.0830429,
+    "seen": 1794136741.1331694,
+    "ast_hash": "d001cc97a2da01226f5a5161efc394dd",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/dossiers/DossierTabs.jsx": {
+    "mtime": 1794136600.1657002,
+    "seen": 1794136741.1331737,
+    "ast_hash": "52a9cad6203911bbbca8d176b7103a71",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/dossiers/DossiersPage.jsx": {
+    "mtime": 1794136606.9326098,
+    "seen": 1794136741.1331775,
+    "ast_hash": "ec088e0df65af913cd1e4e16eb339ecd",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/dossiers/MesDemandesPanel.jsx": {
+    "mtime": 1794136702.0830429,
+    "seen": 1794136741.1331823,
+    "ast_hash": "ecb7c0d8bef7b42c2af980932350a6d9",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/dossiers/VentesAdminPanel.jsx": {
+    "mtime": 1794136594.1218092,
+    "seen": 1794136741.1331856,
+    "ast_hash": "388d55f5880b10a77ce5bfa1de64ad44",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {
