@@ -170,17 +170,20 @@ export default function VenteDetailPage() {
               </>
             )}
           </dl>
-          {isAdmin && vente.vendeur.numero_compte && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => setCinModalOpen(true)}
-                className={SECONDARY_BUTTON}
-              >
-                <FileText className="mr-2 h-4 w-4" /> Voir le CIN uploadé
-              </button>
-            </div>
-          )}
+          {isAdmin &&
+            vente.vendeur.numero_compte &&
+            profile &&
+            (profile.cin_recto || profile.cin_verso) && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCinModalOpen(true)}
+                  className={SECONDARY_BUTTON}
+                >
+                  <FileText className="mr-2 h-4 w-4" /> Voir le CIN uploadé
+                </button>
+              </div>
+            )}
           {profileLoading && <p className="mt-2 text-xs text-gray-500">Chargement du profil…</p>}
         </section>
 
@@ -300,7 +303,7 @@ export default function VenteDetailPage() {
         )}
       </div>
 
-      <section className={CARD} mt-6>
+      <section className={`${CARD} mt-6`}>
         <h2 className="text-base font-semibold text-primary-strong mb-3 border-b border-primary/10 pb-1">
           Pièces jointes
         </h2>
@@ -321,7 +324,7 @@ export default function VenteDetailPage() {
       </section>
 
       {vente.parcelle && (
-        <section className={CARD} mt-6>
+        <section className={`${CARD} mt-6`}>
           <h2 className="text-base font-semibold text-primary-strong mb-3 border-b border-primary/10 pb-1">
             Parcelle rattachée
           </h2>
