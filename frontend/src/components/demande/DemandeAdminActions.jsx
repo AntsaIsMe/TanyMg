@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { annulerDemande, confirmerVente } from '../../api/demandeApi';
+import { refreshDossierCounts } from '../dossiers/dossierCountsContext';
 import FormAlert from '../auth/FormAlert';
 import { INPUT_BASE } from '../auth/formStyles';
 import {
@@ -30,6 +31,7 @@ export default function DemandeAdminActions({ demande, onDone }) {
       const updated = await action();
       setNotice(successMessage);
       onDone?.(updated);
+      refreshDossierCounts();
     } catch (actionError) {
       setError(actionError.message || 'Action impossible.');
     } finally {
