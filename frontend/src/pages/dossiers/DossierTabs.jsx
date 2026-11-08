@@ -36,6 +36,7 @@ export default function DossierTabs({
       {tabs.map((tab, index) => {
         const selected = tab.key === active;
         const count = counts?.[tab.countKey] ?? 0;
+        const showCount = !tab.hideZeroCount || count > 0;
 
         return (
           <button
@@ -57,16 +58,18 @@ export default function DossierTabs({
             }`}
           >
             {tab.label}
-            <span
-              className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
-                selected
-                  ? 'bg-primary-strong text-white'
-                  : 'bg-secondary text-primary-strong'
-              }`}
-              aria-hidden="true"
-            >
-              {count > 99 ? '99+' : count}
-            </span>
+            {showCount && (
+              <span
+                className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
+                  selected
+                    ? 'bg-primary-strong text-white'
+                    : 'bg-secondary text-primary-strong'
+                }`}
+                aria-hidden="true"
+              >
+                {count > 99 ? '99+' : count}
+              </span>
+            )}
           </button>
         );
       })}

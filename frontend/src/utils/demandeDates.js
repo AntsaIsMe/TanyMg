@@ -81,6 +81,20 @@ export function todayInMadagascar() {
   }).format(new Date());
 }
 
+export function isToday(value) {
+  const date = toDate(value);
+  if (!date) return false;
+
+  const day = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+
+  return day === todayInMadagascar();
+}
+
 export function daysBetweenDates(start, end) {
   const startTime = new Date(`${start}T00:00:00Z`).getTime();
   const endTime = new Date(`${end}T00:00:00Z`).getTime();
