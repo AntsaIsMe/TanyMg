@@ -1,15 +1,17 @@
 import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ClipboardList, FolderOpen, Inbox, LogOut, UserCircle } from "lucide-react";
+import { FolderOpen, LogOut, UserCircle } from "lucide-react";
 import { useAuth } from "../../auth/authContext";
+import { useDossierCounts } from "../dossiers/dossierCountsContext";
 import NotificationBell from "./NotificationBell";
 import logo from "../../assets/Logo.png";
 
 const ICON_BUTTON =
-    "inline-flex cursor-pointer items-center justify-center rounded-full bg-secondary p-3 text-primary-strong transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong";
+    "relative inline-flex cursor-pointer items-center justify-center rounded-full bg-secondary p-3 text-primary-strong transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong";
 
 export default function Header() {
     const { compte, signOut } = useAuth();
+    const counts = useDossierCounts();
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef(null);
 
@@ -23,21 +25,18 @@ export default function Header() {
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
+    const role = compte?.code_role;
+    const totalDossiers = counts.total;
+    const dossiersTo =
+        role === "ADMIN"
+            ? "/dossiers?onglet=ventes"
+            : role === "USER" && counts.recues > 0
+                ? "/dossiers?onglet=recues"
+                : "/dossiers";
+
     const menuLinks = [];
-    if (compte?.code_role === "USER") {
-        menuLinks.push(
-            { to: "/demandes", label: "Mes demandes", icon: ClipboardList },
-            { to: "/demandes/recues", label: "Demandes reçues", icon: Inbox }
-        );
-    }
-    if (compte?.code_role === "ADMIN") {
-        menuLinks.push(
-            { to: "/admin/demandes", label: "Demandes", icon: ClipboardList },
-            { to: "/admin/dossiers", label: "Dossiers vente", icon: FolderOpen }
-        );
-    }
-    if (compte?.code_role === "GEOM") {
-        menuLinks.push({ to: "/dossiers", label: "Dossiers", icon: FolderOpen });
+    if (role === "USER" || role === "ADMIN" || role === "GEOM") {
+        menuLinks.push({ to: dossiersTo, label: "Dossiers", icon: FolderOpen });
     }
 
     return (
@@ -48,6 +47,25 @@ export default function Header() {
             </div>
             {compte && (
                 <div className="flex items-center gap-2">
+                    <Link
+                        to={dossiersTo}
+                        aria-label={
+                            totalDossiers > 0
+                                ? `Dossiers, ${totalDossiers} à traiter`
+                                : "Dossiers"
+                        }
+                        className={ICON_BUTTON}
+                    >
+                        <FolderOpen className="h-5 w-5" aria-hidden="true" />
+                        {totalDossiers > 0 && (
+                            <span
+                                className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white"
+                                aria-hidden="true"
+                            >
+                                {totalDossiers > 99 ? "99+" : totalDossiers}
+                            </span>
+                        )}
+                    </Link>
                     <NotificationBell />
                     <div className="relative" ref={menuRef}>
                         <button

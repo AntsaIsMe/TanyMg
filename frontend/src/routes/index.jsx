@@ -4,7 +4,7 @@ import OneParcelle from '../pages/OneParcelle';
 import ParcellesPage from '../pages/ParcellesPage';
 import Layout from '../components/shared/Layout';
 import SellPage from '../pages/SellPage';
-import DossierPage from '../pages/DossierPage';
+import DossiersPage from '../pages/dossiers/DossiersPage';
 import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
 import AdminRegisterPage from '../pages/auth/AdminRegisterPage';
@@ -26,7 +26,7 @@ export const router = createBrowserRouter([
       { path: '/parcelles', element: <ParcellesPage /> },
       { path: '/parcelle/:id', element: <OneParcelle />},
       { path: '/vendre', element: <SellPage />},
-      { path: '/dossiers', element: <DossierPage />},
+      { path: '/dossiers', element: <DossiersPage />},
       { path: '/login', element: <LoginPage />},
       { path: '/register', element: <RegisterPage />},
       { path: '/auth/admin', element: <AdminRegisterPage />},

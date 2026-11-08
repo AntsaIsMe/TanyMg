@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 import { useAuth } from '../../auth/authContext';
 import { useNotifications } from '../../hooks/useNotifications';
+import { refreshDossierCounts } from '../dossiers/dossierCountsContext';
 import { formatDateTime } from '../../utils/demandeDates';
 
 const ICON_BUTTON =
@@ -47,13 +48,19 @@ export default function NotificationBell() {
     }
 
     setOpen(false);
-    if (notification.numero_vente && compte?.code_role === 'ADMIN') {
-      navigate('/admin/dossiers');
+    refreshDossierCounts();
+
+    if (notification.numero_vente) {
+      navigate(`/vente/${notification.numero_vente}`);
       return;
     }
+
     if (notification.numero_demande) {
       navigate(`/demandes/${notification.numero_demande}`);
+      return;
     }
+
+    navigate('/dossiers');
   };
 
   return (
