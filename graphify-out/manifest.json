@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "backend/src/controllers/parcelleController.js": {
-    "mtime": 1794073130.3805294,
-    "seen": 1794106747.4403508,
-    "ast_hash": "ca0113f0b3ce03280d5d38ba7a94272e",
+    "mtime": 1794149029.9466321,
+    "seen": 1794149067.9853508,
+    "ast_hash": "0dfc2c6171e64b585532a1be0d3d98d5",
     "semantic_hash": ""
   },
   "backend/src/controllers/statutController.js": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "backend/src/controllers/venteController.js": {
-    "mtime": 1794133002.5615165,
-    "seen": 1794134620.2291937,
-    "ast_hash": "845887a9140febf5982dc57d72bf2c6b",
+    "mtime": 1794147393.201099,
+    "seen": 1794147419.921859,
+    "ast_hash": "b89cbfe0fd9f23947f66860d8b47392d",
     "semantic_hash": ""
   },
   "backend/src/docs/auth.docs.js": {
@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "backend/src/docs/components.js": {
-    "mtime": 1794118994.5170908,
-    "seen": 1794119657.738095,
-    "ast_hash": "847a15a084d2db3c594dd937de7e3d00",
+    "mtime": 1794147396.019175,
+    "seen": 1794147419.921945,
+    "ast_hash": "1a8ee7cf5e422437717eaf40bad46bcf",
     "semantic_hash": ""
   },
   "backend/src/docs/endpoints.docs.js": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "backend/src/docs/parcelle.docs.js": {
-    "mtime": 1793764592.281906,
-    "seen": 1793990505.4314759,
-    "ast_hash": "1785effce5527f249bcdd624da5a7325",
+    "mtime": 1794149023.0353816,
+    "seen": 1794149067.9919348,
+    "ast_hash": "f9d8bcf21aba58622474df6febbd0996",
     "semantic_hash": ""
   },
   "backend/src/docs/statut.docs.js": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "backend/src/docs/vente.docs.js": {
-    "mtime": 1794118984.2037582,
-    "seen": 1794119657.7422261,
-    "ast_hash": "b169f38c2028876f97ee59118bf8c8b4",
+    "mtime": 1794147396.019175,
+    "seen": 1794147419.9230642,
+    "ast_hash": "87507a1e28639d012233b8230f5510e5",
     "semantic_hash": ""
   },
   "backend/src/index.js": {
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/map/ParcelleDetailView.jsx": {
-    "mtime": 1794134736.7492611,
-    "seen": 1794134766.9158452,
-    "ast_hash": "1f853e2381ebc15eea6e9e024d7c00b2",
+    "mtime": 1794149019.530885,
+    "seen": 1794149068.015077,
+    "ast_hash": "c7c7090f26f291f7c5e2179391abd740",
     "semantic_hash": ""
   },
   "frontend/src/components/map/ParcelleLayer.jsx": {
@@ -588,9 +588,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/SellPage.jsx": {
-    "mtime": 1794106034.4194953,
-    "seen": 1794106747.4682193,
-    "ast_hash": "c8101cdf74fb0da00322aaf2c8ba8305",
+    "mtime": 1794147387.9984877,
+    "seen": 1794147419.93647,
+    "ast_hash": "955f1bdab2d356950297c306a97ed536",
     "semantic_hash": ""
   },
   "frontend/src/pages/TerrainPage.jsx": {
@@ -756,9 +756,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/auth/FileField.jsx": {
-    "mtime": 1794042541.1057782,
-    "seen": 1794059091.7495215,
-    "ast_hash": "db97a755861f189efb37d75f99840180",
+    "mtime": 1794147380.1613834,
+    "seen": 1794147419.9278045,
+    "ast_hash": "c2a7d0d39e6f539bcc3830237e04c65b",
     "semantic_hash": ""
   },
   "frontend/src/components/auth/FormAlert.jsx": {
@@ -1146,15 +1146,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/vente/StepPieces.jsx": {
-    "mtime": 1794106026.2216034,
-    "seen": 1794106747.463221,
-    "ast_hash": "595d1e84edc267d5fc8b99776ccf2223",
-    "semantic_hash": ""
-  },
-  "frontend/src/components/vente/StepPrixSurfaceLitige.jsx": {
-    "mtime": 1794080425.4604442,
-    "seen": 1794106747.4632251,
-    "ast_hash": "07147a22ea6ee5bfe50fba0df857b3f7",
+    "mtime": 1794147375.3664021,
+    "seen": 1794147419.9346576,
+    "ast_hash": "8a1420f6c191578da3e68e4cbb05ec72",
     "semantic_hash": ""
   },
   "frontend/src/components/vente/StepStatutFoncier.jsx": {
@@ -1188,9 +1182,9 @@
     "semantic_hash": ""
   },
   "frontend/src/constants/vente.js": {
-    "mtime": 1794119439.2225032,
-    "seen": 1794119657.782152,
-    "ast_hash": "159ced0304924522543fd7b605ab0972",
+    "mtime": 1794147375.3943822,
+    "seen": 1794147419.9351983,
+    "ast_hash": "764bbb9dae10b86a9b36d31199e9e7eb",
     "semantic_hash": ""
   },
   "frontend/src/hooks/useNotifications.js": {
@@ -1230,9 +1224,9 @@
     "semantic_hash": ""
   },
   "frontend/src/services/venteService.js": {
-    "mtime": 1794106001.4367955,
-    "seen": 1794106747.4736547,
-    "ast_hash": "0c3f6d122a8f217fd7a11dc53c28ee08",
+    "mtime": 1794147393.191745,
+    "seen": 1794147419.9393694,
+    "ast_hash": "b7cad11420c94044e81c66b5041e6a6a",
     "semantic_hash": ""
   },
   "frontend/src/utils/demandeDates.js": {
@@ -1248,9 +1242,9 @@
     "semantic_hash": ""
   },
   "frontend/src/utils/venteValidators.js": {
-    "mtime": 1794106017.7487147,
-    "seen": 1794106747.474025,
-    "ast_hash": "350960ec7eb838787b9e20fbba5eb9b3",
+    "mtime": 1794147387.9820883,
+    "seen": 1794147419.939633,
+    "ast_hash": "134a7127ea9d85df08b3071dcc2030e1",
     "semantic_hash": ""
   },
   "frontend/file.md": {
@@ -1356,9 +1350,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/dossiers/DossierCountsProvider.jsx": {
-    "mtime": 1794136670.255219,
-    "seen": 1794136741.1136305,
-    "ast_hash": "49cd4f5f494bcc275995f4ddbf0ea1ea",
+    "mtime": 1794146704.299162,
+    "seen": 1794146737.9184399,
+    "ast_hash": "46325e8b0c10fba8928eae51707bb160",
     "semantic_hash": ""
   },
   "frontend/src/components/dossiers/dossierCountsContext.js": {
@@ -1368,9 +1362,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/dossiers/DemandesAdminPanel.jsx": {
-    "mtime": 1794136594.1218092,
-    "seen": 1794136741.1331644,
-    "ast_hash": "7fde86321a195c93d446f4bd80a59e8c",
+    "mtime": 1794146700.2719212,
+    "seen": 1794146737.9244854,
+    "ast_hash": "c1120a9cacb4c56d47b92b17c61c6b8f",
     "semantic_hash": ""
   },
   "frontend/src/pages/dossiers/DemandesRecuesPanel.jsx": {
@@ -1398,9 +1392,15 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/dossiers/VentesAdminPanel.jsx": {
-    "mtime": 1794136594.1218092,
-    "seen": 1794136741.1331856,
-    "ast_hash": "388d55f5880b10a77ce5bfa1de64ad44",
+    "mtime": 1794146684.318416,
+    "seen": 1794146737.9248443,
+    "ast_hash": "f7c23c97bf65eec82de18dd652a58003",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/vente/StepPrixSurface.jsx": {
+    "mtime": 1794147380.17909,
+    "seen": 1794147419.9346607,
+    "ast_hash": "4127f42dece703a0ef0383155daf1693",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {
