@@ -1,5 +1,6 @@
 import path from "node:path";
 import multer from "multer";
+import { USE_REMOTE_STORAGE } from "../config/uploads.js";
 
 export const MAX_VENTE_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -19,7 +20,7 @@ const DOCUMENT_FIELDS = new Set([
 const storage = multer.memoryStorage();
 
 const upload = multer({
-  storage,
+  storage: USE_REMOTE_STORAGE ? multer.memoryStorage() : storage,
   limits: {
     fileSize: MAX_VENTE_FILE_SIZE,
     files: 5,

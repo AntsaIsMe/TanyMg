@@ -1,5 +1,6 @@
 import path from "node:path";
 import multer from "multer";
+import { USE_REMOTE_STORAGE } from "../config/uploads.js";
 
 export const MAX_CIN_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -13,7 +14,7 @@ const ALLOWED_MIME_TYPES = new Set([
 ]);
 
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage: USE_REMOTE_STORAGE ? multer.memoryStorage() : multer.memoryStorage(),
   limits: {
     fileSize: MAX_CIN_FILE_SIZE,
     files: 2,

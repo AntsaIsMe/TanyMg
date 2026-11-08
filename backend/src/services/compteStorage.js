@@ -5,6 +5,7 @@ import {
   COMPTES_UPLOADS_ROOT,
   resolveUploadPath,
   toRelativePath,
+  isRemoteFile,
 } from "../config/uploads.js";
 
 const EXTENSION_BY_MIME = {
@@ -23,6 +24,13 @@ function extensionFor(file) {
 }
 
 export async function saveCompteCin(file, numeroCompte, side) {
+  if (isRemoteFile(file.path)) {
+    return {
+      absolutePath: file.path,
+      relativePath: file.path,
+    };
+  }
+
   const directory = path.join(COMPTES_UPLOADS_ROOT, String(numeroCompte));
   await fs.mkdir(directory, { recursive: true });
 
@@ -37,6 +45,7 @@ export async function saveCompteCin(file, numeroCompte, side) {
 }
 
 export async function removeCompteCin(relativePath) {
+  if (isRemoteFile(relativePath)) return;
   const absolutePath = resolveUploadPath(relativePath);
   if (!absolutePath) return;
   await fs.unlink(absolutePath).catch(() => {});

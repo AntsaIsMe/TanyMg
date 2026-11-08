@@ -1,12 +1,13 @@
 import path from "node:path";
 import multer from "multer";
+import { USE_REMOTE_STORAGE } from "../config/uploads.js";
 
 export const MAX_VENTE_LEVE_FILE_SIZE = 20 * 1024 * 1024;
 
 const LEVE_EXTENSIONS = new Set([".geojson", ".json", ".zip", ".rar"]);
 
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage: USE_REMOTE_STORAGE ? multer.memoryStorage() : multer.memoryStorage(),
   limits: {
     fileSize: MAX_VENTE_LEVE_FILE_SIZE,
     files: 1,
