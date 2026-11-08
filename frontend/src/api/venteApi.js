@@ -23,9 +23,22 @@ export const getVente = async (id) => {
   return requestJson(`${BASE}/${id}`);
 };
 
-export const listVentes = async ({ statut, signal } = {}) => {
+export const listVentes = async ({
+  statut,
+  statuts,
+  q,
+  region,
+  commune,
+  signal,
+} = {}) => {
   const params = new URLSearchParams();
   if (statut) params.set('statut', statut);
+  if (statuts) {
+    for (const valeur of statuts) params.append('statuts', valeur);
+  }
+  if (q) params.set('q', q);
+  if (region) params.set('region', region);
+  if (commune) params.set('commune', commune);
   const query = params.toString();
   return requestData(`${BASE}${query ? `?${query}` : ''}`, { signal });
 };

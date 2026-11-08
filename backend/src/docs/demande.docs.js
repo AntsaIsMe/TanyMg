@@ -364,6 +364,39 @@
  *           type: string
  *           enum: [en_attente_vendeur, contre_proposition, creneau_confirme, a_planifier_admin, realisee, refusee, annulee, expiree]
  *       - in: query
+ *         name: statuts
+ *         required: false
+ *         description: |
+ *           Plusieurs statuts de demande (repétés ou separates par des virgules).
+ *           Quand des statuts sont precises, les demandes correspondantes sont retournes
+ *           quel que soit le filtre par defaut "demandes a traiter".
+ *         schema:
+ *           type: array
+ *           items:
+ *             type: string
+ *             enum: [en_attente_vendeur, contre_proposition, creneau_confirme, a_planifier_admin, realisee, refusee, annulee, expiree]
+ *       - in: query
+ *         name: q
+ *         required: false
+ *         description: |
+ *           Recherche texte sur le numero de demande, le code de demande,
+ *           le numero de parcelle et le nom du vendeur (casse et accents ignores).
+ *         schema:
+ *           type: string
+ *           maxLength: 100
+ *       - in: query
+ *         name: region
+ *         required: false
+ *         description: Code de la region administrative de la vente liee a la parcelle.
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: commune
+ *         required: false
+ *         description: Code de la commune administrative de la vente liee a la parcelle.
+ *         schema:
+ *           type: string
+ *       - in: query
  *         name: role
  *         schema:
  *           type: string

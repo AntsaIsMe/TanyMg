@@ -1,16 +1,37 @@
 import { requestData } from './client';
 
-const buildQuery = ({ statut, role } = {}) => {
+const buildQuery = ({
+  statut,
+  statuts,
+  q,
+  region,
+  commune,
+  role,
+} = {}) => {
   const params = new URLSearchParams();
   if (statut) params.set('statut', statut);
+  if (statuts) {
+    for (const valeur of statuts) params.append('statuts', valeur);
+  }
+  if (q) params.set('q', q);
+  if (region) params.set('region', region);
+  if (commune) params.set('commune', commune);
   if (role) params.set('role', role);
 
   const query = params.toString();
   return query ? `?${query}` : '';
 };
 
-export const listDemandes = ({ statut, role, signal } = {}) =>
-  requestData(`/api/demande${buildQuery({ statut, role })}`, { signal });
+export const listDemandes = ({
+  statut,
+  statuts,
+  q,
+  region,
+  commune,
+  role,
+  signal,
+} = {}) =>
+  requestData(`/api/demande${buildQuery({ statut, statuts, q, region, commune, role })}`, { signal });
 
 export const getDemande = (id, signal) =>
   requestData(`/api/demande/${id}`, { signal });

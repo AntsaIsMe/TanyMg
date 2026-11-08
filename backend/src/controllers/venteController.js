@@ -139,6 +139,41 @@ function toGeometreVente(detail) {
   };
 }
 
+function parseStatuts(value) {
+  if (value === undefined || value === null) return null;
+
+  const list = Array.isArray(value)
+    ? value
+    : String(value)
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+  if (list.length === 0) return null;
+
+  for (const statut of list) {
+    if (!VENTE_STATUSES.has(statut)) {
+      throw new VenteError("Statut de vente inconnu.");
+    }
+  }
+  return list;
+}
+
+function parseSearch(value) {
+  if (value === undefined || value === null) return null;
+
+  const text = String(value).trim();
+  if (!text) return null;
+  if (text.length > 100) {
+    throw new VenteError("La recherche ne doit pas depasser 100 caracteres.");
+  }
+  return text;
+}
+
+function escapeLike(value) {
+  return value.replace(/[!%_]/g, (char) => `!${char}`);
+}
+
 function parseOptionalNumber(value, label, { min = 0 } = {}) {
   if (value === undefined || value === null || String(value).trim() === "") {
     return null;
@@ -729,6 +764,11 @@ export const create = async (req, res) => {
 export const getAll = async (req, res) => {
   try {
     const statut = req.query.statut ? String(req.query.statut).trim() : null;
+    const statuts = parseStatuts(req.query.statuts);
+    const q = parseSearch(req.query.q);
+    const region = optionalString(req.query.region, 10, "La region");
+    const commune = optionalString(req.query.commune, 20, "La commune");
+
     if (statut && !VENTE_STATUSES.has(statut)) {
       throw new VenteError("Statut de vente inconnu.");
     }
@@ -752,13 +792,37 @@ export const getAll = async (req, res) => {
     } else if (role === "USER") {
       values.push(numeroCompte);
       conditions.push(`v.numero_compte = $${values.length}`);
-      if (statut) {
+      if (statuts) {
+        values.push(statuts);
+        conditions.push(`v.code_statut_vente = ANY($${values.length}::text[])`);
+      } else if (statut) {
         values.push(statut);
         conditions.push(`v.code_statut_vente = $${values.length}`);
       }
+    } else if (statuts) {
+      values.push(statuts);
+      conditions.push(`v.code_statut_vente = ANY($${values.length}::text[])`);
     } else if (statut) {
       values.push(statut);
       conditions.push(`v.code_statut_vente = $${values.length}`);
+    }
+
+    if (q) {
+      values.push(`%${escapeLike(q)}%`);
+      conditions.push(`(
+        v.numero_parcelle ILIKE $${values.length} ESCAPE '!'
+        OR CAST(v.numero_vente AS text) ILIKE $${values.length} ESCAPE '!'
+        OR f_unaccent(lower(vd.nom_compte)) LIKE f_unaccent(lower($${values.length})) ESCAPE '!'
+      )`);
+    }
+
+    if (region) {
+      values.push(region);
+      conditions.push(`v.code_region = $${values.length}`);
+    }
+    if (commune) {
+      values.push(commune);
+      conditions.push(`v.code_commune = $${values.length}`);
     }
 
     const where = conditions.length

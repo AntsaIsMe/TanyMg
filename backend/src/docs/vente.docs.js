@@ -105,7 +105,7 @@
  *       - in: query
  *         name: statut
  *         required: false
- *         description: Code du statut de vente.
+ *         description: Code du statut de vente (compatible avec l'ancien filtre unique).
  *         schema:
  *           type: string
  *           enum:
@@ -116,6 +116,46 @@
  *             - refusee
  *             - terminee
  *             - conclue
+ *       - in: query
+ *         name: statuts
+ *         required: false
+ *         description: |
+ *           Plusieurs statuts de vente (repétés ou separates par des virgules).
+ *           Quand un statut est precise, les dossiers correspondants sont retournes
+ *           quel que soit le filtre par defaut "dossiers a traiter".
+ *         schema:
+ *           type: array
+ *           items:
+ *             type: string
+ *             enum:
+ *               - en_attente
+ *               - geometre_affecte
+ *               - leve_recu
+ *               - approuvee
+ *               - refusee
+ *               - terminee
+ *               - conclue
+ *       - in: query
+ *         name: q
+ *         required: false
+ *         description: |
+ *           Recherche texte sur le numero de dossier, le numero de parcelle
+ *           et le nom du vendeur (casse et accents ignores).
+ *         schema:
+ *           type: string
+ *           maxLength: 100
+ *       - in: query
+ *         name: region
+ *         required: false
+ *         description: Code de la region administrative.
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: commune
+ *         required: false
+ *         description: Code de la commune administrative.
+ *         schema:
+ *           type: string
  *     responses:
  *       '200':
  *         description: Liste des dossiers.

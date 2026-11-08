@@ -1,26 +1,64 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { listDemandes } from '../../api/demandeApi';
 import { useAuth } from '../../auth/authContext';
 import FormAlert from '../../components/auth/FormAlert';
-import { INPUT_BASE } from '../../components/auth/formStyles';
-import StatutDemandeBadge from '../../components/demande/StatutDemandeBadge';
+import DossierFiltres from '../../components/dossiers/DossierFiltres';
 import { CARD, SECONDARY_BUTTON } from '../profile/profileStyles';
+import StatutDemandeBadge from '../../components/demande/StatutDemandeBadge';
 import { STATUTS_DEMANDE } from '../../utils/demandeStatut';
 import {
   formatDateTime,
   formatRendezVous,
 } from '../../utils/demandeDates';
+import { useTerritoire } from '../../hooks/useTerritoire';
 
-/** Statuts où la demande attend une action de l'administrateur. */
-const STATUTS_ACTION_ADMIN = new Set(['a_planifier_admin']);
+/** Statuts dont la demande attend une action de l'administrateur, par defaut. */
+const STATUTS_A_TRAITER = ['a_planifier_admin'];
 
 export default function DemandesAdminPanel() {
   const { compte } = useAuth();
   const [demandes, setDemandes] = useState([]);
-  const [statut, setStatut] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [q, setQ] = useState('');
+  const [selectedStatuts, setSelectedStatuts] = useState([]);
+  const [region, setRegion] = useState('');
+  const [commune, setCommune] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const statutsOptions = useMemo(
+    () =>
+      STATUTS_DEMANDE.map((item) => ({
+        value: item.code,
+        label: item.libelle,
+      })),
+    []
+  );
+
+  const territoire = useTerritoire({
+    regionCode: region,
+    communeCode: commune,
+    enabled: filtersOpen,
+  });
+
+  const hasSearchOrFilters = useMemo(
+    () =>
+      Boolean(q) ||
+      selectedStatuts.length > 0 ||
+      Boolean(region) ||
+      Boolean(commune),
+    [q, selectedStatuts.length, region, commune]
+  );
+
+  const statutsParam = useMemo(() => {
+    if (selectedStatuts.length > 0) return selectedStatuts;
+    if (q) return [];
+    return STATUTS_A_TRAITER;
+  }, [selectedStatuts, q]);
+
+  const debounceRef = useRef(null);
 
   useEffect(() => {
     if (compte?.code_role !== 'ADMIN') return undefined;
@@ -29,9 +67,13 @@ export default function DemandesAdminPanel() {
     const controller = new AbortController();
 
     const load = async () => {
+      setLoading(true);
       try {
         const data = await listDemandes({
-          statut: statut || undefined,
+          statuts: statutsParam,
+          q: q || undefined,
+          region: region || undefined,
+          commune: commune || undefined,
           signal: controller.signal,
         });
         if (active) setDemandes(data);
@@ -49,13 +91,45 @@ export default function DemandesAdminPanel() {
       active = false;
       controller.abort();
     };
-  }, [compte?.code_role, statut]);
+  }, [compte?.code_role, statutsParam, q, region, commune]);
 
-  const demandesAffichees = statut
-    ? demandes
-    : demandes.filter((demande) =>
-        STATUTS_ACTION_ADMIN.has(demande.statut?.code)
-      );
+  useEffect(() => {
+    if (compte?.code_role !== 'ADMIN') return undefined;
+
+    clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      setQ(searchInput);
+    }, 300);
+    return () => clearTimeout(debounceRef.current);
+  }, [searchInput, compte?.code_role]);
+
+  const handleStatutToggle = (value) => {
+    setError('');
+    setSelectedStatuts((current) =>
+      current.includes(value)
+        ? current.filter((item) => item !== value)
+        : [...current, value]
+    );
+  };
+
+  const handleZoneChange = (key, value) => {
+    setError('');
+    if (key === 'region') {
+      setRegion(value);
+      setCommune('');
+    } else {
+      setCommune(value);
+    }
+  };
+
+  const resetFilters = () => {
+    setSearchInput('');
+    setQ('');
+    setSelectedStatuts([]);
+    setRegion('');
+    setCommune('');
+    setError('');
+  };
 
   return (
     <div>
@@ -63,35 +137,25 @@ export default function DemandesAdminPanel() {
         Suivez les demandes de visite et d'achat de la plateforme.
       </p>
 
-      <div className="mt-4 max-w-sm">
-        <label
-          htmlFor="filtre-statut"
-          className="mb-1.5 block text-sm font-medium text-gray-800"
-        >
-          Filtrer par statut
-        </label>
-        <select
-          id="filtre-statut"
-          value={statut}
-          onChange={(event) => {
-            setStatut(event.target.value);
-            setLoading(true);
-            setError('');
-          }}
-          className={`${INPUT_BASE} border-primary/20`}
-        >
-          <option value="">Demandes à traiter</option>
-          {STATUTS_DEMANDE.map((item) => (
-            <option key={item.code} value={item.code}>
-              {item.libelle}
-            </option>
-          ))}
-        </select>
-        <p className="mt-2 text-xs text-gray-500">
-          Par défaut, seules les demandes qui attendent une action de votre part
-          sont affichées. Choisissez un statut pour consulter les autres demandes.
-        </p>
-      </div>
+      <DossierFiltres
+        statuts={statutsOptions}
+        selectedStatuts={selectedStatuts}
+        onStatutToggle={handleStatutToggle}
+        region={region}
+        commune={commune}
+        territoire={territoire}
+        onZoneChange={handleZoneChange}
+        searchInput={searchInput}
+        onSearchChange={(value) => {
+          setSearchInput(value);
+          setError('');
+        }}
+        onReset={resetFilters}
+        hasActiveFilters={hasSearchOrFilters}
+        filtersOpen={filtersOpen}
+        onToggleFilters={() => setFiltersOpen((open) => !open)}
+      />
+
 
       <div className="mt-4">
         <FormAlert>{error}</FormAlert>
@@ -103,19 +167,26 @@ export default function DemandesAdminPanel() {
         </p>
       )}
 
-      {!loading && demandesAffichees.length === 0 && (
+      {!loading && demandes.length === 0 && (
         <section className={`${CARD} mt-5`}>
           <p className="text-sm text-gray-700">
-            {statut
-              ? 'Aucune demande ne correspond à ce filtre.'
+            {hasSearchOrFilters
+              ? 'Aucune demande ne correspond à votre recherche.'
               : "Aucune demande n'attend votre action pour le moment."}
           </p>
         </section>
       )}
 
-      {!loading && demandesAffichees.length > 0 && (
-        <ul className="mt-5 space-y-3">
-          {demandesAffichees.map((demande) => (
+      {!loading && demandes.length > 0 && (
+        <p className="mt-4 text-sm text-gray-600">
+          {demandes.length} demande{demandes.length > 1 ? 's' : ''} affichée
+          {demandes.length > 1 ? 's' : ''}
+        </p>
+      )}
+
+      {!loading && demandes.length > 0 && (
+        <ul className="mt-3 space-y-3">
+          {demandes.map((demande) => (
             <li key={demande.numero_demande}>
               <article className={CARD}>
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">

@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "backend/src/controllers/venteController.js": {
-    "mtime": 1794147393.201099,
-    "seen": 1794147419.921859,
-    "ast_hash": "b89cbfe0fd9f23947f66860d8b47392d",
+    "mtime": 1794154469.3324714,
+    "seen": 1794154649.0088494,
+    "ast_hash": "24c14c72bd75e5f0ed050edfea6fdfd4",
     "semantic_hash": ""
   },
   "backend/src/docs/auth.docs.js": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "backend/src/docs/vente.docs.js": {
-    "mtime": 1794147396.019175,
-    "seen": 1794147419.9230642,
-    "ast_hash": "87507a1e28639d012233b8230f5510e5",
+    "mtime": 1794153789.984063,
+    "seen": 1794154649.0136826,
+    "ast_hash": "098304c7638ba61728fc55143309bb04",
     "semantic_hash": ""
   },
   "backend/src/index.js": {
@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/shared/Header.jsx": {
-    "mtime": 1794136635.8549924,
-    "seen": 1794136741.120988,
-    "ast_hash": "c5fb1515bc4d48e5d9380c7056c83d7b",
+    "mtime": 1794152301.562749,
+    "seen": 1794154649.0469174,
+    "ast_hash": "5de5c5503faefe1be8b4e90af6333f39",
     "semantic_hash": ""
   },
   "frontend/src/components/shared/Layout.jsx": {
@@ -696,9 +696,9 @@
     "semantic_hash": ""
   },
   "frontend/index.html": {
-    "mtime": 1794042541.1007226,
-    "seen": 1794059091.7654228,
-    "ast_hash": "82d9bb9e9e255d3bf498876a98f04864",
+    "mtime": 1794152315.1107702,
+    "seen": 1794154649.0853257,
+    "ast_hash": "b83ebf215ae28a108e6bf55489bde466",
     "semantic_hash": ""
   },
   "frontend/public/favicon.svg": {
@@ -924,9 +924,9 @@
     "semantic_hash": ""
   },
   "backend/src/controllers/demandeController.js": {
-    "mtime": 1794073130.3795288,
-    "seen": 1794106747.4393206,
-    "ast_hash": "df1471efb9295f14a615908ae4298b1c",
+    "mtime": 1794153770.6721504,
+    "seen": 1794154649.0054233,
+    "ast_hash": "8f2c2f2bc653646f7407537505f463ac",
     "semantic_hash": ""
   },
   "backend/src/controllers/notificationController.js": {
@@ -948,9 +948,9 @@
     "semantic_hash": ""
   },
   "backend/src/docs/demande.docs.js": {
-    "mtime": 1794073130.38253,
-    "seen": 1794106747.4414139,
-    "ast_hash": "d5c852a0bce139e1ebacb1f9e4ad2254",
+    "mtime": 1794153801.4892566,
+    "seen": 1794154649.009589,
+    "ast_hash": "8cff44c1979e423a9af0d8d0f38b86e3",
     "semantic_hash": ""
   },
   "backend/src/docs/notification.docs.js": {
@@ -1014,9 +1014,9 @@
     "semantic_hash": ""
   },
   "backend/src/services/demandeService.js": {
-    "mtime": 1794073130.3870356,
-    "seen": 1794106747.4491043,
-    "ast_hash": "e8a47d6f852ed135c1ab670507a0a22e",
+    "mtime": 1794154475.4298978,
+    "seen": 1794154649.022606,
+    "ast_hash": "18db60da11b62e4e1334cedb0c332d61",
     "semantic_hash": ""
   },
   "backend/src/services/demandeTime.js": {
@@ -1026,9 +1026,9 @@
     "semantic_hash": ""
   },
   "frontend/src/api/demandeApi.js": {
-    "mtime": 1794073130.3880599,
-    "seen": 1794106747.4526317,
-    "ast_hash": "8aba66e2733bbaebc0181541f116f7ee",
+    "mtime": 1794153808.924545,
+    "seen": 1794154649.0286934,
+    "ast_hash": "2d30b71f8f64357cf1a63f14d47964f7",
     "semantic_hash": ""
   },
   "frontend/src/api/notificationApi.js": {
@@ -1044,9 +1044,9 @@
     "semantic_hash": ""
   },
   "frontend/src/api/venteApi.js": {
-    "mtime": 1794119439.2215023,
-    "seen": 1794119657.7623615,
-    "ast_hash": "04123d83f9068a85c701e5cc6dedcfdd",
+    "mtime": 1794153808.924545,
+    "seen": 1794154649.0312603,
+    "ast_hash": "cbaa635bb78ee162bda5dbf6ec3eaf35",
     "semantic_hash": ""
   },
   "frontend/src/components/demande/DemandeActions.jsx": {
@@ -1362,9 +1362,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/dossiers/DemandesAdminPanel.jsx": {
-    "mtime": 1794146700.2719212,
-    "seen": 1794146737.9244854,
-    "ast_hash": "c1120a9cacb4c56d47b92b17c61c6b8f",
+    "mtime": 1794154525.7603397,
+    "seen": 1794154649.0716712,
+    "ast_hash": "3706dfe83ba16a9b58108f73d324e1d4",
     "semantic_hash": ""
   },
   "frontend/src/pages/dossiers/DemandesRecuesPanel.jsx": {
@@ -1392,9 +1392,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/dossiers/VentesAdminPanel.jsx": {
-    "mtime": 1794146684.318416,
-    "seen": 1794146737.9248443,
-    "ast_hash": "f7c23c97bf65eec82de18dd652a58003",
+    "mtime": 1794154513.9520266,
+    "seen": 1794154649.0732434,
+    "ast_hash": "96773c88a953549b21f86c381152e0bc",
     "semantic_hash": ""
   },
   "frontend/src/components/vente/StepPrixSurface.jsx": {
@@ -1521,6 +1521,18 @@
     "mtime": 1794150980.6580546,
     "seen": 1794151065.1229153,
     "ast_hash": "6314a158fac8604ed92a5a1d2381c7b7",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/dossiers/DossierFiltres.jsx": {
+    "mtime": 1794154484.8168263,
+    "seen": 1794154649.037397,
+    "ast_hash": "d15b1316f5c1f51d9b3411dcbeda1ffd",
+    "semantic_hash": ""
+  },
+  "frontend/public/favicon.png": {
+    "mtime": 1794152312.186962,
+    "seen": 1794154649.0856447,
+    "ast_hash": "b3a458fbfcccc196809e61af7b0eec39",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

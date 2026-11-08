@@ -23,6 +23,8 @@ export const STATUTS_DEMANDE = [
   "expiree",
 ];
 
+export const STATUTS_DEMANDE_SET = new Set(STATUTS_DEMANDE);
+
 export const VENTE_STATUT_PUBLIEE = "approuvee";
 export const CONTACT_REPLI_DEFAUT = "TanyMG";
 
@@ -233,6 +235,10 @@ export async function getDemandeDetail(client, numeroDemande) {
   return serializeDemande(row, disponibilites.get(numeroDemande) || [], rendezVous.get(numeroDemande));
 }
 
+function escapeLike(value) {
+  return value.replace(/[!%_]/g, (char) => `!${char}`);
+}
+
 export function canAccessDemande(row, viewer) {
   if (!row || !viewer) return false;
   if (viewer.role_compte === "ADMIN") return true;
@@ -242,9 +248,25 @@ export function canAccessDemande(row, viewer) {
   );
 }
 
-export async function listDemandes(client, viewer, { statut = null, role = null } = {}) {
-  if (statut && !STATUTS_DEMANDE.includes(statut)) {
+export async function listDemandes(
+  client,
+  viewer,
+  { statut = null, role = null, statuts = null, q = null, region = null, commune = null } = {}
+) {
+  if (statut && !STATUTS_DEMANDE_SET.has(statut)) {
     throw new DemandeError("Statut de demande inconnu.");
+  }
+
+  if (statuts) {
+    for (const statutDemande of statuts) {
+      if (!STATUTS_DEMANDE_SET.has(statutDemande)) {
+        throw new DemandeError("Statut de demande inconnu.");
+      }
+    }
+  }
+
+  if (q && q.length > 100) {
+    throw new DemandeError("La recherche ne doit pas depasser 100 caracteres.");
   }
 
   const values = [];
@@ -265,9 +287,40 @@ export async function listDemandes(client, viewer, { statut = null, role = null 
     }
   }
 
-  if (statut) {
+  if (statuts) {
+    values.push(statuts);
+    conditions.push(`d.code_statut_demande = ANY($${values.length}::text[])`);
+  } else if (statut) {
     values.push(statut);
     conditions.push(`d.code_statut_demande = $${values.length}`);
+  }
+
+  if (q) {
+    values.push(`%${escapeLike(q)}%`);
+    conditions.push(`(
+      d.numero_parcelle ILIKE $${values.length} ESCAPE '!'
+      OR d.code_demande ILIKE $${values.length} ESCAPE '!'
+      OR CAST(d.numero_demande AS text) ILIKE $${values.length} ESCAPE '!'
+      OR f_unaccent(lower(v.nom_compte)) LIKE f_unaccent(lower($${values.length})) ESCAPE '!'
+    )`);
+  }
+
+  if (region) {
+    values.push(region);
+    conditions.push(`EXISTS (
+      SELECT 1 FROM region rg
+      WHERE rg.code_region = $${values.length}
+        AND ST_Intersects(p.geom_parcelle, rg.geom_region)
+    )`);
+  }
+
+  if (commune) {
+    values.push(commune);
+    conditions.push(`EXISTS (
+      SELECT 1 FROM commune cm
+      WHERE cm.code_commune = $${values.length}
+        AND ST_Intersects(p.geom_parcelle, cm.geom_commune)
+    )`);
   }
 
   const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
