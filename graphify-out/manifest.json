@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/map/ParcelleDetailView.jsx": {
-    "mtime": 1794149019.530885,
-    "seen": 1794149068.015077,
-    "ast_hash": "c7c7090f26f291f7c5e2179391abd740",
+    "mtime": 1794151581.431347,
+    "seen": 1794151603.7756777,
+    "ast_hash": "e8eb5bc93bb7065a75fac3a37a5b04bb",
     "semantic_hash": ""
   },
   "frontend/src/components/map/ParcelleLayer.jsx": {
