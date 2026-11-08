@@ -1,43 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as authApi from '../api/authApi';
 import { AuthContext } from './authContext';
+import { clearSession, readSession, writeSession } from './authStorage';
 
-const STORAGE_KEY = 'tany.session';
-
-function readStoredSession() {
-  try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-
-    const parsed = JSON.parse(raw);
-    return parsed?.token ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeStoredSession(session) {
-  try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-  } catch {
-    // Stockage indisponible : la session reste en mémoire.
-  }
-}
-
-function clearStoredSession() {
-  try {
-    sessionStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // Rien à nettoyer si le stockage est indisponible.
-  }
+function isInvalidToken(error) {
+  return error?.status === 401 || error?.status === 403;
 }
 
 export default function AuthProvider({ children }) {
-  const [session, setSession] = useState(readStoredSession);
-  const [loading, setLoading] = useState(() => Boolean(readStoredSession()));
+  const [session, setSession] = useState(readSession);
+  const [loading, setLoading] = useState(() => Boolean(readSession()));
 
   useEffect(() => {
-    const stored = readStoredSession();
+    const stored = readSession();
 
     if (!stored) return undefined;
 
@@ -48,12 +23,12 @@ export default function AuthProvider({ children }) {
       .then((compte) => {
         if (!active) return;
         const next = { token: stored.token, compte };
-        writeStoredSession(next);
+        writeSession(next);
         setSession(next);
       })
-      .catch(() => {
-        if (!active) return;
-        clearStoredSession();
+      .catch((error) => {
+        if (!active || !isInvalidToken(error)) return;
+        clearSession();
         setSession(null);
       })
       .finally(() => {
@@ -69,7 +44,7 @@ export default function AuthProvider({ children }) {
     const { token, compte } = await authApi.login({ numero, password });
     const next = { token, compte };
 
-    writeStoredSession(next);
+    writeSession(next);
     setSession(next);
     setLoading(false);
 
@@ -77,7 +52,7 @@ export default function AuthProvider({ children }) {
   }, []);
 
   const signOut = useCallback(() => {
-    clearStoredSession();
+    clearSession();
     setSession(null);
   }, []);
 
@@ -85,13 +60,13 @@ export default function AuthProvider({ children }) {
     setSession((current) => {
       if (!current) return current;
       const next = { ...current, compte };
-      writeStoredSession(next);
+      writeSession(next);
       return next;
     });
   }, []);
 
   const refreshCompte = useCallback(async () => {
-    const stored = readStoredSession();
+    const stored = readSession();
     if (!stored) return null;
 
     const compte = await authApi.getMe(stored.token);
