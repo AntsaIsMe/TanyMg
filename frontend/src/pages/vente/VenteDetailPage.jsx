@@ -1,19 +1,31 @@
 import { useEffect, useState } from 'react';
+import { FileText } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { getVenteDetail } from '../../api/venteApi';
+import { getCompteById } from '../../api/authApi';
 import BackButton from '../../components/shared/BackButton';
 import FormAlert from '../../components/auth/FormAlert';
-import { CARD } from '../profile/profileStyles';
+import { useAuth } from '../../auth/authContext';
+import { CARD, SECONDARY_BUTTON } from '../profile/profileStyles';
 import StatutVenteBadge from '../../components/vente/StatutVenteBadge';
+import DocumentPreview from '../../components/vente/DocumentPreview';
+import CinViewerModal from '../../components/vente/CinViewerModal';
 import { formatDateTime } from '../../utils/demandeDates';
 
 export default function VenteDetailPage() {
   const { id } = useParams();
   const numeroVente = Number(id);
   const idInvalid = !Number.isInteger(numeroVente) || numeroVente <= 0;
+  const { compte } = useAuth();
+  const isAdmin = compte?.code_role === 'ADMIN';
+
   const [vente, setVente] = useState(null);
   const [loading, setLoading] = useState(!idInvalid);
   const [error, setError] = useState(idInvalid ? 'Identifiant de dossier invalide.' : '');
+
+  const [profile, setProfile] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [cinModalOpen, setCinModalOpen] = useState(false);
 
   useEffect(() => {
     if (idInvalid) return undefined;
@@ -42,6 +54,29 @@ export default function VenteDetailPage() {
       controller.abort();
     };
   }, [numeroVente, idInvalid]);
+
+  useEffect(() => {
+    if (!isAdmin || !vente?.vendeur?.numero_compte) return;
+
+    let active = true;
+
+    const loadProfile = async () => {
+      setProfileLoading(true);
+      try {
+        const data = await getCompteById(vente.vendeur.numero_compte);
+        if (active) setProfile(data);
+      } catch {
+        if (active) setProfile(null);
+      } finally {
+        if (active) setProfileLoading(false);
+      }
+    };
+
+    loadProfile();
+    return () => {
+      active = false;
+    };
+  }, [isAdmin, vente]);
 
   if (loading) {
     return (
@@ -92,7 +127,7 @@ export default function VenteDetailPage() {
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between text-gray-600">
               <dt className="text-gray-800 font-medium">Nom</dt>
-              <dd>{vente.vendeur.nom_compte || '—'}</dd>
+              <dd className="truncate">{vente.vendeur.nom_compte || '—'}</dd>
             </div>
             <div className="flex justify-between text-gray-600">
               <dt className="text-gray-800 font-medium">Téléphone</dt>
@@ -106,7 +141,47 @@ export default function VenteDetailPage() {
               <dt className="text-gray-800 font-medium">Qualité</dt>
               <dd>{vente.vendeur.qualite || '—'}</dd>
             </div>
+            {profile && (
+              <>
+                <div className="flex justify-between text-gray-600">
+                  <dt className="text-gray-800 font-medium">Adresse</dt>
+                  <dd className="truncate">{profile.adresse || '—'}</dd>
+                </div>
+                <div className="flex justify-between text-gray-600">
+                  <dt className="text-gray-800 font-medium">Rôle</dt>
+                  <dd>{profile.role_compte || profile.code_role || '—'}</dd>
+                </div>
+                <div className="flex justify-between text-gray-600">
+                  <dt className="text-gray-800 font-medium">Compte vérifié</dt>
+                  <dd>{profile.verifie ? 'Oui' : 'Non'}</dd>
+                </div>
+                <div className="flex justify-between text-gray-600">
+                  <dt className="text-gray-800 font-medium">CIN numéro</dt>
+                  <dd>{profile.cin_numero || '—'}</dd>
+                </div>
+                <div className="flex justify-between text-gray-600">
+                  <dt className="text-gray-800 font-medium">Créé le</dt>
+                  <dd>
+                    {profile.created_at_compte
+                      ? formatDateTime(profile.created_at_compte)
+                      : '—'}
+                  </dd>
+                </div>
+              </>
+            )}
           </dl>
+          {isAdmin && vente.vendeur.numero_compte && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setCinModalOpen(true)}
+                className={SECONDARY_BUTTON}
+              >
+                <FileText className="mr-2 h-4 w-4" /> Voir le CIN uploadé
+              </button>
+            </div>
+          )}
+          {profileLoading && <p className="mt-2 text-xs text-gray-500">Chargement du profil…</p>}
         </section>
 
         <section className={CARD}>
@@ -232,22 +307,13 @@ export default function VenteDetailPage() {
         {vente.documents.length === 0 ? (
           <p className="text-sm text-gray-600">Aucune pièce jointe.</p>
         ) : (
-          <ul className="divide-y divide-primary/10">
+          <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
             {vente.documents.map((document) => (
               <li key={`${vente.numero_vente}-${document.type_document}`}>
-                <a
-                  href={`/api/vente/${vente.numero_vente}/documents/${encodeURIComponent(document.type_document)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block px-4 py-3 text-sm text-primary-strong hover:bg-primary/5 transition-colors flex justify-between items-center"
-                >
-                  <span className="truncate">
-                    {document.nom_original_document}
-                  </span>
-                  <span className="text-xs text-gray-500 ml-2">
-                    {document.mime_document || '—'}
-                  </span>
-                </a>
+                <DocumentPreview
+                  numeroVente={vente.numero_vente}
+                  document={document}
+                />
               </li>
             ))}
           </ul>
@@ -279,6 +345,12 @@ export default function VenteDetailPage() {
           </dl>
         </section>
       )}
+
+      <CinViewerModal
+        numeroCompte={isAdmin ? vente.vendeur.numero_compte : null}
+        isOpen={cinModalOpen}
+        onClose={() => setCinModalOpen(false)}
+      />
     </div>
   );
 }
