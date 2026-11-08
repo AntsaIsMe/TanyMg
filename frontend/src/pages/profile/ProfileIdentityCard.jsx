@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pencil } from "lucide-react";
+import { Pencil, User } from "lucide-react";
 import { updateAdresse, updateTelephone } from "../../api/authApi";
 import { useAuth } from "../../auth/authContext";
 import FormAlert from "../../components/auth/FormAlert";
@@ -11,8 +11,6 @@ import {
   normalizePhone,
 } from "../../services/phoneService";
 import {
-  CARD,
-  CARD_TITLE,
   PRIMARY_BUTTON,
   SECONDARY_BUTTON,
   TEXT_BUTTON,
@@ -118,34 +116,38 @@ export default function ProfileIdentityCard({ compte }) {
   };
 
   return (
-    <section className={CARD} aria-labelledby="identite-title">
-      <h2 id="identite-title" className={CARD_TITLE}>
-        Identité
-      </h2>
+    <section aria-labelledby="identite-title">
+      {/* Header */}
+      <div className="flex items-center gap-5">
+          <div className="bg-secondary text-primary p-5 rounded-full">
+            <User className="h-10 w-10"/>
+          </div>
+          <div className="flex flex-col gap-1">
+              <p className="text-3xl max-sm:text-2xl text-black/70">
+                {compte.nom_compte}
+              </p>
+              <div className="flex gap-3">
+                  <dt className="text text-primary">Rôle :</dt>
+                  <dd className="text font-medium text-gray-700">
+                    {compte.role_compte}
+                  </dd>
+              </div>
+          </div>
+      </div>
 
-      <dl className="mt-4 divide-y divide-primary/10">
-        <div className="grid gap-1 py-3 sm:grid-cols-[8rem_1fr] sm:items-baseline">
-          <dt className="text-sm text-gray-500">Nom complet</dt>
-          <dd className="text-sm font-medium text-gray-900">
-            {compte.nom_compte}
-          </dd>
-        </div>
-        <div className="grid gap-1 py-3 sm:grid-cols-[8rem_1fr] sm:items-baseline">
-          <dt className="text-sm text-gray-500">Rôle</dt>
-          <dd className="text-sm font-medium text-gray-900">
-            {compte.role_compte}
-          </dd>
-        </div>
+
+      <dl className="mt-4 lg:mt-10 divide-y divide-primary/10">
+
         <div className="grid gap-1 py-3 sm:grid-cols-[8rem_1fr] sm:items-baseline">
           <dt className="text-sm text-gray-500">Numéro CIN</dt>
-          <dd className="text-sm font-medium text-gray-900">
+          <dd className="text-sm font-medium text-gray-700">
             {compte.cin_numero || "Non renseigné"}
           </dd>
         </div>
         <div className="grid gap-1 py-3 sm:grid-cols-[8rem_1fr] sm:items-baseline">
           <dt className="text-sm text-gray-500">Téléphone</dt>
-          <dd className="flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-gray-900">
-            <span>{formatPhone(compte.telephone_compte)}</span>
+          <dd className="flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-gray-700">
+            <span> {formatPhone(compte.telephone_compte)}</span>
             {!editingField && (
               <button
                 type="button"
@@ -160,7 +162,7 @@ export default function ProfileIdentityCard({ compte }) {
         </div>
         <div className="grid gap-1 py-3 sm:grid-cols-[8rem_1fr] sm:items-baseline">
           <dt className="text-sm text-gray-500">Adresse</dt>
-          <dd className="flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-gray-900">
+          <dd className="flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-gray-700">
             <span className="break-words">{compte.adresse || "Non renseignée"}</span>
             {!editingField && (
               <button

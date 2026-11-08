@@ -48,8 +48,8 @@ export default function OneParcelle() {
         parcelle.numero_compte !== compte?.numero_compte;
 
     return (
-        <div className="py-8 px-4">
-            <div className="max-w-3xl mx-auto mb-6">
+        <div className="px-4 relative">
+            <div className="mx-10 mt-2">
                 <BackButton />
             </div>
             <ParcelleDetailView

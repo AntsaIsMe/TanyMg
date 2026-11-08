@@ -147,7 +147,7 @@ export default function VerificationCard({ compte }) {
           }}
           className={`${SECONDARY_BUTTON} mt-4`}
         >
-          {status === "refuse" ? "Renvoyer de nouvelles pièces" : "Remplacer les pièces"}
+          {status === "refuse" ? "Renvoyer de nouvelles pièces" : "Envoyer"}
         </button>
       )}
 
