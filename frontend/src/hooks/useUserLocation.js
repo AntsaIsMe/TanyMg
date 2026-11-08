@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 const geolocationSupported =
   typeof navigator !== 'undefined' && 'geolocation' in navigator;
@@ -8,15 +8,25 @@ const geolocationSupported =
  * The map falls back to a default centre when the position is denied or
  * unavailable, so this hook never blocks the initial render.
  *
- * @returns {Object} An object containing the position and the request status.
+ * `requestLocation()` can be called later (e.g. from the itinerary dialog)
+ * to ask for the position on demand, independently of the mount request.
+ *
+ * @returns {Object}
  * @returns {number[]|null} returns.location - [lat, lon] of the user, or null.
  * @returns {string} returns.status - 'locating' | 'granted' | 'denied' | 'unavailable' | 'unsupported'.
+ * @returns {Function} returns.requestLocation - Requests the position on demand.
  */
 export const useUserLocation = () => {
   const [location, setLocation] = useState(null);
   const [status, setStatus] = useState(
     geolocationSupported ? 'locating' : 'unsupported'
   );
+  const requestRef = useRef(null);
+
+  const setResult = useCallback((loc, st) => {
+    setLocation(loc);
+    setStatus(st);
+  }, []);
 
   useEffect(() => {
     if (!geolocationSupported) return undefined;
@@ -26,12 +36,12 @@ export const useUserLocation = () => {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         if (cancelled) return;
-        setLocation([position.coords.latitude, position.coords.longitude]);
-        setStatus('granted');
+        setResult([position.coords.latitude, position.coords.longitude], 'granted');
       },
       (error) => {
         if (cancelled) return;
-        setStatus(
+        setResult(
+          null,
           error.code === error.PERMISSION_DENIED ? 'denied' : 'unavailable'
         );
       },
@@ -41,7 +51,43 @@ export const useUserLocation = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [setResult]);
 
-  return { location, status };
+  /**
+   * Requests the position on demand. Resolves with [lat, lon] or rejects
+   * with a status string ('denied' | 'unavailable').
+   */
+  const requestLocation = useCallback(() => {
+    if (!geolocationSupported) {
+      return Promise.reject('unsupported');
+    }
+
+    if (requestRef.current) {
+      return requestRef.current;
+    }
+
+    const promise = new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const loc = [position.coords.latitude, position.coords.longitude];
+          setResult(loc, 'granted');
+          requestRef.current = null;
+          resolve(loc);
+        },
+        (error) => {
+          const st =
+            error.code === error.PERMISSION_DENIED ? 'denied' : 'unavailable';
+          setResult(null, st);
+          requestRef.current = null;
+          reject(st);
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+      );
+    });
+
+    requestRef.current = promise;
+    return promise;
+  }, [setResult]);
+
+  return { location, status, requestLocation };
 };

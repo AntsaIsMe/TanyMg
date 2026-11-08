@@ -6,6 +6,7 @@ import {
   SECONDARY_BUTTON,
 } from '../../pages/profile/profileStyles';
 import ParcellePolygonMap from './ParcellePolygonMap';
+import ItineraireModal from './ItineraireModal';
 
 /** Repli quand la parcelle n'a pas de dossier de vente associé (données de démo). */
 const STATUTS_JURIDIQUES = {
@@ -38,6 +39,7 @@ const Empty = ({ children }) => <p className="text-xs text-gray-400 italic">{chi
  */
 const ParcelleDetailView = ({ parcelle, canReserve = false, onAction }) => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [itineraireOpen, setItineraireOpen] = useState(false);
 
   if (!parcelle) return null;
 
@@ -84,13 +86,24 @@ const ParcelleDetailView = ({ parcelle, canReserve = false, onAction }) => {
         {
           id: 'map',
           span: 'md:col-span-12',
-          content: parcelle.geometry ? (
-            <ParcellePolygonMap
-              geometry={parcelle.geometry}
-              numeroParcelle={parcelle.numero_parcelle}
-            />
-          ) : (
-            <Empty>Contour indisponible</Empty>
+          content: (
+            <div className="space-y-4">
+              {parcelle.geometry ? (
+                <ParcellePolygonMap
+                  geometry={parcelle.geometry}
+                  numeroParcelle={parcelle.numero_parcelle}
+                />
+              ) : (
+                <Empty>Contour indisponible</Empty>
+              )}
+              <button
+                type="button"
+                onClick={() => setItineraireOpen(true)}
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-primary/20 bg-white px-4 py-2.5 text-sm font-semibold text-primary-strong transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
+              >
+                Itinéraire vers la parcelle
+              </button>
+            </div>
           ),
         },
       ],
@@ -289,6 +302,14 @@ const ParcelleDetailView = ({ parcelle, canReserve = false, onAction }) => {
           </button>
         </div>
       </div>
+
+      <ItineraireModal
+        isOpen={itineraireOpen}
+        parcelle={parcelle}
+        geometry={parcelle.geometry}
+        onClose={() => setItineraireOpen(false)}
+      />
+
     </div>
   );
 };
