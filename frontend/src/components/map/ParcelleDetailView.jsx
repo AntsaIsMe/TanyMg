@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { formatPrice, formatSurface } from '../../utils/formatters';
-import { PRIMARY_BUTTON } from '../../pages/profile/profileStyles';
+import {
+  PRIMARY_BUTTON,
+  SECONDARY_BUTTON,
+} from '../../pages/profile/profileStyles';
 import ParcellePolygonMap from './ParcellePolygonMap';
 
 /**
@@ -22,10 +25,10 @@ const Empty = ({ children }) => <p className="text-xs text-gray-400 italic">{chi
  *
  * @param {Object} props
  * @param {Object} props.parcelle - The parcel data object from the restructured API.
- * @param {boolean} [props.canReserve] - Whether the current user can reserve this parcel.
- * @param {Function} [props.onReserve] - Opens the reservation flow.
+ * @param {boolean} [props.canReserve] - Whether the current user can act on this parcel.
+ * @param {(type: 'visite'|'achat') => void} [props.onAction] - Opens the visit or purchase flow.
  */
-const ParcelleDetailView = ({ parcelle, canReserve = false, onReserve }) => {
+const ParcelleDetailView = ({ parcelle, canReserve = false, onAction }) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
   if (!parcelle) return null;
@@ -239,16 +242,29 @@ const ParcelleDetailView = ({ parcelle, canReserve = false, onReserve }) => {
           ? [
               {
                 id: 'actions',
-                title: 'Réserver',
+                title: 'Actions',
                 span: 'md:col-span-6',
                 content: (
                   <div className="space-y-4">
                     <p className="text-sm text-gray-600 max-w-prose">
                       Proposez vos créneaux. Le vendeur en choisit un.
                     </p>
-                    <button type="button" onClick={onReserve} className={PRIMARY_BUTTON}>
-                      Réserver
-                    </button>
+                    <div className="flex flex-wrap gap-3">
+                      <button
+                        type="button"
+                        onClick={() => onAction?.('visite')}
+                        className={`${SECONDARY_BUTTON} min-h-11`}
+                      >
+                        Visiter
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onAction?.('achat')}
+                        className={`${PRIMARY_BUTTON} min-h-11`}
+                      >
+                        Acheter
+                      </button>
+                    </div>
                   </div>
                 ),
               },
