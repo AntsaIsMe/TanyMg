@@ -73,10 +73,7 @@ const DOCUMENT_LABELS = {
 };
 
 const REQUIRED_DOCUMENTS = [
-  "notoriete",
   "certificat_situation_juridique",
-  "plan_topographique",
-  "photo_terrain",
 ];
 
 const DOCUMENT_TYPES = new Set([
@@ -662,10 +659,9 @@ export const create = async (req, res) => {
 
     numeroVente = venteResult.rows[0].numero_vente;
 
-    const typesToSave = [...REQUIRED_DOCUMENTS];
-    if (documents.copie_certificat_foncier) {
-      typesToSave.push("copie_certificat_foncier");
-    }
+    const typesToSave = Object.values(DOCUMENT_FIELDS).filter(
+      (type) => documents[type]
+    );
 
     for (const type of typesToSave) {
       const file = documents[type];

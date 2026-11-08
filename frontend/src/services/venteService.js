@@ -11,18 +11,11 @@ import {
 export const buildVenteFormData = (values, documents) => {
   const body = new FormData();
 
-  // Documents requis : notoriete, certificatSituationJuridique, planTopographique, photoTerrain
-  ['notoriete', 'certificatSituationJuridique', 'planTopographique', 'photoTerrain'].forEach(
-    (type) => {
-      const file = documents[type] ?? null;
-      if (file) body.append(`document_${type}`, file);
-    }
-  );
-
-  // Document optionnel : copie du certificat foncier (si duplicata)
-  if (documents.copieCertificatFoncier) {
-    body.append('document_copieCertificatFoncier', documents.copieCertificatFoncier);
-  }
+  // Seul le certificat de situation juridique est obligatoire ; les autres pièces
+  // sont envoyées quand elles sont fournies.
+  Object.entries(documents).forEach(([type, file]) => {
+    if (file) body.append(`document_${type}`, file);
+  });
 
   body.append('cin_vendeur', String(values.cin ?? ''));
   body.append('qualite_vendeur', values.qualite ?? '');
@@ -33,7 +26,6 @@ export const buildVenteFormData = (values, documents) => {
 
   body.append('prix_parcelle', String(values.prix ?? ''));
   body.append('superficie_declaree_parcelle', String(values.surfaceDeclaree ?? ''));
-  body.append('litige_parcelle', String(values.litige ?? false));
   body.append('statut_foncier', values.statutFoncier ?? '');
   body.append('duplicata_titre', String(values.duplicataTitre ?? false));
 

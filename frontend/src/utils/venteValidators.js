@@ -20,26 +20,23 @@ export function validateTerrain(v) {
   return errors;
 }
 
-/** Étape 3 : prix, surface et litige. */
-export function validatePrixSurfaceLitige(v) {
+/** Étape 3 : prix et surface. */
+export function validatePrixSurface(v) {
   const errors = {};
 
   if (isEmpty(v.prix) || Number(v.prix) <= 0) errors.prix = 'Indiquez un prix valide';
   if (!isEmpty(v.surfaceDeclaree) && Number(v.surfaceDeclaree) <= 0) {
     errors.surfaceDeclaree = 'Surface invalide';
   }
-  if (v.litige === undefined || v.litige === null) {
-    errors.litige = REQUIRED;
-  }
 
   return errors;
 }
 
-/** Étape 4 : pièces jointes. */
+/** Étape 4 : pièces jointes, seul le certificat de situation juridique est obligatoire. */
 export function validatePieces(v) {
   const errors = {};
 
-  PIECES_VENTE.forEach(({ name }) => {
+  PIECES_VENTE.filter((piece) => piece.required).forEach(({ name }) => {
     if (!v.documents?.[name]) errors[name] = 'Pièce obligatoire';
   });
 
@@ -67,7 +64,7 @@ export function validateStatutFoncier(v) {
 export const VALIDATORS = [
   validateIdentite,
   validateTerrain,
-  validatePrixSurfaceLitige,
+  validatePrixSurface,
   validatePieces,
   validateStatutFoncier,
 ];

@@ -2,7 +2,7 @@ import { useVenteForm } from '../hooks/useVenteForm';
 import StepIndicator from '../components/vente/StepIndicator';
 import StepIdentite from '../components/vente/StepIdentite';
 import StepTerrain from '../components/vente/StepTerrain';
-import StepPrixSurfaceLitige from '../components/vente/StepPrixSurfaceLitige';
+import StepPrixSurface from '../components/vente/StepPrixSurface';
 import StepPieces from '../components/vente/StepPieces';
 import StepStatutFoncier from '../components/vente/StepStatutFoncier';
 import Alert from '../components/vente/Alert';
@@ -11,7 +11,7 @@ import Button from '../components/vente/Button';
 const STEPS = [
   'Identité',
   'Terrain',
-  'Prix, Surface & Litige',
+  'Prix & Surface',
   'Pièces',
   'Statut foncier',
 ];
@@ -45,7 +45,7 @@ export default function SellPage() {
         );
       case 2:
         return (
-          <StepPrixSurfaceLitige
+          <StepPrixSurface
             key="step-2"
             values={values}
             errors={errors}

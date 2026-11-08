@@ -13,10 +13,10 @@ export const QUALITES = [
 
 /** Pièces exigées pour le dépôt de vente (étape Pièces). */
 export const PIECES_VENTE = [
-  { name: 'notoriete', label: 'Acte de notoriété' },
-  { name: 'certificatSituationJuridique', label: 'Certificat de situation juridique (-3 mois)' },
-  { name: 'planTopographique', label: 'Plan topographique / document parcellaire' },
-  { name: 'photoTerrain', label: 'Photo du terrain' },
+  { name: 'notoriete', label: 'Acte de notoriété', required: false },
+  { name: 'certificatSituationJuridique', label: 'Certificat de situation juridique (-3 mois)', required: true },
+  { name: 'planTopographique', label: 'Plan topographique / document parcellaire', required: false },
+  { name: 'photoTerrain', label: 'Photo du terrain', required: false },
 ];
 
 /** Statut foncier du terrain (étape Statut foncier). */
@@ -110,7 +110,6 @@ export const INITIAL_VALUES = {
   lieuDit: '',
   prix: '',
   surfaceDeclaree: '',
-  litige: false,
   // Étape 4 : pièces
   documents: {
     notoriete: null,
