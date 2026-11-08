@@ -6,7 +6,6 @@ import FormAlert from '../../components/auth/FormAlert';
 import DemandeAdminActions from '../../components/demande/DemandeAdminActions';
 import StatutDemandeBadge from '../../components/demande/StatutDemandeBadge';
 import DossierFiltres from '../../components/dossiers/DossierFiltres';
-import { refreshDossierCounts } from '../../components/dossiers/dossierCountsContext';
 import {
   formatDateTime,
   formatRendezVous,
@@ -114,7 +113,6 @@ export default function VentesAConfirmerPanel() {
         (demande) => demande.numero_demande !== updated?.numero_demande
       )
     );
-    refreshDossierCounts();
   };
 
   const aujourdhui = demandes.filter((demande) =>

@@ -1050,9 +1050,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/demande/DemandeActions.jsx": {
-    "mtime": 1794156976.2025783,
-    "seen": 1794157055.9074528,
-    "ast_hash": "9f7a1fbe9a1227f49c8cd41a985a995c",
+    "mtime": 1794157771.9580677,
+    "seen": 1794157807.282951,
+    "ast_hash": "9d8d4ff25cef593e09c5cb7e3adf5f65",
     "semantic_hash": ""
   },
   "frontend/src/components/demande/DemandeDetails.jsx": {
@@ -1062,9 +1062,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/demande/DemandePanel.jsx": {
-    "mtime": 1794156870.5520003,
-    "seen": 1794157055.907465,
-    "ast_hash": "0fe1350f16ffaa8f05d07233c55d88fe",
+    "mtime": 1794157772.0174494,
+    "seen": 1794157807.2835286,
+    "ast_hash": "3893b3b9a3e1b01737db06e52463168c",
     "semantic_hash": ""
   },
   "frontend/src/components/demande/DisponibilitePicker.jsx": {
@@ -1518,15 +1518,15 @@
     "semantic_hash": ""
   },
   "frontend/src/components/demande/DemandeAdminActions.jsx": {
-    "mtime": 1794156936.5004117,
-    "seen": 1794157055.9074574,
-    "ast_hash": "6310bf9ba4a2c1caf2f52f0d924d9a71",
+    "mtime": 1794157779.0736456,
+    "seen": 1794157807.2829595,
+    "ast_hash": "8588cd5895181291aa54fc395ff4ad68",
     "semantic_hash": ""
   },
   "frontend/src/pages/dossiers/VentesAConfirmerPanel.jsx": {
-    "mtime": 1794156964.9638553,
-    "seen": 1794157055.9078186,
-    "ast_hash": "c5fa1414f4f529d8eeeec47a0b89c9aa",
+    "mtime": 1794157779.0736456,
+    "seen": 1794157807.330987,
+    "ast_hash": "7662e5d092c8dd0a6089bde1ab1a4d41",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {
