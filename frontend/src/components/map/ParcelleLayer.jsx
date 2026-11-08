@@ -62,22 +62,42 @@ const createPopupContent = (feature) => {
   );
   addDetail(details, 'Prix', formatPrice(properties.prix_parcelle));
 
-  const btn = document.createElement('a');
-  btn.className = 'parcelle-popup__btn';
-  btn.textContent = 'Voir détails';
-  btn.href = `/parcelle/${properties.numero_parcelle}`;
-  btn.style.display = 'block';
-  btn.style.marginTop = '12px';
-  btn.style.textAlign = 'center';
-  btn.style.padding = '6px 12px';
-  btn.style.backgroundColor = '#179D75';
-  btn.style.color = 'white';
-  btn.style.borderRadius = '4px';
-  btn.style.textDecoration = 'none';
-  btn.style.fontSize = '0.85rem';
-  btn.style.fontWeight = '500';
+  const createLink = (href, label, primary) => {
+    const link = document.createElement('a');
+    link.className = `parcelle-popup__btn${primary ? '' : ' parcelle-popup__btn--secondary'}`;
+    link.textContent = label;
+    link.href = href;
+    link.style.display = 'block';
+    link.style.marginTop = '8px';
+    link.style.textAlign = 'center';
+    link.style.padding = '6px 12px';
+    link.style.borderRadius = '4px';
+    link.style.textDecoration = 'none';
+    link.style.fontSize = '0.85rem';
+    link.style.fontWeight = '500';
+    if (primary) {
+      link.style.backgroundColor = '#179D75';
+      link.style.color = 'white';
+    } else {
+      link.style.backgroundColor = 'white';
+      link.style.color = '#0f6b4f';
+      link.style.border = '1px solid #0f6b4f';
+    }
+    return link;
+  };
 
-  container.append(statut, details, btn);
+  const btn = createLink(
+    `/parcelle/${properties.numero_parcelle}`,
+    'Voir détails',
+    true
+  );
+  const itineraireBtn = createLink(
+    `/parcelle/${properties.numero_parcelle}?itineraire=1`,
+    'Itinéraire',
+    false
+  );
+
+  container.append(statut, details, btn, itineraireBtn);
   return container;
 };
 
@@ -131,6 +151,7 @@ const ParcelleLayer = ({ featureCollection, selectedCode }) => {
       mouseover: () => {
         layer.setStyle({ weight: 3, fillOpacity: 0.7 });
         layer.bringToFront();
+        layer.openPopup();
       },
       mouseout: () => {
         const selected =

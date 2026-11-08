@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { formatPrice, formatSurface } from '../../utils/formatters';
 import { LIBELLES_STATUT_FONCIER } from '../../constants/vente';
 import {
@@ -39,7 +40,21 @@ const Empty = ({ children }) => <p className="text-xs text-gray-400 italic">{chi
  */
 const ParcelleDetailView = ({ parcelle, canReserve = false, onAction }) => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [itineraireOpen, setItineraireOpen] = useState(false);
+
+  // Ouverture directe depuis le popup de la carte : /parcelle/:id?itineraire=1
+  const showItineraire =
+    itineraireOpen || searchParams.get('itineraire') === '1';
+
+  const closeItineraire = useCallback(() => {
+    setItineraireOpen(false);
+    if (searchParams.has('itineraire')) {
+      const params = new URLSearchParams(searchParams);
+      params.delete('itineraire');
+      setSearchParams(params, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   if (!parcelle) return null;
 
@@ -304,10 +319,10 @@ const ParcelleDetailView = ({ parcelle, canReserve = false, onAction }) => {
       </div>
 
       <ItineraireModal
-        isOpen={itineraireOpen}
+        isOpen={showItineraire}
         parcelle={parcelle}
         geometry={parcelle.geometry}
-        onClose={() => setItineraireOpen(false)}
+        onClose={closeItineraire}
       />
 
     </div>
