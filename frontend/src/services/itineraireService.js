@@ -118,10 +118,11 @@ export const normalizeItineraire = (data, from) => {
   }
 
   const geometry = data.geometry;
-  const coords = geometry?.coordinates?.map(([lon, lat]) => [lat, lon]) ?? [];
-  const arrival = coords.length > 0
-    ? { lat: coords[coords.length - 1][0], lon: coords[coords.length - 1][1] }
-    : null;
+  // GeoJSON / Leaflet attendent [longitude, latitude] : on conserve l'ordre
+  // de l'API pour le tracé, et on ne convertit que les points exposés à l'UI.
+  const coordinates = geometry?.coordinates ?? [];
+  const last = coordinates[coordinates.length - 1];
+  const arrival = last ? { lat: last[1], lon: last[0] } : null;
 
   const routeDistanceM = Number.isFinite(data.distance_m) ? data.distance_m : 0;
   const routeDurationS = Number.isFinite(data.duration_s) ? data.duration_s : 0;
@@ -142,7 +143,7 @@ export const normalizeItineraire = (data, from) => {
     durationMin: Math.round(durationS / 60),
     routeDistanceM,
     routeDurationS,
-    geometry: { type: 'LineString', coordinates: coords },
+    geometry: { type: 'LineString', coordinates },
     destination,
     arrival,
     lastLeg,
