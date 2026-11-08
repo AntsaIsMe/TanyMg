@@ -1,78 +1,168 @@
-import { useState, useRef, useEffect, Children } from 'react';
+import { Children, useId, useMemo, useRef, useState } from 'react';
 
+/**
+ * Liste déroulante avec recherche. L'input est un combobox : flèches pour
+ * parcourir, Entrée pour choisir, Échap pour fermer. La saisie filtre les
+ * options, la valeur remontée reste celle du `<option>`.
+ */
 export default function Select({
   invalid = false,
   className = '',
   children,
   value,
   onChange,
+  disabled = false,
   ...props
 }) {
-  const options = Children.toArray(children);
-  const [search, setSearch] = useState(value ?? '');
+  const generatedId = useId();
+  const listId = `${props.id ?? generatedId}-listbox`;
+  const wrapperRef = useRef(null);
+
+  const options = useMemo(
+    () =>
+      Children.toArray(children)
+        .filter((child) => child?.props)
+        .map((child) => ({
+          value: String(child.props.value ?? ''),
+          label: String(child.props.children ?? ''),
+        })),
+    [children]
+  );
+
+  const selectedLabel =
+    options.find((option) => option.value === String(value ?? ''))?.label ?? '';
+
   const [open, setOpen] = useState(false);
-  const inputRef = useRef(null);
-  const listRef = useRef(null);
+  const [query, setQuery] = useState(null);
+  const [activeIndex, setActiveIndex] = useState(-1);
 
-  const filtered = options.filter((option) => {
-    const label = String(option.props.children ?? '').toLowerCase();
-    return label.includes(search.toLowerCase());
-  });
+  const filtered = useMemo(() => {
+    if (query === null) return options;
+    const needle = query.trim().toLowerCase();
+    if (!needle) return options;
+    return options.filter((option) => option.label.toLowerCase().includes(needle));
+  }, [options, query]);
 
-  const selectOption = (optionValue, optionLabel) => {
-    setSearch(optionLabel);
-    setOpen(false);
-    if (onChange) onChange({ target: { value: optionValue } });
+  const openList = () => {
+    if (disabled) return;
+    setOpen(true);
+    setActiveIndex(-1);
   };
 
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (
-        inputRef.current &&
-        !inputRef.current.contains(event.target) &&
-        listRef.current &&
-        !listRef.current.contains(event.target)
-      ) {
-        setOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  const closeList = () => {
+    setOpen(false);
+    setQuery(null);
+    setActiveIndex(-1);
+  };
 
-  const baseClasses = `w-full rounded-lg border px-3 py-2 text-primary-strong focus:outline-none focus:ring-2 focus:ring-primary ${invalid ? 'border-danger bg-danger-soft' : 'border-primary bg-bg'}`;
+  const selectOption = (option) => {
+    closeList();
+    if (onChange) onChange({ target: { value: option.value } });
+  };
+
+  const handleKeyDown = (event) => {
+    if (disabled) return;
+
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        if (!open) openList();
+        setActiveIndex((index) => Math.min(index + 1, filtered.length - 1));
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        if (!open) openList();
+        setActiveIndex((index) => Math.max(index - 1, 0));
+        break;
+      case 'Enter':
+        if (open && activeIndex >= 0 && filtered[activeIndex]) {
+          event.preventDefault();
+          selectOption(filtered[activeIndex]);
+        }
+        break;
+      case 'Escape':
+        if (open) {
+          event.preventDefault();
+          closeList();
+        }
+        break;
+      case 'Tab':
+        closeList();
+        break;
+      default:
+        break;
+    }
+  };
+
+  const displayValue = query ?? selectedLabel;
 
   return (
-    <div className="relative w-full">
+    <div
+      ref={wrapperRef}
+      className="relative w-full"
+      onBlur={(event) => {
+        if (!wrapperRef.current?.contains(event.relatedTarget)) closeList();
+      }}
+    >
       <input
-        ref={inputRef}
         type="text"
-        value={search}
-        onChange={(e) => {
-          setSearch(e.target.value);
+        role="combobox"
+        autoComplete="off"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={
+          open && activeIndex >= 0 ? `${listId}-option-${activeIndex}` : undefined
+        }
+        aria-invalid={invalid || undefined}
+        value={displayValue}
+        disabled={disabled}
+        onChange={(event) => {
+          setQuery(event.target.value);
           setOpen(true);
+          setActiveIndex(-1);
         }}
-        onFocus={() => setOpen(true)}
-        onMouseDown={() => setOpen((o) => !o)}
-        className={`${baseClasses} ${className}`}
+        onFocus={openList}
+        onClick={openList}
+        onKeyDown={handleKeyDown}
+        className={`w-full rounded-lg border bg-bg px-4 py-3 text-base text-gray-900 outline-none transition placeholder:text-gray-500 focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 ${
+          invalid ? 'border-danger bg-danger-soft' : 'border-primary/20'
+        } ${className}`}
         {...props}
       />
-      {open && filtered.length > 0 && (
-        <ul ref={listRef} className="absolute z-10 w-full mt-1 rounded-lg border border-primary bg-bg shadow-lg max-h-60 overflow-y-auto">
-          {filtered.map((option, i) => (
-            <li
-              key={i}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                selectOption(option.props.value, String(option.props.children));
-              }}
-              className={`px-3 py-2 cursor-pointer text-primary-strong hover:bg-secondary ${
-                String(option.props.value) === String(value) ? 'font-medium bg-secondary' : ''
-              }`}
-            >
-              {option.props.children}
-            </li>
-          ))}
+
+      {open && (
+        <ul
+          id={listId}
+          role="listbox"
+          className="pop-in absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-primary/20 bg-bg py-1 shadow-lg"
+        >
+          {filtered.length === 0 ? (
+            <li className="px-3 py-2.5 text-sm text-gray-500">Aucun résultat</li>
+          ) : (
+            filtered.map((option, index) => {
+              const isSelected = option.value === String(value ?? '');
+              const isActive = index === activeIndex;
+              return (
+                <li
+                  key={`${option.value}-${index}`}
+                  id={`${listId}-option-${index}`}
+                  role="option"
+                  aria-selected={isSelected}
+                  onMouseDown={(event) => {
+                    event.preventDefault();
+                    selectOption(option);
+                  }}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  className={`cursor-pointer px-3 py-2.5 text-sm text-primary-strong ${
+                    isActive ? 'bg-secondary' : ''
+                  } ${isSelected ? 'font-semibold' : ''}`}
+                >
+                  {option.label}
+                </li>
+              );
+            })
+          )}
         </ul>
       )}
     </div>

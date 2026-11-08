@@ -36,31 +36,34 @@ export default function StepStatutFoncier({ values, errors, setValue, setDocumen
         </Select>
       </FormField>
 
-      <label className="flex cursor-pointer items-start gap-3 text-sm text-primary-strong">
-        <input
-          id="duplicataTitre"
-          type="checkbox"
-          checked={values.duplicataTitre}
-          onChange={(e) => handleDuplicataChange(e.target.checked)}
-          className="mt-0.5 size-4 shrink-0 accent-primary"
-        />
-        <span>C'est un duplicata du titre foncier</span>
-      </label>
+      <CheckboxField
+        id="duplicataTitre"
+        label="C'est un duplicata du titre foncier"
+        checked={values.duplicataTitre}
+        onChange={handleDuplicataChange}
+        aria-controls="duplicata-piece"
+        aria-expanded={values.duplicataTitre}
+      />
 
       {values.duplicataTitre && (
-        <FileField
-          id="copieCertificatFoncier"
-          label="Copie du certificat foncier"
-          required
-          hint="Photo ou PDF"
-          file={values.documents.copieCertificatFoncier}
-          error={errors.copieCertificatFoncier}
-          onChange={(file) => setDocuments('copieCertificatFoncier', file)}
-        />
+        <div id="duplicata-piece" className="rise-in">
+          <FileField
+            id="copieCertificatFoncier"
+            label="Copie du certificat foncier"
+            required
+            hint="Photo ou PDF"
+            file={values.documents.copieCertificatFoncier}
+            error={errors.copieCertificatFoncier}
+            onChange={(file) => setDocuments('copieCertificatFoncier', file)}
+          />
+        </div>
       )}
 
-      <fieldset className="space-y-3 rounded-lg border border-primary bg-secondary p-4">
-        <legend className="px-1 text-sm font-medium text-primary-strong">Engagements</legend>
+      <fieldset className="space-y-3 rounded-lg border border-primary/15 bg-secondary p-4">
+        <legend className="px-1 text-sm font-medium text-primary-strong">
+          Engagements
+        </legend>
+        <p className="text-xs text-gray-600">Les trois engagements sont obligatoires.</p>
         {ENGAGEMENTS.map(({ name, label }) => (
           <CheckboxField
             key={name}

@@ -25,42 +25,59 @@ export default function TerritoireSelects({ values, errors, setValue }) {
     [setValue]
   );
 
+  // Rappel de la sélection en clair : le code seul ne dit rien au vendeur.
+  const selectedNames = LEVELS.map((level, index) => {
+    const list =
+      index === 0 ? regions : index === 1 ? communes : fokontany;
+    return (list?.data ?? []).find(
+      (option) => String(option.code) === String(values[level.name])
+    )?.name;
+  }).filter(Boolean);
+
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {LEVELS.map((level, i) => {
-        const parentMissing = i > 0 && !values[LEVELS[i - 1].name];
-        const options =
-          (level.list === 'regions'
-            ? regions
-            : level.list === 'communes'
-              ? communes
-              : fokontany)?.data ?? [];
-        return (
-          <FormField
-            key={level.name}
-            id={level.name}
-            name={level.name}
-            label={level.label}
-            required
-            error={errors[level.name]}
-          >
-            <Select
+    <div className="space-y-3">
+      <div className="grid gap-4 sm:grid-cols-2">
+        {LEVELS.map((level, i) => {
+          const parentMissing = i > 0 && !values[LEVELS[i - 1].name];
+          const options =
+            (level.list === 'regions'
+              ? regions
+              : level.list === 'communes'
+                ? communes
+                : fokontany)?.data ?? [];
+          return (
+            <FormField
+              key={level.name}
               id={level.name}
-              value={values[level.name] || ''}
-              disabled={parentMissing}
-              invalid={!!errors[level.name]}
-              onChange={handleChange(i)}
+              name={level.name}
+              label={level.label}
+              required
+              error={errors[level.name]}
             >
-              <option value="">Choisir…</option>
-              {options.map((o) => (
-                <option key={o.code} value={o.code}>
-                  {o.name}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-        );
-      })}
+              <Select
+                id={level.name}
+                value={values[level.name] || ''}
+                disabled={parentMissing}
+                invalid={!!errors[level.name]}
+                onChange={handleChange(i)}
+              >
+                <option value="">Choisir…</option>
+                {options.map((o) => (
+                  <option key={o.code} value={o.code}>
+                    {o.name}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+          );
+        })}
+      </div>
+
+      {selectedNames.length > 0 && (
+        <p className="rise-in text-sm text-gray-600">
+          {selectedNames.join(' › ')}
+        </p>
+      )}
     </div>
   );
 }
