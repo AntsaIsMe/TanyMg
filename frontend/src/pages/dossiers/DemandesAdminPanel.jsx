@@ -12,6 +12,9 @@ import {
   formatRendezVous,
 } from '../../utils/demandeDates';
 
+/** Statuts où la demande attend une action de l'administrateur. */
+const STATUTS_ACTION_ADMIN = new Set(['a_planifier_admin']);
+
 export default function DemandesAdminPanel() {
   const { compte } = useAuth();
   const [demandes, setDemandes] = useState([]);
@@ -48,6 +51,12 @@ export default function DemandesAdminPanel() {
     };
   }, [compte?.code_role, statut]);
 
+  const demandesAffichees = statut
+    ? demandes
+    : demandes.filter((demande) =>
+        STATUTS_ACTION_ADMIN.has(demande.statut?.code)
+      );
+
   return (
     <div>
       <p className="text-sm text-gray-600">
@@ -71,13 +80,17 @@ export default function DemandesAdminPanel() {
           }}
           className={`${INPUT_BASE} border-primary/20`}
         >
-          <option value="">Tous les statuts</option>
+          <option value="">Demandes à traiter</option>
           {STATUTS_DEMANDE.map((item) => (
             <option key={item.code} value={item.code}>
               {item.libelle}
             </option>
           ))}
         </select>
+        <p className="mt-2 text-xs text-gray-500">
+          Par défaut, seules les demandes qui attendent une action de votre part
+          sont affichées. Choisissez un statut pour consulter les autres demandes.
+        </p>
       </div>
 
       <div className="mt-4">
@@ -90,17 +103,19 @@ export default function DemandesAdminPanel() {
         </p>
       )}
 
-      {!loading && demandes.length === 0 && (
+      {!loading && demandesAffichees.length === 0 && (
         <section className={`${CARD} mt-5`}>
           <p className="text-sm text-gray-700">
-            Aucune demande ne correspond à ce filtre.
+            {statut
+              ? 'Aucune demande ne correspond à ce filtre.'
+              : "Aucune demande n'attend votre action pour le moment."}
           </p>
         </section>
       )}
 
-      {!loading && demandes.length > 0 && (
+      {!loading && demandesAffichees.length > 0 && (
         <ul className="mt-5 space-y-3">
-          {demandes.map((demande) => (
+          {demandesAffichees.map((demande) => (
             <li key={demande.numero_demande}>
               <article className={CARD}>
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">

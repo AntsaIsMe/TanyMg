@@ -21,6 +21,9 @@ import {
 } from '../../constants/vente';
 import { formatDateTime } from '../../utils/demandeDates';
 
+/** Statuts où le dossier attend une décision de l'administrateur. */
+const STATUTS_ACTION_ADMIN = new Set(['en_attente', 'leve_recu']);
+
 export default function VentesAdminPanel() {
   const { compte } = useAuth();
   const [ventes, setVentes] = useState([]);
@@ -96,6 +99,12 @@ export default function VentesAdminPanel() {
     }
   };
 
+  const dossiersAffiches = statut
+    ? ventes
+    : ventes.filter((vente) =>
+        STATUTS_ACTION_ADMIN.has(vente.statut?.code)
+      );
+
   return (
     <div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -122,13 +131,17 @@ export default function VentesAdminPanel() {
           }}
           className={`${INPUT_BASE} border-primary/20`}
         >
-          <option value="">Tous les statuts</option>
+          <option value="">Dossiers à traiter</option>
           {STATUTS_VENTE.map((item) => (
             <option key={item.value} value={item.value}>
               {item.label}
             </option>
           ))}
         </select>
+        <p className="mt-2 text-xs text-gray-500">
+          Par défaut, seuls les dossiers qui attendent une action de votre part
+          sont affichés. Choisissez un statut pour consulter les autres dossiers.
+        </p>
       </div>
 
       <div className="mt-4">
@@ -141,17 +154,19 @@ export default function VentesAdminPanel() {
         </p>
       )}
 
-      {!loading && ventes.length === 0 && (
+      {!loading && dossiersAffiches.length === 0 && (
         <section className={`${CARD} mt-5`}>
           <p className="text-sm text-gray-700">
-            Aucun dossier ne correspond à ce filtre.
+            {statut
+              ? 'Aucun dossier ne correspond à ce filtre.'
+              : "Aucun dossier n'attend votre action pour le moment."}
           </p>
         </section>
       )}
 
-      {!loading && ventes.length > 0 && (
+      {!loading && dossiersAffiches.length > 0 && (
         <ul className="mt-5 space-y-3">
-          {ventes.map((vente) => (
+          {dossiersAffiches.map((vente) => (
             <li key={vente.numero_vente}>
               <article className={CARD}>
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">

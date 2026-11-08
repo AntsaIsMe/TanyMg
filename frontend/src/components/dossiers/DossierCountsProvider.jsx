@@ -63,9 +63,11 @@ export default function DossierCountsProvider({ children }) {
           ventes: ventes.filter((vente) =>
             STATUTS_VENTES_A_VALIDER.has(vente?.statut?.code)
           ).length,
-          demandes: compterActives(demandes),
+          demandes: demandes.filter(
+            (demande) => demande?.statut?.code === 'a_planifier_admin'
+          ).length,
         };
-        next.total = next.ventes;
+        next.total = next.ventes + next.demandes;
 
         setCounts(next);
         return next;
