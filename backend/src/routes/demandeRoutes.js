@@ -18,7 +18,11 @@ router.post(
   demandeController.contreProposition
 );
 router.post("/:id/refuser", requireRole("USER"), demandeController.refuser);
-router.post("/:id/annuler", requireRole("USER"), demandeController.annuler);
+router.post(
+  "/:id/annuler",
+  requireRole("USER", "ADMIN"),
+  demandeController.annuler
+);
 
 router.post("/:id/planifier", requireRole("ADMIN"), demandeController.planifier);
 router.post(

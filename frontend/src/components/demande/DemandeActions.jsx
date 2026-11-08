@@ -150,7 +150,10 @@ export default function DemandeActions({ demande, viewerRole, onUpdated }) {
   const handleVente = async () => {
     const updated = await runAction(
       'vente',
-      () => confirmerVente(demande.numero_demande, prixConvenu),
+      () =>
+        confirmerVente(demande.numero_demande, prixConvenu).then(
+          (result) => result?.demande ?? result
+        ),
       'Vente confirmée.'
     );
     if (updated) setConfirmSale(false);

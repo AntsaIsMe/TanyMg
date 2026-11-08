@@ -572,7 +572,7 @@
  *   post:
  *     tags: [Demande]
  *     summary: Annuler une demande
- *     description: Reserve a l'acheteur. Un rendez-vous existant est annule.
+ *     description: Reserve a l'acheteur ou a l'administration. Un rendez-vous existant est annule.
  *     operationId: annulerDemande
  *     parameters:
  *       - $ref: '#/components/parameters/DemandeId'
@@ -584,7 +584,7 @@
  *             schema:
  *               $ref: '#/components/schemas/DemandeEnvelope'
  *       '403':
- *         description: Compte non acheteur.
+ *         description: Compte ni acheteur ni administrateur.
  *         content:
  *           application/json:
  *             schema:
