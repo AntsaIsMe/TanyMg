@@ -36,6 +36,9 @@ export default function Header() {
             { to: "/admin/dossiers", label: "Dossiers vente", icon: FolderOpen }
         );
     }
+    if (compte?.code_role === "GEOM") {
+        menuLinks.push({ to: "/dossiers", label: "Dossiers", icon: FolderOpen });
+    }
 
     return (
         <header className="relative flex sm:p-5 max-sm:px-3 max-sm:py-1 justify-between items-center z-50 shrink-0 bg-white font-[Inter,sans-serif] shadow-sm">

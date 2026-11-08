@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { formatPrice, formatSurface } from '../../utils/formatters';
 import { PRIMARY_BUTTON } from '../../pages/profile/profileStyles';
+import ParcellePolygonMap from './ParcellePolygonMap';
 
 /**
  * Presentational component to display detailed information of a parcel.
@@ -18,6 +19,20 @@ const ParcelleDetailView = ({ parcelle, canReserve = false, onReserve }) => {
 
   // The data is now structured in blocks from the API
   const blocks = [
+    {
+      id: 'map',
+      title: 'Aperçu du terrain',
+      content: parcelle.geometry ? (
+        <ParcellePolygonMap
+          geometry={parcelle.geometry}
+          numeroParcelle={parcelle.numero_parcelle}
+        />
+      ) : (
+        <div className="rounded-lg border border-primary/10 bg-secondary p-4 text-sm text-gray-700">
+          Aucun contour n&apos;est disponible pour cette parcelle.
+        </div>
+      ),
+    },
     {
       id: 'id',
       title: 'Identification et localisation',

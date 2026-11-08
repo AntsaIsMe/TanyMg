@@ -11,10 +11,11 @@ import AccessRestreint from '../../components/shared/AccessRestreint';
 import { INPUT_BASE } from '../../components/auth/formStyles';
 import { CARD, PRIMARY_BUTTON, SECONDARY_BUTTON } from '../profile/profileStyles';
 import StatutVenteBadge from '../../components/vente/StatutVenteBadge';
-import { STATUTS_VENTE } from '../../constants/vente';
+import {
+  STATUTS_VENTE,
+  STATUTS_VENTE_AFFECTABLES,
+} from '../../constants/vente';
 import { formatDateTime } from '../../utils/demandeDates';
-
-const STATUTS_AFFECTABLE = new Set(['en_attente', 'en_examen', 'geometre_assigne']);
 
 export default function VenteDemandesPage() {
   const { compte } = useAuth();
@@ -39,7 +40,10 @@ export default function VenteDemandesPage() {
           statut: statut || undefined,
           signal: controller.signal,
         });
-        if (active) setVentes(data);
+        if (active) {
+          setVentes(data);
+          setError('');
+        }
       } catch (loadError) {
         if (active && loadError.name !== 'AbortError') {
           setError(loadError.message || 'Chargement impossible.');
@@ -99,7 +103,8 @@ export default function VenteDemandesPage() {
           Dossiers de vente
         </h1>
         <p className="mt-1 text-sm text-gray-600">
-          Examinez les dossiers déposés et affectez un géomètre.
+          Examinez les dossiers déposés, envoyez un géomètre ou ouvrez le
+          dossier pour prendre une décision.
         </p>
       </div>
 
@@ -191,7 +196,8 @@ export default function VenteDemandesPage() {
                   >
                     Voir le dossier
                   </Link>
-                  {!vente.geometre && STATUTS_AFFECTABLE.has(vente.statut.code) && (
+                  {!vente.geometre &&
+                    STATUTS_VENTE_AFFECTABLES.has(vente.statut.code) && (
                     <div className="relative inline-block">
                       <button
                         type="button"
@@ -200,14 +206,14 @@ export default function VenteDemandesPage() {
                         className={PRIMARY_BUTTON}
                       >
                         {assigningVenteId === vente.numero_vente
-                          ? 'Affectation…'
-                          : 'Affecter un géomètre'}
+                          ? 'Envoi…'
+                          : 'Envoyer un géomètre'}
                       </button>
                       {assigningVenteId === vente.numero_vente && (
                         <div className="absolute top-full left-0 mt-2 w-64 rounded-lg border border-primary/15 bg-white shadow-lg z-[100]">
                           <div className="px-4 py-3 border-b border-primary/10">
                             <p className="text-sm font-semibold text-primary-strong">
-                              Affecter un géomètre
+                              Envoyer un géomètre
                             </p>
                           </div>
                           <div className="px-4 py-3 space-y-2">
@@ -226,8 +232,15 @@ export default function VenteDemandesPage() {
                                 </option>
                               ))}
                             </select>
+                            {geometres.length === 0 && (
+                              <p className="text-xs text-gray-700">
+                                Aucun compte géomètre n&apos;est disponible.
+                              </p>
+                            )}
                             {assignError && (
-                              <p className="text-xs text-danger">{assignError}</p>
+                              <p className="text-xs text-danger" role="alert">
+                                {assignError}
+                              </p>
                             )}
                             <div className="flex justify-end gap-2">
                               <button

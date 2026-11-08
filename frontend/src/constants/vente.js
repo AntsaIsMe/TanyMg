@@ -46,21 +46,39 @@ export const ENGAGEMENTS = [
 /** Statuts du dossier de vente, alignés sur `statut_vente`. */
 export const STATUTS_VENTE = [
   { value: 'en_attente', label: 'En attente' },
-  { value: 'en_examen', label: 'En examen' },
-  { value: 'geometre_assigne', label: 'Géomètre assigné' },
-  { value: 'geometre_soumis', label: 'Géomètre soumis' },
+  { value: 'geometre_affecte', label: 'Géomètre affecté' },
+  { value: 'leve_recu', label: 'Levée reçue' },
   { value: 'approuvee', label: 'Approuvée' },
   { value: 'refusee', label: 'Refusée' },
   { value: 'terminee', label: 'Terminée' },
   { value: 'conclue', label: 'Conclue' },
 ];
 
-/** Un géomètre ne peut être affecté qu'avant l'approbation ou le refus. */
-export const STATUTS_VENTE_AFFECTABLES = new Set([
-  'en_attente',
-  'en_examen',
-  'geometre_assigne',
-]);
+/** Un géomètre ne peut être affecté que depuis le statut initial. */
+export const STATUTS_VENTE_AFFECTABLES = new Set(['en_attente']);
+
+/** L'approbation finale n'est possible qu'après réception du levé. */
+export const STATUTS_VENTE_APPROUVABLES = new Set(['leve_recu']);
+
+/** Le refus est possible avant l'affectation et après réception du levé. */
+export const STATUTS_VENTE_REFUSABLES = new Set(['en_attente', 'leve_recu']);
+
+/** Libellés du journal du dossier de vente. */
+export const ACTIONS_HISTORIQUE = {
+  depot: 'Dépôt du dossier',
+  affectation: 'Géomètre affecté',
+  leve: 'Levée enregistrée',
+  leve_correction: 'Levée corrigée',
+  refus: 'Dossier refusé',
+  refus_auto: 'Refus automatique pour empiètement',
+  approbation: 'Dossier approuvé',
+};
+
+export const LIBELLES_METHODE_LEVE = {
+  gnss: 'GNSS',
+  digitalisation: 'Digitalisation',
+  plan_existant: 'Plan existant',
+};
 
 export const LIBELLES_DOCUMENTS_VENTE = {
   notoriete: 'Acte de notoriété',
