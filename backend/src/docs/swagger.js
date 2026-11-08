@@ -74,6 +74,11 @@ const definition = {
         "Recherche de lieux via Nominatim et suggestions locales PostGIS (sans autocomplétion Nominatim).",
     },
     {
+      name: "Itinéraire",
+      description:
+        "Calcul d'un itinéraire voiture ou à pied jusqu'au centre d'une parcelle, depuis la position de l'utilisateur ou un point choisi sur la carte.",
+    },
+    {
       name: "Demande",
       description:
         "Demandes de visite ou d'achat, disponibilites, contre-propositions et confirmation de vente.",

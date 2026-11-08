@@ -79,3 +79,11 @@
 .parcelle-popup-wrapper .leaflet-popup-content {
   margin: 0.75rem;
 }
+
+.parcelle-popup__btn {
+  cursor: pointer;
+}
+
+.parcelle-popup__btn--secondary {
+  background: #ffffff;
+}

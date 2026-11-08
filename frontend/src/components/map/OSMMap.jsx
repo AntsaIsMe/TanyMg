@@ -8,6 +8,7 @@ import { useUserLocation } from '../../hooks/useUserLocation';
 import SearchBox from './SearchBox';
 import MapController from './MapController';
 import ParcelleLayer from './ParcelleLayer';
+import ItineraireModal from './ItineraireModal';
 import ParcelleLegend from './ParcelleLegend';
 import FitToParcelles from './FitToParcelles';
 import MapNotice from './MapNotice';
@@ -92,6 +93,30 @@ const OSMMap = () => {
   const [selection, setSelection] = useState(null);
   const [searchTarget, setSearchTarget] = useState(null);
   const [hiddenStatuts, setHiddenStatuts] = useState(() => new Set());
+  const [itineraireParcelle, setItineraireParcelle] = useState(null);
+
+  const handleItineraire = useCallback((feature) => {
+    const geometry = feature?.geometry;
+    let centre = null;
+
+    if (geometry) {
+      try {
+        const bounds = L.geoJSON(geometry).getBounds();
+        if (bounds.isValid()) {
+          const point = bounds.getCenter();
+          centre = { lat: point.lat, lon: point.lng };
+        }
+      } catch {
+        centre = null;
+      }
+    }
+
+    setItineraireParcelle({
+      numero_parcelle: feature?.properties?.numero_parcelle ?? null,
+      geometry,
+      centre,
+    });
+  }, []);
 
   const clearParcelleParam = useCallback(() => {
     if (!searchParams.has('parcelle')) return;
@@ -226,6 +251,7 @@ const OSMMap = () => {
         <ParcelleLayer
           featureCollection={visibleFeatureCollection}
           selectedCode={selectedParcelleCode}
+          onItineraire={handleItineraire}
         />
         <FitToParcelles
           featureCollection={visibleFeatureCollection}
@@ -245,6 +271,12 @@ const OSMMap = () => {
         empty={empty || parcelleMissing}
         emptyMessage={emptyMessage}
         onRetry={reload}
+      />
+      <ItineraireModal
+        isOpen={Boolean(itineraireParcelle)}
+        parcelle={itineraireParcelle}
+        geometry={itineraireParcelle?.geometry}
+        onClose={() => setItineraireParcelle(null)}
       />
     </div>
   );
