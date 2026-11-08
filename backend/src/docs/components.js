@@ -1215,10 +1215,7 @@ export const components = {
         "engagement_honneur",
         "engagement_verification",
         "engagement_presence",
-        "document_notoriete",
         "document_certificatSituationJuridique",
-        "document_planTopographique",
-        "document_photoTerrain",
       ],
       properties: {
         cin_vendeur: {

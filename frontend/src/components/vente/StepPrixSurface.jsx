@@ -1,7 +1,6 @@
 import FormField from '../auth/FormField';
-import YesNoField from './YesNoField';
 
-export default function StepPrixSurfaceLitige({ values, errors, setValue }) {
+export default function StepPrixSurface({ values, errors, setValue }) {
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -26,13 +25,6 @@ export default function StepPrixSurfaceLitige({ values, errors, setValue }) {
           onChange={(e) => setValue('surfaceDeclaree', e.target.value)}
         />
       </div>
-      <YesNoField
-        name="litige"
-        label="Litige, hypothèque, servitude ou indivision ?"
-        value={values.litige}
-        onChange={setValue}
-        error={errors.litige}
-      />
     </div>
   );
 }

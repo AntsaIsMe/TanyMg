@@ -12,6 +12,7 @@ export default function FileField({
   onChange,
   error,
   hint,
+  required = false,
 }) {
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
@@ -19,12 +20,20 @@ export default function FileField({
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-gray-800">
         {label}
+        {required && (
+          <span className="text-danger" aria-hidden="true">
+            {' '}
+            *
+          </span>
+        )}
       </label>
       <input
         id={id}
         name={id}
         type="file"
         accept={CIN_ACCEPT}
+        required={required}
+        aria-required={required || undefined}
         onChange={(event) => onChange(event.target.files?.[0] ?? null)}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy}

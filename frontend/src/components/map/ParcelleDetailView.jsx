@@ -1,10 +1,18 @@
 import { useState } from 'react';
 import { formatPrice, formatSurface } from '../../utils/formatters';
+import { LIBELLES_STATUT_FONCIER } from '../../constants/vente';
 import {
   PRIMARY_BUTTON,
   SECONDARY_BUTTON,
 } from '../../pages/profile/profileStyles';
 import ParcellePolygonMap from './ParcellePolygonMap';
+
+/** Repli quand la parcelle n'a pas de dossier de vente associé (données de démo). */
+const STATUTS_JURIDIQUES = {
+  titre: 'Terrain titré et immaculé',
+  certificat_foncier: 'Propriété privée non titrée avec certificat foncier',
+  non_titre: 'Propriété privée non titrée',
+};
 
 /**
  * Ligne libellé / valeur sans cadre ni séparateur : l'espacement suffit.
@@ -33,7 +41,19 @@ const ParcelleDetailView = ({ parcelle, canReserve = false, onAction }) => {
 
   if (!parcelle) return null;
 
-  const criteria = parcelle.securityScore?.criteria;
+  // Valeurs fournies à l'inscription (dossier de vente), avec repli sur les
+  // colonnes de la parcelle pour les parcelles sans dossier associé.
+  const surfaceDeclaree = parcelle.mainData?.surfaceDeclaree;
+  const surfaceMesuree = parcelle.mainData?.surface;
+  const hasDistinctSurface =
+    surfaceDeclaree != null &&
+    surfaceMesuree != null &&
+    Number(surfaceDeclaree) !== Number(surfaceMesuree);
+  const statutFoncierLabel =
+    LIBELLES_STATUT_FONCIER[parcelle.legalStatus?.statutFoncier] ??
+    STATUTS_JURIDIQUES[parcelle.legalStatus?.type] ??
+    parcelle.legalStatus?.type ??
+    '—';
 
   // Chaque groupe = une slide mobile. `span` = largeur de la section sur la grille md+.
   const groups = [
@@ -47,13 +67,13 @@ const ParcelleDetailView = ({ parcelle, canReserve = false, onAction }) => {
           content: (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-16 lg:gap-32">
               <div>
-                <span className="block text-xs text-gray-500 mb-2">Surface</span>
+                <span className="block text-xs text-gray-500 mb-2">Surface déclarée</span>
                 <span className="block text-3xl sm:text-4xl lg:text-6xl font-semibold tracking-tight text-gray-900">
-                  {formatSurface(parcelle.mainData?.surface)}
+                  {formatSurface(surfaceDeclaree ?? surfaceMesuree)}
                 </span>
               </div>
               <div>
-                <span className="block text-xs text-gray-500 mb-2">Prix</span>
+                <span className="block text-xs text-gray-500 mb-2">Prix déclaré</span>
                 <span className="block text-3xl sm:text-4xl lg:text-6xl font-semibold tracking-tight text-primary">
                   {formatPrice(parcelle.mainData?.price)}
                 </span>
@@ -77,7 +97,7 @@ const ParcelleDetailView = ({ parcelle, canReserve = false, onAction }) => {
     },
     {
       id: 'parcelle',
-      label: 'Parcelle',
+      label: 'Déclaration',
       sections: [
         {
           id: 'id',
@@ -88,87 +108,23 @@ const ParcelleDetailView = ({ parcelle, canReserve = false, onAction }) => {
               <Row label="Région">{parcelle.identification?.region || '—'}</Row>
               <Row label="Commune">{parcelle.identification?.commune || '—'}</Row>
               <Row label="Fokontany">{parcelle.identification?.fokontany || '—'}</Row>
+              <Row label="Lieu-dit">{parcelle.identification?.lieu_dit || '—'}</Row>
             </div>
           ),
         },
         {
           id: 'legal',
-          title: 'Juridique',
+          title: 'Statut foncier',
           span: 'md:col-span-6',
           content: (
             <div>
-              <Row label="Type">{parcelle.legalStatus?.type || '—'}</Row>
-              <Row label="Litige">
-                <span className={parcelle.legalStatus?.litige ? 'text-red-600' : 'text-green-600'}>
-                  {parcelle.legalStatus?.litige ? 'Oui' : 'Non'}
-                </span>
+              <Row label="Statut foncier">{statutFoncierLabel}</Row>
+              <Row label="Duplicata de titre">
+                {parcelle.legalStatus?.duplicataTitre ? 'Oui' : 'Non'}
               </Row>
-              <Row label="Indivision">{parcelle.legalStatus?.indivision ? 'Oui' : 'Non'}</Row>
-              <Row label="Géomètre vérifié">
-                <span className={parcelle.legalStatus?.geometreVerified ? 'text-green-600' : 'text-gray-400'}>
-                  {parcelle.legalStatus?.geometreVerified ? 'Oui' : 'Non'}
-                </span>
-              </Row>
-            </div>
-          ),
-        },
-      ],
-    },
-    {
-      id: 'securite',
-      label: 'Sécurité',
-      sections: [
-        {
-          id: 'security',
-          title: 'Sécurité',
-          span: 'md:col-span-6',
-          content: (
-            <div className="flex items-center gap-6">
-              <div className="relative inline-flex items-center justify-center shrink-0">
-                <svg className="w-24 h-24 -rotate-90">
-                  <circle className="text-gray-200" strokeWidth="8" stroke="currentColor" fill="transparent" r="40" cx="48" cy="48" />
-                  <circle className="text-primary" strokeWidth="8" strokeDasharray={251.2} strokeDashoffset={251.2 * (1 - (parcelle.securityScore?.value || 0) / 100)} strokeLinecap="round" stroke="currentColor" fill="transparent" r="40" cx="48" cy="48" />
-                </svg>
-                <span className="absolute text-lg font-bold text-gray-900">{parcelle.securityScore?.value || 0}/100</span>
-              </div>
-              <div className="grid gap-y-2 text-xs">
-                {[
-                  ['legal', 'Statut juridique'],
-                  ['verified', 'Vérification terrain'],
-                  ['noLitige', 'Sans litige'],
-                  ['noOverlap', 'Sans chevauchement'],
-                ].map(([key, label]) => (
-                  <div key={key} className="flex items-center gap-2">
-                    <span className={criteria?.[key] ? 'text-green-500' : 'text-red-400'}>●</span>
-                    <span>{label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ),
-        },
-        {
-          id: 'risks',
-          title: 'Risques',
-          span: 'md:col-span-6',
-          content: (
-            <div>
-              {parcelle.risks && parcelle.risks.length > 0 ? (
-                parcelle.risks.map((risk, idx) => (
-                  <Row key={idx} label={risk.type}>
-                    <span className={`font-bold ${risk.level === 'eleve' ? 'text-red-600' : risk.level === 'moyen' ? 'text-orange-500' : 'text-green-600'}`}>
-                      {risk.level || '—'}
-                    </span>
-                  </Row>
-                ))
-              ) : (
-                <Empty>Aucun risque</Empty>
+              {hasDistinctSurface && (
+                <Row label="Surface mesurée">{formatSurface(surfaceMesuree)}</Row>
               )}
-              <div className="pt-3">
-                <Row label="Score global">
-                  <span className="font-bold text-red-600">{parcelle.risks?.score || '—'}</span>
-                </Row>
-              </div>
             </div>
           ),
         },

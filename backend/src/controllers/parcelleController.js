@@ -135,18 +135,34 @@ export const getOne = async (req, res) => {
     }
     const parcelle = result.rows[0];
 
-    // 2. Fetch environments (Networks and Risks)
+    // 2. Fetch environments (networks only: risks were removed from the fiche)
     const envResult = await pool.query(
-      `SELECT e.nom_environnement, e.type_environnement, e.categorie_environnement, e.niveau_environnement, f.distance_fournir
+      `SELECT e.type_environnement, f.distance_fournir
        FROM fournir f
        JOIN environnement e ON f.numero_environnement = e.numero_environnement
-       WHERE f.numero_parcelle = $1`,
+       WHERE f.numero_parcelle = $1
+         AND e.categorie_environnement = 'reseau'`,
       [id]
     );
 
-    // Separate networks and risks for the frontend
-    const networks = envResult.rows.filter(e => e.categorie_environnement === 'reseau');
-    const risks = envResult.rows.filter(e => e.categorie_environnement === 'risque');
+    const networks = envResult.rows;
+
+    // 2 bis. Latest sale declaration for this parcelle: these are the values the
+    // owner provided when the parcel was registered. Seeded parcelles have no
+    // vente, so the fiche falls back to the parcel columns.
+    const declarationResult = await pool.query(
+      `SELECT lieu_dit,
+              prix_declare_vente,
+              superficie_declaree_vente,
+              statut_foncier_vente,
+              duplicata_titre_vente
+         FROM vente
+        WHERE numero_parcelle = $1
+        ORDER BY created_at_vente DESC
+        LIMIT 1`,
+      [id]
+    );
+    const declaration = declarationResult.rows[0] ?? null;
 
     // 3. Calculate Estimated Total Cost (Business Logic)
     const price = parcelle.prix_parcelle || 0;
@@ -166,28 +182,25 @@ export const getOne = async (req, res) => {
         region: parcelle.region,
         commune: parcelle.commune,
         fokontany: parcelle.fokontany,
+        lieu_dit: declaration?.lieu_dit ?? null,
         photos: [], // Placeholder for future implementation
       },
       mainData: {
+        // Surface declared at registration first; the surveyed area stays
+        // available as a secondary value.
         surface: parcelle.superficie_calculee_parcelle,
-        price: parcelle.prix_parcelle,
+        surfaceDeclaree:
+          declaration?.superficie_declaree_vente ??
+          parcelle.superficie_declaree_parcelle,
+        price: declaration?.prix_declare_vente ?? parcelle.prix_parcelle,
         status: parcelle.libelle_statut,
         lotPlan: null, // Placeholder
       },
       legalStatus: {
         type: parcelle.statut_juridique_parcelle,
+        statutFoncier: declaration?.statut_foncier_vente ?? null,
+        duplicataTitre: declaration?.duplicata_titre_vente ?? false,
         litige: parcelle.litige_parcelle,
-        indivision: false, // Placeholder as not in DB
-        geometreVerified: parcelle.methode_leve_parcelle === 'gnss',
-      },
-      securityScore: {
-        value: parcelle.score_securite_parcelle,
-        criteria: {
-          legal: parcelle.statut_juridique_parcelle === 'titre',
-          verified: parcelle.methode_leve_parcelle === 'gnss',
-          noLitige: !parcelle.litige_parcelle,
-          noOverlap: true, // Placeholder
-        }
       },
       networks: networks.map(n => ({
         type: n.type_environnement,
@@ -195,10 +208,6 @@ export const getOne = async (req, res) => {
         available: true
       })),
       equipment: [], // Placeholder: could be derived from environment with a different category
-      risks: risks.map(r => ({
-        type: r.type_environnement,
-        level: r.niveau_environnement,
-      })),
       estimatedCosts: {
         basePrice: price,
         mutationFees,

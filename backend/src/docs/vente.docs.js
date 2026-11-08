@@ -286,7 +286,7 @@
  *             schema:
  *               $ref: '#/components/schemas/Error'
  *             example:
- *               error: La piece "acte de notoriete" est requise.
+ *               error: La piece "certificat de situation juridique" est requise.
  *       '409':
  *         description: Conflit d'unicite en base.
  *         content:

@@ -5,13 +5,13 @@ export default function StepPieces({ values, errors, setDocuments }) {
   return (
     <div className="space-y-5">
       <div className="space-y-4">
-        {PIECES_VENTE.map(({ name, label }) => (
+        {PIECES_VENTE.map(({ name, label, required }) => (
           <FileField
             key={name}
             id={name}
             label={label}
-            required
-            hint="Photo ou PDF"
+            required={required}
+            hint={required ? 'Photo ou PDF' : 'Facultatif, photo ou PDF'}
             file={values.documents?.[name] ?? null}
             error={errors[name]}
             onChange={(file) => setDocuments(name, file)}
