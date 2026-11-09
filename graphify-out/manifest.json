@@ -1,7 +1,7 @@
 {
   "backend/package.json": {
-    "mtime": 1794131896.2177103,
-    "seen": 1794158453.1349065,
+    "mtime": 1794160947.7042444,
+    "seen": 1794198199.1650834,
     "ast_hash": "3991b20b6bdd5052478160a53b5f0e0d",
     "semantic_hash": ""
   },
@@ -396,15 +396,15 @@
     "semantic_hash": ""
   },
   "frontend/src/components/map/MapNotice.jsx": {
-    "mtime": 1793953552.8578413,
-    "seen": 1794158453.13536,
-    "ast_hash": "b995fed4dd2299f3cd5bd0bce0236710",
+    "mtime": 1794198264.0899374,
+    "seen": 1794198271.7877324,
+    "ast_hash": "fa21db3b87468a5fe5fb935a55be23b2",
     "semantic_hash": ""
   },
   "frontend/src/components/map/OSMMap.jsx": {
-    "mtime": 1794158237.7137678,
-    "seen": 1794158453.135363,
-    "ast_hash": "799baa7333f0fea3137eb9631b67e19c",
+    "mtime": 1794198260.7251632,
+    "seen": 1794198271.7877355,
+    "ast_hash": "1ebb8d3ea19135c6630dd29f0163b9a5",
     "semantic_hash": ""
   },
   "frontend/src/components/map/ParcelleDetailView.jsx": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/shared/Layout.jsx": {
-    "mtime": 1794136626.676277,
-    "seen": 1794158453.1354287,
-    "ast_hash": "de1bce1a08187ef86c4a852c6b7e81f8",
+    "mtime": 1794159723.859259,
+    "seen": 1794198199.178757,
+    "ast_hash": "eff79aaa59f11f802a32d1242be88a01",
     "semantic_hash": ""
   },
   "frontend/src/hooks/useGeocoding.js": {
@@ -588,9 +588,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/SellPage.jsx": {
-    "mtime": 1794147387.9984877,
-    "seen": 1794158453.1356027,
-    "ast_hash": "955f1bdab2d356950297c306a97ed536",
+    "mtime": 1794159045.5955012,
+    "seen": 1794159188.2011538,
+    "ast_hash": "304de636b35565dc2d1a50bac4a07f35",
     "semantic_hash": ""
   },
   "frontend/src/pages/TerrainPage.jsx": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/auth/LoginPage.jsx": {
-    "mtime": 1794117121.7596645,
-    "seen": 1794158453.1356153,
-    "ast_hash": "cc06f9b0d140b3cd517c126219546901",
+    "mtime": 1794159521.8496852,
+    "seen": 1794198199.1833618,
+    "ast_hash": "272bac3f3195967f4a5db107931cc28b",
     "semantic_hash": ""
   },
   "frontend/src/routes/index.jsx": {
@@ -750,15 +750,15 @@
     "semantic_hash": ""
   },
   "frontend/src/components/auth/AuthLayout.jsx": {
-    "mtime": 1794119507.6800277,
-    "seen": 1794158453.1352897,
-    "ast_hash": "d4042fe8ce849bbfe4ced298a308bc08",
+    "mtime": 1794159625.7799938,
+    "seen": 1794198199.1736643,
+    "ast_hash": "aba4361379002fa3a08d945663b12eb3",
     "semantic_hash": ""
   },
   "frontend/src/components/auth/FileField.jsx": {
-    "mtime": 1794147380.1613834,
-    "seen": 1794158453.135293,
-    "ast_hash": "c2a7d0d39e6f539bcc3830237e04c65b",
+    "mtime": 1794159026.7363243,
+    "seen": 1794159188.1823375,
+    "ast_hash": "f3313fbdf43e66f27ba6e4c4d1fd599a",
     "semantic_hash": ""
   },
   "frontend/src/components/auth/FormAlert.jsx": {
@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/auth/RegisterPage.jsx": {
-    "mtime": 1794042541.1251166,
-    "seen": 1794158453.1356184,
-    "ast_hash": "d3b7f01241ffbd333e502f315329b6e3",
+    "mtime": 1794159521.8496852,
+    "seen": 1794198199.1833634,
+    "ast_hash": "73c2a08610d14f286bc18fa66a5a4031",
     "semantic_hash": ""
   },
   "frontend/src/services/phoneService.js": {
@@ -834,9 +834,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/auth/AdminRegisterPage.jsx": {
-    "mtime": 1794042541.1219769,
-    "seen": 1794158453.1356122,
-    "ast_hash": "c0e52a9ac5f38f7ca7f7f966c882e9a3",
+    "mtime": 1794159521.8496852,
+    "seen": 1794198199.1833606,
+    "ast_hash": "868e2d7aa5f11cddc4483dea33a3a2b9",
     "semantic_hash": ""
   },
   "frontend/src/pages/profile/ProfilePage.jsx": {
@@ -1104,21 +1104,21 @@
     "semantic_hash": ""
   },
   "frontend/src/components/vente/Alert.jsx": {
-    "mtime": 1794074215.1896741,
-    "seen": 1794158453.1354353,
-    "ast_hash": "6e38c753918511b7a67610dd9d783d1f",
+    "mtime": 1794158994.33035,
+    "seen": 1794159188.1910448,
+    "ast_hash": "58f2c6caf05ec2a6844137173cd44ced",
     "semantic_hash": ""
   },
   "frontend/src/components/vente/Button.jsx": {
-    "mtime": 1794074215.1890924,
-    "seen": 1794158453.135438,
-    "ast_hash": "3d133bf70605fd834a56134d8844ba4c",
+    "mtime": 1794159162.7905605,
+    "seen": 1794159188.191049,
+    "ast_hash": "2bdbb9fc2bef65887d9dd10cbdf68936",
     "semantic_hash": ""
   },
   "frontend/src/components/vente/CheckboxField.jsx": {
-    "mtime": 1794074279.8684316,
-    "seen": 1794158453.1354408,
-    "ast_hash": "600cc085060f02a316928ebb3b54dee2",
+    "mtime": 1794159066.9391959,
+    "seen": 1794159188.1910539,
+    "ast_hash": "3fb368554f354ba500df0e5545d59233",
     "semantic_hash": ""
   },
   "frontend/src/components/vente/RiverainsList.jsx": {
@@ -1128,33 +1128,33 @@
     "semantic_hash": ""
   },
   "frontend/src/components/vente/Select.jsx": {
-    "mtime": 1794081722.8505356,
-    "seen": 1794158453.1354535,
-    "ast_hash": "c932615de5875048ca53c6e4b060ef0d",
+    "mtime": 1794159120.0158792,
+    "seen": 1794159188.1916835,
+    "ast_hash": "06edba3af4cd04eb8e4c8787fbc87204",
     "semantic_hash": ""
   },
   "frontend/src/components/vente/StepIdentite.jsx": {
-    "mtime": 1794074402.8436048,
-    "seen": 1794158453.1354597,
-    "ast_hash": "5be7711e674b62ca3010c20520d1f926",
+    "mtime": 1794159053.890896,
+    "seen": 1794159188.1918867,
+    "ast_hash": "82e3d8f2a0eff46ee7198b6c59915ba3",
     "semantic_hash": ""
   },
   "frontend/src/components/vente/StepIndicator.jsx": {
-    "mtime": 1794074215.1896741,
-    "seen": 1794158453.1354628,
-    "ast_hash": "6a7cde51e676ba910d74485673127505",
+    "mtime": 1794159162.7905605,
+    "seen": 1794159188.191891,
+    "ast_hash": "6a3407c9b31616157a7f840b7462938d",
     "semantic_hash": ""
   },
   "frontend/src/components/vente/StepPieces.jsx": {
-    "mtime": 1794147375.3664021,
-    "seen": 1794158453.1354654,
-    "ast_hash": "8a1420f6c191578da3e68e4cbb05ec72",
+    "mtime": 1794159133.110389,
+    "seen": 1794159188.1918945,
+    "ast_hash": "83c998e9fa77955ac0a54b24f4ef1a3e",
     "semantic_hash": ""
   },
   "frontend/src/components/vente/StepStatutFoncier.jsx": {
-    "mtime": 1794104670.162127,
-    "seen": 1794158453.1354716,
-    "ast_hash": "da2a24da1d474878411197e485b7a8ce",
+    "mtime": 1794159060.9332058,
+    "seen": 1794159188.191906,
+    "ast_hash": "838755902e03e6503c6bb57a2bee552f",
     "semantic_hash": ""
   },
   "frontend/src/components/vente/StepTerrain.jsx": {
@@ -1164,9 +1164,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/vente/TerritoireSelects.jsx": {
-    "mtime": 1794074904.3657348,
-    "seen": 1794158453.1354778,
-    "ast_hash": "95273bb8791b95239e3242b9449ce6a2",
+    "mtime": 1794159133.110389,
+    "seen": 1794159188.1921093,
+    "ast_hash": "dfa19358b7caa1b90367dccf3d69982d",
     "semantic_hash": ""
   },
   "frontend/src/components/vente/Textarea.jsx": {
@@ -1194,9 +1194,9 @@
     "semantic_hash": ""
   },
   "frontend/src/hooks/useVenteForm.js": {
-    "mtime": 1794079619.6167424,
-    "seen": 1794158453.135588,
-    "ast_hash": "f921aa5630b045c22504fcc475be4195",
+    "mtime": 1794159036.416662,
+    "seen": 1794159188.2003438,
+    "ast_hash": "13e59f1a374d28a26c3225773022e024",
     "semantic_hash": ""
   },
   "frontend/src/pages/demandes/AdminDemandesPage.jsx": {
@@ -1386,9 +1386,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/vente/StepPrixSurface.jsx": {
-    "mtime": 1794147380.17909,
-    "seen": 1794158453.1354687,
-    "ast_hash": "4127f42dece703a0ef0383155daf1693",
+    "mtime": 1794159060.9332058,
+    "seen": 1794159188.1918986,
+    "ast_hash": "d430be53195413d1c2240c72b576ca7b",
     "semantic_hash": ""
   },
   "frontend/src/components/vente/VenteDocumentModal.jsx": {
@@ -1599,6 +1599,186 @@
     "mtime": 1794152312.186962,
     "seen": 1794158453.1357646,
     "ast_hash": "b3a458fbfcccc196809e61af7b0eec39",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/shared/StatusChip.jsx": {
+    "mtime": 1794159012.7397141,
+    "seen": 1794159188.1910393,
+    "ast_hash": "85c790f41578ae779ff4d88f9d2a44bb",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/vente/StepShell.jsx": {
+    "mtime": 1794159012.7965965,
+    "seen": 1794159188.1919022,
+    "ast_hash": "99fd3b65330ce91f0a048f6e37281216",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/Lot11_26.js": {
+    "mtime": 1793994233.6607826,
+    "seen": 1794198199.1719465,
+    "ast_hash": "44adc9f6f44b0fe17cb6637c7be239e0",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/Lot15_27.js": {
+    "mtime": 1793994233.7121458,
+    "seen": 1794198199.1719482,
+    "ast_hash": "afea3b8c22cb16ebce1617b8a1cc9790",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/Lot26_25.js": {
+    "mtime": 1793994232.7745538,
+    "seen": 1794198199.1719503,
+    "ast_hash": "c670bf65b1dbc2840cc740a3b2eafaec",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/Lot28_24.js": {
+    "mtime": 1793994232.7240908,
+    "seen": 1794198199.1719515,
+    "ast_hash": "e4128e9fa00364c844a81188f3927761",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot100pol_28.js": {
+    "mtime": 1793994241.0715826,
+    "seen": 1794198199.171953,
+    "ast_hash": "507a19cf7c20386b29925595ac36a989",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot18_9.js": {
+    "mtime": 1793994230.3951023,
+    "seen": 1794198199.171954,
+    "ast_hash": "eed715ac4a9365612559f053397178a0",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot19_12.js": {
+    "mtime": 1793994231.6695216,
+    "seen": 1794198199.171955,
+    "ast_hash": "d9b04bc26c1f62e8e6f6cfff20f5144f",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot1_8.js": {
+    "mtime": 1793994230.3539858,
+    "seen": 1794198199.1719565,
+    "ast_hash": "739d13896895d4ad9dbd77841df3d764",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot20_10.js": {
+    "mtime": 1793994230.4329596,
+    "seen": 1794198199.1719575,
+    "ast_hash": "14a86acef097cefd6ebf6d327cbfdb2b",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot21_11.js": {
+    "mtime": 1793994231.6410756,
+    "seen": 1794198199.1719587,
+    "ast_hash": "25e584009fa9a3cc3c72c45511f0d3db",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot24_14.js": {
+    "mtime": 1793994232.1536717,
+    "seen": 1794198199.1719599,
+    "ast_hash": "fafdcf28929a7975b531e42a858f4b28",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot25_13.js": {
+    "mtime": 1793994232.1241524,
+    "seen": 1794198199.1719608,
+    "ast_hash": "f4420eaef77528f5f2bf103573119d18",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot2_7.js": {
+    "mtime": 1793994230.32135,
+    "seen": 1794198199.171962,
+    "ast_hash": "b1542ee5a0edaa6dea9dab051139a574",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot30_23.js": {
+    "mtime": 1793994232.674558,
+    "seen": 1794198199.1719856,
+    "ast_hash": "76fd4e920f8713f81c62ff62e4bbef74",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot31_22.js": {
+    "mtime": 1793994232.6213121,
+    "seen": 1794198199.171987,
+    "ast_hash": "8f05f5b2ab86916699ae3e392a7cd1bb",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot32_21.js": {
+    "mtime": 1793994232.5558825,
+    "seen": 1794198199.171988,
+    "ast_hash": "7e0dfa3d8a80473ffd209499de6b6bbe",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot33_20.js": {
+    "mtime": 1793994232.4910896,
+    "seen": 1794198199.1719892,
+    "ast_hash": "ac84397d1eb64e212d484e9f47465c39",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot34_19.js": {
+    "mtime": 1793994232.4321342,
+    "seen": 1794198199.1719906,
+    "ast_hash": "add7a4895b1b186a5be79abc2b9b9ae7",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot35_18.js": {
+    "mtime": 1793994232.3859885,
+    "seen": 1794198199.1719913,
+    "ast_hash": "354c00d63e68476ecf460c412e701b01",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot36_17.js": {
+    "mtime": 1793994232.2563992,
+    "seen": 1794198199.1719925,
+    "ast_hash": "aa7e65b859943507b8998509d377066f",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot37_16.js": {
+    "mtime": 1793994232.222631,
+    "seen": 1794198199.171994,
+    "ast_hash": "5311a936e83dae2c77957ef1ac80f8d1",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot38_15.js": {
+    "mtime": 1793994232.1887252,
+    "seen": 1794198199.171995,
+    "ast_hash": "19cdd1047ea558de8e56ae9a505addac",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot3_6.js": {
+    "mtime": 1793994230.29099,
+    "seen": 1794198199.171996,
+    "ast_hash": "437d2d9d63d1ed457251397b15505f46",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot4_5.js": {
+    "mtime": 1793994229.4956982,
+    "seen": 1794198199.171997,
+    "ast_hash": "b072f2afa56bb635eb75568cd5ad1e38",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot6_4.js": {
+    "mtime": 1793994229.4642375,
+    "seen": 1794198199.1719985,
+    "ast_hash": "ba02b55e22a5a4877dcd7b50097f9888",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot7po_3.js": {
+    "mtime": 1793994229.4363127,
+    "seen": 1794198199.172004,
+    "ast_hash": "02a51815d400694359fb1658a56b060b",
+    "semantic_hash": ""
+  },
+  "db/Lotissement complet/data/lot8_2.js": {
+    "mtime": 1793994229.3934264,
+    "seen": 1794198199.1720054,
+    "ast_hash": "9340fcab36ce440b3effffe22e3927de",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/shared/AppBackground.jsx": {
+    "mtime": 1794159723.824755,
+    "seen": 1794198199.1784637,
+    "ast_hash": "c3dc94906fd2b0b497a31227ba855f29",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

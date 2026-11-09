@@ -234,7 +234,7 @@ const OSMMap = () => {
       />
       <button
         onClick={() => setMapLayer(prev => prev === 'plan' ? 'satellite' : 'plan')}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-[1000] px-4 py-2 bg-bg rounded-full shadow-md text-sm font-medium text-primary-strong border border-primary/20 transition-colors hover:bg-secondary"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-[1000] max-sm:mb-12 px-4 py-2 bg-bg rounded-full shadow-md text-sm font-medium text-primary-strong border border-primary/20 transition-colors hover:bg-secondary"
       >
         {mapLayer === 'plan' ? 'Satellite View' : 'Plan View'}
       </button>
