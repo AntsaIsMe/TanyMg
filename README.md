@@ -1,4 +1,8 @@
 # TanyMG
+<img width="1917" height="907" alt="image" src="https://github.com/user-attachments/assets/0a7e82fc-f45f-4c8a-a95a-75820e4a13c6" />
+<img width="1912" height="821" alt="image" src="https://github.com/user-attachments/assets/98f0edf5-f40a-4123-a1ac-9454e70bd93b" />
+<img width="1917" height="712" alt="image" src="https://github.com/user-attachments/assets/844103bc-98aa-4c7b-9b0e-67e39e09b0c3" />
+<img width="1917" height="902" alt="image" src="https://github.com/user-attachments/assets/73326946-0abd-4c51-af47-15c9acbdeedc" />
 
 Plateforme de gestion foncière : parcelles géoréférencées, environnements (réseaux et risques)
 et comptes utilisateurs. Monorepo React + Node/Express + PostgreSQL/PostGIS.
